@@ -1,0 +1,12 @@
+---
+import { locales, type Locale } from '@core/i18n/locale';
+import LandingView from '@features/landing/presentation/LandingView.astro';
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+---
+
+<LandingView locale={locale} />

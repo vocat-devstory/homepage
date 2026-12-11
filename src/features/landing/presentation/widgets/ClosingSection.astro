@@ -1,0 +1,50 @@
+---
+import { CharacterPose } from '@core/brand/character';
+import ThemedCharacter from '@core/brand/ThemedCharacter.astro';
+import { Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import type { LandingMessages } from '../../i18n';
+import StoreButtons from './StoreButtons.astro';
+
+interface Props {
+  messages: LandingMessages;
+}
+
+const { messages } = Astro.props;
+---
+
+<Container as="section" class="closing">
+  <div class="copy">
+    <h2 class={textClass(TextStyle.Display)}>{messages.closing.title}</h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.closing.body}</p>
+    <StoreButtons labels={messages.stores} />
+  </div>
+  <ThemedCharacter pose={CharacterPose.Lie} height={110} alt="" class="lying-nero" />
+</Container>
+
+<style>
+  .closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-10);
+    padding-block: var(--space-24) 0;
+  }
+
+  .copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    max-width: 720px;
+  }
+
+  .body {
+    color: var(--color-unmark);
+  }
+
+  /* 아래 푸터의 선 위에 누워 있습니다. */
+  .closing :global(.lying-nero) {
+    margin-bottom: calc(var(--border-width) * -1);
+  }
+</style>

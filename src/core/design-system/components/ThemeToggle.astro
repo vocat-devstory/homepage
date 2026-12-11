@@ -1,8 +1,14 @@
 ---
 /** 라이트/다크 전환 버튼. 선택은 localStorage에 저장됩니다. */
+interface Props {
+  /** 화면 읽기 프로그램이 읽는 이름. 페이지 언어로 넘깁니다. */
+  label?: string;
+}
+
+const { label = '라이트/다크 모드 전환' } = Astro.props;
 ---
 
-<button type="button" class="theme-toggle" data-theme-toggle aria-label="라이트/다크 모드 전환">
+<button type="button" class="theme-toggle" data-theme-toggle aria-label={label}>
   <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="4.5"></circle>
     <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path>

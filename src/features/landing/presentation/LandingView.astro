@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@core/design-system/layouts/BaseLayout.astro';
+import { Locale, localePath, locales } from '@core/i18n/locale';
+import { landingMessages } from '../i18n';
+import AutofillSection from './widgets/AutofillSection.astro';
+import ClosingSection from './widgets/ClosingSection.astro';
+import HeroSection from './widgets/HeroSection.astro';
+import OwnershipSection from './widgets/OwnershipSection.astro';
+import QuizSection from './widgets/QuizSection.astro';
+import ReviewWall from './widgets/ReviewWall.astro';
+import SiteFooter from './widgets/SiteFooter.astro';
+import SiteHeader from './widgets/SiteHeader.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = landingMessages[locale];
+const storeNames = Object.fromEntries(
+  Object.entries(messages.stores).map(([store, label]) => [store, label.name]),
+) as Record<keyof typeof messages.stores, string>;
+---
+
+<BaseLayout title={messages.meta.title} description={messages.meta.description} lang={locale}>
+  <Fragment slot="head">
+    {locales.map((other) => <link rel="alternate" hreflang={other} href={localePath(other)} />)}
+  </Fragment>
+  <SiteHeader locale={locale} messages={messages.header} />
+  <main>
+    <HeroSection messages={messages} />
+    <AutofillSection messages={messages.autofill} />
+    <QuizSection messages={messages.quiz} />
+    <OwnershipSection messages={messages.ownership} />
+    <ReviewWall locale={locale} messages={messages.reviews} storeNames={storeNames} />
+    <ClosingSection messages={messages} />
+  </main>
+  <SiteFooter locale={locale} messages={messages} />
+</BaseLayout>

@@ -1,0 +1,125 @@
+---
+import { CharacterPose } from '@core/brand/character';
+import ThemedCharacter from '@core/brand/ThemedCharacter.astro';
+import { Store } from '@core/config/external-links';
+import { Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import { formatMessage, type Locale } from '@core/i18n/locale';
+import { reviewsFor, reviewSummary } from '../../data/reviews';
+import type { LandingMessages } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+  messages: LandingMessages['reviews'];
+  storeNames: Record<Store, string>;
+}
+
+const { locale, messages, storeNames } = Astro.props;
+const reviews = reviewsFor(locale);
+const summary = formatMessage(messages.summary, {
+  count: new Intl.NumberFormat(locale).format(reviewSummary.count),
+  average: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(reviewSummary.averageRating),
+});
+---
+
+<Container as="section" class="reviews">
+  <div class="copy">
+    <h2 class={textClass(TextStyle.H1)}>{messages.title}</h2>
+    <p class:list={['summary', textClass(TextStyle.BodyLarge)]}>{summary}</p>
+  </div>
+
+  <div class="wall">
+    <ThemedCharacter pose={CharacterPose.Hanging} height={72} alt="" class="hanging-nero" />
+    {
+      reviews.map((review) => (
+        <figure class="review">
+          <blockquote class="bubble" lang={review.locale}>
+            {review.title && <p class:list={['review-title', textClass(TextStyle.H4)]}>{review.title}</p>}
+            <p class:list={['review-body', textClass(TextStyle.Body)]}>{review.body}</p>
+          </blockquote>
+          <figcaption class:list={['author', textClass(TextStyle.Caption)]}>
+            <span class="author-name">{review.author}</span>
+            <span class="store">{storeNames[review.store]}</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</Container>
+
+<style>
+  .reviews {
+    padding-block: var(--space-24);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .summary {
+    color: var(--color-unmark);
+  }
+
+  .wall {
+    position: relative;
+    margin-top: var(--space-24);
+    columns: 3 300px;
+    column-gap: var(--space-6);
+  }
+
+  /* 첫 줄 오른쪽 말풍선 위에 앞발을 걸칩니다. 이미지 아래 10%가 앞발입니다. */
+  .wall :global(.hanging-nero) {
+    position: absolute;
+    top: 0;
+    right: var(--space-8);
+    z-index: 1;
+    transform: translateY(-88%);
+  }
+
+  .review {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-8);
+    break-inside: avoid;
+  }
+
+  .bubble {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-5) var(--space-6);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-on-primary) 6%, transparent);
+  }
+
+  /* 말풍선 꼬리 */
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -9px;
+    left: var(--space-6);
+    width: 18px;
+    height: 10px;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  .review-body {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .author {
+    display: flex;
+    gap: var(--space-2);
+    padding-left: var(--space-6);
+    color: var(--color-hint);
+  }
+
+  .author-name {
+    color: var(--color-unmark);
+    font-weight: 600;
+  }
+</style>

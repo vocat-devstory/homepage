@@ -1,0 +1,218 @@
+---
+/**
+ * 뜻 자동 완성 데모. 예시 단어를 고르고 자동 완성을 누르면 칸이 하나씩 채워집니다.
+ * 실제 번역을 부르지 않고, 문구 파일에 있는 예시 값을 보여줍니다.
+ */
+import { Button, ButtonVariant, Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import type { LandingMessages } from '../../i18n';
+
+interface Props {
+  messages: LandingMessages['autofill'];
+}
+
+const { messages } = Astro.props;
+const [first] = messages.samples;
+const fields = ['meaning', 'partOfSpeech', 'synonyms'] as const;
+---
+
+<Container as="section" class="autofill">
+  <div class="copy">
+    <h2 class={textClass(TextStyle.H1)}>{messages.title}</h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+  </div>
+
+  <div class="form" data-autofill={JSON.stringify(messages.samples)}>
+    <div class="samples" role="group" aria-label={messages.wordLabel}>
+      {
+        messages.samples.map((sample, index) => (
+          <button
+            type="button"
+            class:list={['sample', textClass(TextStyle.Caption)]}
+            data-autofill-sample={index}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+          >
+            {sample.word}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="word-row">
+      <span class:list={['label', textClass(TextStyle.Caption)]}>{messages.wordLabel}</span>
+      <output class:list={['word', textClass(TextStyle.H2)]} data-autofill-word>{first?.word}</output>
+    </div>
+
+    <dl class="fields">
+      {
+        fields.map((field) => (
+          <div class="field">
+            <dt class:list={['label', textClass(TextStyle.Caption)]}>{messages.fieldLabels[field]}</dt>
+            <dd class:list={['value', textClass(TextStyle.BodyLarge)]} data-autofill-field={field} />
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="actions">
+      <Button variant={ButtonVariant.Primary} data-autofill-fill>{messages.action}</Button>
+      <Button variant={ButtonVariant.Secondary} data-autofill-clear>{messages.reset}</Button>
+    </div>
+  </div>
+</Container>
+
+<script>
+  interface Sample {
+    word: string;
+    meaning: string;
+    partOfSpeech: string;
+    synonyms: string;
+  }
+
+  type Field = 'meaning' | 'partOfSpeech' | 'synonyms';
+
+  /** 칸이 차례로 채워지는 간격(ms) */
+  const FILL_STAGGER_MS = 180;
+
+  document.querySelectorAll<HTMLElement>('[data-autofill]').forEach((root) => {
+    const samples = JSON.parse(root.dataset.autofill ?? '[]') as Sample[];
+    const word = root.querySelector<HTMLElement>('[data-autofill-word]')!;
+    const fields = [...root.querySelectorAll<HTMLElement>('[data-autofill-field]')];
+    const sampleButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-autofill-sample]')];
+    let selected = 0;
+    let timers: number[] = [];
+
+    const clear = () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers = [];
+      fields.forEach((field) => {
+        field.textContent = '';
+        field.classList.remove('is-filled');
+      });
+    };
+
+    const fill = () => {
+      clear();
+      const sample = samples[selected];
+      if (!sample) return;
+      fields.forEach((field, index) => {
+        timers.push(
+          window.setTimeout(() => {
+            field.textContent = sample[field.dataset.autofillField as Field];
+            field.classList.add('is-filled');
+          }, index * FILL_STAGGER_MS),
+        );
+      });
+    };
+
+    sampleButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        selected = Number(button.dataset.autofillSample);
+        sampleButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        word.textContent = samples[selected]?.word ?? '';
+        clear();
+      });
+    });
+
+    root.querySelector('[data-autofill-fill]')!.addEventListener('click', fill);
+    root.querySelector('[data-autofill-clear]')!.addEventListener('click', clear);
+  });
+</script>
+
+<style>
+  .autofill {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-16);
+    padding-block: var(--space-24);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .body {
+    max-width: 30em;
+    color: var(--color-unmark);
+  }
+
+  .form {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-8);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius-lg);
+  }
+
+  .samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .sample {
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius-full);
+    background: none;
+    color: var(--color-unmark);
+    cursor: pointer;
+  }
+
+  .sample[aria-pressed='true'] {
+    border-color: var(--color-on-primary);
+    color: var(--color-on-primary);
+  }
+
+  .word-row {
+    display: grid;
+    gap: var(--space-1);
+    padding-bottom: var(--space-4);
+    border-bottom: 2px solid var(--color-on-primary);
+  }
+
+  .label {
+    color: var(--color-hint);
+  }
+
+  .fields {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .field {
+    display: grid;
+    grid-template-columns: 7em minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-divider);
+  }
+
+  .value {
+    min-height: 1.6em;
+    margin: 0;
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  .value:global(.is-filled) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  @media (max-width: 880px) {
+    .autofill {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+  }
+</style>

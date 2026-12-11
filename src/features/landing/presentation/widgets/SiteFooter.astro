@@ -1,0 +1,44 @@
+---
+import { contactEmail, publisherName } from '@core/config/external-links';
+import { Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import type { Locale } from '@core/i18n/locale';
+import type { LandingMessages } from '../../i18n';
+import LanguageLinks from './LanguageLinks.astro';
+
+interface Props {
+  locale: Locale;
+  messages: LandingMessages;
+}
+
+const { locale, messages } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<Container as="footer" class:list={['site-footer', textClass(TextStyle.Caption)]}>
+  <p>© {year} {publisherName}</p>
+  <a class="contact" href={`mailto:${contactEmail}`}>{messages.footer.contact} {contactEmail}</a>
+  <LanguageLinks current={locale} label={messages.header.languageMenu} />
+</Container>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-8) var(--space-12);
+    border-top: var(--border-width) solid var(--color-divider);
+    color: var(--color-hint);
+  }
+
+  .contact {
+    color: var(--color-unmark);
+    text-decoration: none;
+  }
+
+  .contact:hover {
+    text-decoration: underline;
+  }
+</style>

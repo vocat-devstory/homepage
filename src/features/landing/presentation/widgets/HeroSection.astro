@@ -1,0 +1,54 @@
+---
+import { Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import type { LandingMessages } from '../../i18n';
+import ForgettingCurve from './ForgettingCurve.astro';
+import StoreButtons from './StoreButtons.astro';
+
+interface Props {
+  messages: LandingMessages;
+}
+
+const { messages } = Astro.props;
+---
+
+<Container as="section" class="hero">
+  <h1 class:list={['title', textClass(TextStyle.Hero)]}>
+    {messages.hero.titleLines.map((line) => <span class="line">{line}</span>)}
+  </h1>
+  <div class="intro">
+    <p class:list={['lead', textClass(TextStyle.BodyLarge)]}>{messages.hero.lead}</p>
+    <StoreButtons labels={messages.stores} />
+  </div>
+  <div class="demo">
+    <ForgettingCurve messages={messages.hero} />
+  </div>
+</Container>
+
+<style>
+  .hero {
+    padding-block: var(--space-16) var(--space-24);
+  }
+
+  .line {
+    display: block;
+  }
+
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin-top: var(--space-10);
+  }
+
+  .lead {
+    max-width: 34em;
+    color: var(--color-unmark);
+  }
+
+  .demo {
+    margin-top: var(--space-20);
+  }
+</style>

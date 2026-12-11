@@ -1,0 +1,518 @@
+---
+/**
+ * 퀴즈 네 종류를 직접 해 보는 데모. 왼쪽에서 종류를 고르면 오른쪽 무대가 그 퀴즈로 바뀝니다.
+ */
+import { Button, ButtonVariant, Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import { QuizMode, quizModes } from '../../domain/quiz-mode';
+import type { LandingMessages } from '../../i18n';
+
+interface Props {
+  messages: LandingMessages['quiz'];
+}
+
+const { messages } = Astro.props;
+const [first] = messages.words;
+const tabId = (mode: QuizMode) => `quiz-tab-${mode}`;
+const panelId = (mode: QuizMode) => `quiz-panel-${mode}`;
+const config = JSON.stringify({ words: messages.words, wrong: messages.dictation.wrong, correct: messages.dictation.correct });
+---
+
+<Container as="section" class="quiz">
+  <div class="copy">
+    <h2 class={textClass(TextStyle.H1)}>{messages.title}</h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+  </div>
+
+  <div class="layout" data-quiz={config}>
+    <div class="tabs" role="tablist" aria-orientation="vertical">
+      {
+        quizModes.map((mode, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={tabId(mode)}
+            class="tab"
+            aria-selected={index === 0 ? 'true' : 'false'}
+            aria-controls={panelId(mode)}
+            tabindex={index === 0 ? 0 : -1}
+            data-quiz-tab={mode}
+          >
+            <span class:list={['tab-name', textClass(TextStyle.H3)]}>{messages.modes[mode].name}</span>
+            <span class:list={['tab-description', textClass(TextStyle.Body)]}>{messages.modes[mode].description}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="stage">
+      <div
+        role="tabpanel"
+        id={panelId(QuizMode.Flashcard)}
+        aria-labelledby={tabId(QuizMode.Flashcard)}
+        class="panel"
+        data-quiz-panel={QuizMode.Flashcard}
+      >
+        <button type="button" class="card" data-flashcard-card aria-pressed="false">
+          <span class="face front">
+            <span class={textClass(TextStyle.Display)} data-quiz-word>{first?.word}</span>
+            <span class:list={['flip-hint', textClass(TextStyle.Caption)]}>{messages.flashcard.flip}</span>
+          </span>
+          <span class="face back">
+            <span class={textClass(TextStyle.H1)} data-quiz-meaning>{first?.meaning}</span>
+          </span>
+        </button>
+        <div class="row">
+          <Button variant={ButtonVariant.Secondary} data-flashcard-next>{messages.flashcard.dontKnow}</Button>
+          <Button variant={ButtonVariant.Primary} data-flashcard-next>{messages.flashcard.know}</Button>
+        </div>
+      </div>
+
+      <div
+        role="tabpanel"
+        id={panelId(QuizMode.MultipleChoice)}
+        aria-labelledby={tabId(QuizMode.MultipleChoice)}
+        class="panel"
+        data-quiz-panel={QuizMode.MultipleChoice}
+        hidden
+      >
+        <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.multipleChoice.prompt}</p>
+        <p class:list={['question', textClass(TextStyle.H1)]} data-quiz-meaning>{first?.meaning}</p>
+        <div class="options">
+          {
+            messages.words.map((option) => (
+              <button type="button" class:list={['option', textClass(TextStyle.H4)]} data-choice={option.word}>
+                {option.word}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div
+        role="tabpanel"
+        id={panelId(QuizMode.Dictation)}
+        aria-labelledby={tabId(QuizMode.Dictation)}
+        class="panel"
+        data-quiz-panel={QuizMode.Dictation}
+        hidden
+      >
+        <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.dictation.prompt}</p>
+        <p class:list={['question', textClass(TextStyle.H1)]} data-quiz-meaning>{first?.meaning}</p>
+        <form class="dictation" data-dictation-form>
+          <input
+            class:list={['answer', textClass(TextStyle.H3)]}
+            name="answer"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder={messages.dictation.placeholder}
+            aria-label={messages.dictation.placeholder}
+          />
+          <Button type="submit" variant={ButtonVariant.Primary}>{messages.dictation.check}</Button>
+        </form>
+        <div class="row result">
+          <p class:list={['feedback', textClass(TextStyle.Body)]} data-dictation-feedback aria-live="polite"></p>
+          <button type="button" class:list={['next', textClass(TextStyle.Body)]} data-dictation-next hidden>
+            {messages.dictation.next}
+          </button>
+        </div>
+      </div>
+
+      <div
+        role="tabpanel"
+        id={panelId(QuizMode.Blinker)}
+        aria-labelledby={tabId(QuizMode.Blinker)}
+        class="panel blinker"
+        data-quiz-panel={QuizMode.Blinker}
+        hidden
+      >
+        <p class:list={['blink', textClass(TextStyle.Display)]} data-blinker-text>{first?.word}</p>
+        <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.blinker.caption}</p>
+      </div>
+    </div>
+  </div>
+</Container>
+
+<script>
+  import { formatMessage } from '@core/i18n/locale';
+  import { QuizMode, type QuizWord } from '../../domain/quiz-mode';
+
+  interface Config {
+    words: QuizWord[];
+    wrong: string;
+    correct: string;
+  }
+
+  /** 객관식에서 답을 보여준 뒤 다음 문제로 넘어갈 때까지(ms) */
+  const CHOICE_PAUSE_MS = 1100;
+  /** 깜빡이에서 단어와 뜻이 바뀌는 간격(ms) */
+  const BLINK_INTERVAL_MS = 1400;
+
+  document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((root) => {
+    const { words, wrong, correct } = JSON.parse(root.dataset.quiz ?? '{}') as Config;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-quiz-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-quiz-panel]')];
+    const panel = (mode: QuizMode) => root.querySelector<HTMLElement>(`[data-quiz-panel="${mode}"]`)!;
+    const wordAt = (index: number) => words[index % words.length]!;
+
+    /** 패널 안의 단어와 뜻 자리를 `index`번째 단어로 바꿉니다. */
+    const showWord = (target: HTMLElement, index: number) => {
+      target.querySelectorAll('[data-quiz-word]').forEach((node) => (node.textContent = wordAt(index).word));
+      target.querySelectorAll('[data-quiz-meaning]').forEach((node) => (node.textContent = wordAt(index).meaning));
+    };
+
+    // 플래시카드
+    const flashcard = panel(QuizMode.Flashcard);
+    const card = flashcard.querySelector<HTMLButtonElement>('[data-flashcard-card]')!;
+    let flashIndex = 0;
+    card.addEventListener('click', () => card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true')));
+    flashcard.querySelectorAll('[data-flashcard-next]').forEach((button) =>
+      button.addEventListener('click', () => {
+        flashIndex += 1;
+        card.setAttribute('aria-pressed', 'false');
+        showWord(flashcard, flashIndex);
+      }),
+    );
+
+    // 객관식
+    const choice = panel(QuizMode.MultipleChoice);
+    const options = [...choice.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+    let choiceIndex = 0;
+    options.forEach((option) =>
+      option.addEventListener('click', () => {
+        const answer = wordAt(choiceIndex).word;
+        options.forEach((other) => {
+          other.disabled = true;
+          if (other.dataset.choice === answer) other.classList.add('is-correct');
+        });
+        if (option.dataset.choice !== answer) option.classList.add('is-wrong');
+        window.setTimeout(() => {
+          choiceIndex += 1;
+          showWord(choice, choiceIndex);
+          options.forEach((other) => {
+            other.disabled = false;
+            other.classList.remove('is-correct', 'is-wrong');
+          });
+        }, CHOICE_PAUSE_MS);
+      }),
+    );
+
+    // 받아쓰기
+    const dictation = panel(QuizMode.Dictation);
+    const form = dictation.querySelector<HTMLFormElement>('[data-dictation-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const feedback = dictation.querySelector<HTMLElement>('[data-dictation-feedback]')!;
+    const next = dictation.querySelector<HTMLButtonElement>('[data-dictation-next]')!;
+    let dictationIndex = 0;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const answer = wordAt(dictationIndex).word;
+      const isCorrect = input.value.trim().toLocaleLowerCase() === answer.toLocaleLowerCase();
+      feedback.textContent = isCorrect ? correct : formatMessage(wrong, { answer });
+      feedback.classList.toggle('is-correct', isCorrect);
+      feedback.classList.toggle('is-wrong', !isCorrect);
+      next.hidden = false;
+    });
+    next.addEventListener('click', () => {
+      dictationIndex += 1;
+      showWord(dictation, dictationIndex);
+      input.value = '';
+      feedback.textContent = '';
+      next.hidden = true;
+      input.focus();
+    });
+
+    // 깜빡이: 이 탭이 열려 있을 때만 돌아갑니다.
+    const blinkText = panel(QuizMode.Blinker).querySelector<HTMLElement>('[data-blinker-text]')!;
+    let blinkTimer = 0;
+    let blinkStep = 0;
+    const startBlinker = () => {
+      blinkStep = 0;
+      blinkText.textContent = wordAt(0).word;
+      blinkTimer = window.setInterval(() => {
+        blinkStep += 1;
+        const current = wordAt(Math.floor(blinkStep / 2));
+        blinkText.textContent = blinkStep % 2 === 0 ? current.word : current.meaning;
+        blinkText.classList.toggle('is-meaning', blinkStep % 2 === 1);
+      }, BLINK_INTERVAL_MS);
+    };
+    const stopBlinker = () => window.clearInterval(blinkTimer);
+
+    // 탭
+    const select = (tab: HTMLButtonElement) => {
+      const mode = tab.dataset.quizTab as QuizMode;
+      tabs.forEach((other) => {
+        const selected = other === tab;
+        other.setAttribute('aria-selected', String(selected));
+        other.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach((other) => (other.hidden = other.dataset.quizPanel !== mode));
+      stopBlinker();
+      if (mode === QuizMode.Blinker) startBlinker();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        const target = tabs[(index + step + tabs.length) % tabs.length]!;
+        target.focus();
+        select(target);
+      });
+    });
+  });
+</script>
+
+<style>
+  .quiz {
+    padding-block: var(--space-24);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 40em;
+  }
+
+  .body {
+    color: var(--color-unmark);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-10);
+    margin-top: var(--space-12);
+  }
+
+  .tabs {
+    display: grid;
+    align-content: start;
+  }
+
+  .tab {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-5) 0 var(--space-5) var(--space-5);
+    border: 0;
+    border-left: 3px solid var(--color-divider);
+    background: none;
+    color: var(--color-hint);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tab:hover {
+    color: var(--color-unmark);
+  }
+
+  .tab[aria-selected='true'] {
+    border-left-color: var(--color-on-primary);
+    color: var(--color-on-primary);
+  }
+
+  .tab-description {
+    color: var(--color-hint);
+  }
+
+  .stage {
+    display: grid;
+    min-height: 420px;
+    padding: var(--space-8);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-on-primary) 5%, transparent);
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-6);
+  }
+
+  .panel[hidden] {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .prompt {
+    color: var(--color-hint);
+    text-align: center;
+  }
+
+  .question {
+    text-align: center;
+  }
+
+  /* 플래시카드 */
+  .card {
+    display: grid;
+    min-height: 220px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    perspective: 1200px;
+    cursor: pointer;
+  }
+
+  .face {
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--color-primary);
+    box-shadow: var(--shadow-down);
+    backface-visibility: hidden;
+    transition-duration: var(--motion-duration-slow);
+  }
+
+  .back {
+    transform: rotateY(180deg);
+  }
+
+  .card[aria-pressed='true'] .front {
+    transform: rotateY(-180deg);
+  }
+
+  .card[aria-pressed='true'] .back {
+    transform: none;
+  }
+
+  .flip-hint {
+    color: var(--color-hint);
+  }
+
+  /* 객관식 */
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .option {
+    min-height: 64px;
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    cursor: pointer;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--color-on-primary);
+  }
+
+  .option:disabled {
+    cursor: default;
+  }
+
+  .option:global(.is-correct) {
+    border-color: var(--color-success);
+    background: var(--color-success);
+    color: var(--color-primary);
+  }
+
+  .option:global(.is-wrong) {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* 받아쓰기 */
+  .dictation {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .answer {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-2) 0;
+    border: 0;
+    border-bottom: 2px solid var(--color-on-primary);
+    background: none;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  .answer:focus-visible {
+    outline: none;
+    border-bottom-color: var(--color-success);
+  }
+
+  .result {
+    justify-content: space-between;
+    min-height: 32px;
+  }
+
+  .feedback:global(.is-correct) {
+    color: var(--color-success);
+  }
+
+  .feedback:global(.is-wrong) {
+    color: var(--color-accent);
+  }
+
+  .next {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-on-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* 깜빡이 */
+  .blink {
+    text-align: center;
+  }
+
+  .blink:global(.is-meaning) {
+    color: var(--color-success);
+  }
+
+  @media (max-width: 880px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tab {
+      padding: var(--space-3) var(--space-4);
+      border-left: 0;
+      border-bottom: 3px solid var(--color-divider);
+    }
+
+    .tab[aria-selected='true'] {
+      border-bottom-color: var(--color-on-primary);
+    }
+
+    .tab-description {
+      display: none;
+    }
+
+    .stage {
+      min-height: 360px;
+      padding: var(--space-5);
+    }
+  }
+</style>

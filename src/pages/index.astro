@@ -1,0 +1,35 @@
+---
+/**
+ * 첫 주소(/). 고른 적 있는 언어, 없으면 브라우저 언어로 보냅니다.
+ * 지원하지 않는 언어면 FALLBACK_LOCALE로 갑니다. JS가 꺼져 있으면 언어 링크를 보여줍니다.
+ */
+import { APP_NAME } from '@core/brand/brand';
+import { FALLBACK_LOCALE, LOCALE_STORAGE_KEY, localeNames, localePath, locales } from '@core/i18n/locale';
+---
+
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{APP_NAME}</title>
+    {locales.map((locale) => <link rel="alternate" hreflang={locale} href={localePath(locale)} />)}
+    <link rel="alternate" hreflang="x-default" href={localePath(FALLBACK_LOCALE)} />
+    <script
+      is:inline
+      define:vars={{ locales, fallback: FALLBACK_LOCALE, storageKey: LOCALE_STORAGE_KEY, paths: Object.fromEntries(locales.map((l) => [l, localePath(l)])) }}
+    >
+      const stored = localStorage.getItem(storageKey);
+      const preferred = [stored, ...navigator.languages.map((tag) => tag.split('-')[0].toLowerCase())];
+      const locale = preferred.find((candidate) => locales.includes(candidate)) ?? fallback;
+      location.replace(paths[locale]);
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <ul>
+        {locales.map((locale) => <li><a href={localePath(locale)}>{localeNames[locale]}</a></li>)}
+      </ul>
+    </noscript>
+  </body>
+</html>

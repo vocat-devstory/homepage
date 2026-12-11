@@ -1,0 +1,77 @@
+---
+import { Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import { ownershipPoints } from '../../domain/ownership-point';
+import type { LandingMessages } from '../../i18n';
+
+interface Props {
+  messages: LandingMessages['ownership'];
+}
+
+const { messages } = Astro.props;
+---
+
+<Container as="section" class="ownership">
+  <h2 class:list={['title', textClass(TextStyle.H1)]}>{messages.title}</h2>
+  <dl class="points">
+    {
+      ownershipPoints.map((point) => (
+        <div class="point">
+          <dt class={textClass(TextStyle.H4)}>{messages.points[point].title}</dt>
+          <dd class:list={['point-body', textClass(TextStyle.Body)]}>{messages.points[point].body}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</Container>
+
+<style>
+  .ownership {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-10);
+    padding-block: var(--space-24);
+  }
+
+  .title {
+    align-self: start;
+    position: sticky;
+    top: var(--space-10);
+  }
+
+  .points {
+    margin: 0;
+  }
+
+  .point {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block: var(--space-6);
+    border-top: var(--border-width) solid var(--color-divider);
+  }
+
+  .point:last-child {
+    border-bottom: var(--border-width) solid var(--color-divider);
+  }
+
+  .point-body {
+    margin: 0;
+    color: var(--color-unmark);
+  }
+
+  @media (max-width: 880px) {
+    .ownership,
+    .point {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .title {
+      position: static;
+    }
+
+    .point {
+      gap: var(--space-2);
+    }
+  }
+</style>

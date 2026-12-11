@@ -1,0 +1,60 @@
+---
+import { APP_NAME } from '@core/brand/brand';
+import { logoImage } from '@core/brand/character';
+import { Container, ThemeToggle } from '@core/design-system/components';
+import type { Locale } from '@core/i18n/locale';
+import { localePath } from '@core/i18n/locale';
+import { Image } from 'astro:assets';
+import type { LandingMessages } from '../../i18n';
+import LanguageLinks from './LanguageLinks.astro';
+
+interface Props {
+  locale: Locale;
+  messages: LandingMessages['header'];
+}
+
+const { locale, messages } = Astro.props;
+---
+
+<Container as="header" class="site-header">
+  <a class="brand" href={localePath(locale)}>
+    <Image src={logoImage} alt="" width={36} height={36} densities={[1, 2]} class="logo" loading="eager" />
+    <span class="name">{APP_NAME}</span>
+  </a>
+  <div class="actions">
+    <LanguageLinks current={locale} label={messages.languageMenu} />
+    <ThemeToggle label={messages.themeToggle} />
+  </div>
+</Container>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-5);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    text-decoration: none;
+  }
+
+  .brand :global(.logo) {
+    border-radius: var(--radius-md);
+  }
+
+  .name {
+    font-size: var(--text-h4-size);
+    font-weight: 800;
+    letter-spacing: var(--text-h4-letter-spacing);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+  }
+</style>
