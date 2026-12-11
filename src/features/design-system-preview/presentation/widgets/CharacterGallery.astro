@@ -1,0 +1,58 @@
+---
+import { CharacterPose, characterImages } from '@core/brand/character';
+import { ThemeMode } from '@core/design-system/tokens/theme';
+import { THEME_ATTRIBUTE } from '@core/design-system/theme/theme-preference';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import { Image } from 'astro:assets';
+---
+
+<div class="gallery">
+  {
+    Object.values(ThemeMode).map((mode) => (
+      <div class="panel" {...{ [THEME_ATTRIBUTE]: mode }}>
+        {Object.values(CharacterPose).map((pose) => (
+          <figure class="item">
+            <Image src={characterImages[mode][pose]} alt={`Nero ${pose}`} height={120} />
+            <figcaption class={textClass(TextStyle.Caption)}>
+              {mode} / {pose}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .item :global(img) {
+    width: auto;
+    height: 120px;
+  }
+
+  figcaption {
+    color: var(--color-hint);
+  }
+</style>

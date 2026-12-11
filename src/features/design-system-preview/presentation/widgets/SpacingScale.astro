@@ -1,0 +1,46 @@
+---
+import { space, type SpaceStep } from '@core/design-system/tokens/spacing';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+
+const steps = Object.keys(space).map(Number) as SpaceStep[];
+---
+
+<ul class="spacing">
+  {
+    steps.map((step) => (
+      <li class:list={['row', textClass(TextStyle.Caption)]}>
+        <span class="name">--space-{step}</span>
+        <span class="px">{space[step]}px</span>
+        <span class="bar" style={{ width: `var(--space-${step})` }} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .spacing {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 96px 48px 1fr;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .px {
+    color: var(--color-hint);
+  }
+
+  .bar {
+    height: 12px;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+  }
+</style>

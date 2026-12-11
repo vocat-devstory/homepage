@@ -1,0 +1,44 @@
+---
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+
+interface Props {
+  /** CSS background 값 (색, var(), 그라디언트) */
+  fill: string;
+  name: string;
+  values: string[];
+}
+
+const { fill, name, values } = Astro.props;
+---
+
+<figure class="swatch">
+  <div class="chip" style={{ background: fill }}></div>
+  <figcaption>
+    <p class:list={['name', textClass(TextStyle.Caption)]}>{name}</p>
+    {values.map((value) => <p class:list={['value', textClass(TextStyle.Caption)]}>{value}</p>)}
+  </figcaption>
+</figure>
+
+<style>
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .chip {
+    height: 64px;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius-md);
+  }
+
+  .name {
+    font-weight: 600;
+  }
+
+  .value {
+    color: var(--color-hint);
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+  }
+</style>

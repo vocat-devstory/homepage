@@ -1,0 +1,39 @@
+---
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+
+interface Props {
+  id: string;
+  title: string;
+  description?: string;
+}
+
+const { id, title, description } = Astro.props;
+---
+
+<section id={id} class="preview-section">
+  <header class="head">
+    <h2 class={textClass(TextStyle.H3)}>{title}</h2>
+    {description && <p class:list={['description', textClass(TextStyle.Body)]}>{description}</p>}
+  </header>
+  <slot />
+</section>
+
+<style>
+  .preview-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: var(--space-12);
+    border-top: var(--border-width) solid var(--color-divider);
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .description {
+    color: var(--color-unmark);
+  }
+</style>

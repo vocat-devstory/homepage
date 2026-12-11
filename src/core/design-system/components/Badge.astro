@@ -1,0 +1,49 @@
+---
+import { BadgeTone } from './badge';
+
+interface Props {
+  tone?: BadgeTone;
+}
+
+const { tone = BadgeTone.Accent } = Astro.props;
+---
+
+<span class:list={['badge', tone]}><slot /></span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding-inline: var(--space-3);
+    border: var(--border-width) solid currentColor;
+    border-radius: var(--radius-full);
+    font-size: var(--text-caption-size);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .accent {
+    color: var(--color-accent);
+  }
+
+  .success {
+    color: var(--color-success);
+  }
+
+  .info {
+    color: var(--color-info);
+  }
+
+  .premium {
+    border-color: transparent;
+    background: var(--gradient-premium);
+    color: var(--color-on-premium);
+  }
+
+  .pro {
+    border-color: transparent;
+    background: var(--gradient-pro);
+    color: var(--color-on-pro);
+  }
+</style>

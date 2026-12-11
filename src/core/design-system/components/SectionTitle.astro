@@ -1,0 +1,44 @@
+---
+import { textClass, TextStyle } from '../tokens/typography';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  align?: 'start' | 'center';
+}
+
+const { title, eyebrow, description, align = 'start' } = Astro.props;
+---
+
+<header class:list={['section-title', align]}>
+  {eyebrow && <p class:list={['eyebrow', textClass(TextStyle.Caption)]}>{eyebrow}</p>}
+  <h2 class={textClass(TextStyle.H2)}>{title}</h2>
+  {description && <p class:list={['description', textClass(TextStyle.BodyLarge)]}>{description}</p>}
+</header>
+
+<style>
+  .section-title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 720px;
+  }
+
+  .center {
+    align-items: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .eyebrow {
+    color: var(--color-accent);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .description {
+    color: var(--color-unmark);
+  }
+</style>

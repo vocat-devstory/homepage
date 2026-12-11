@@ -1,0 +1,85 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { buttonHeights, ButtonSize, ButtonVariant } from './button';
+
+type Props = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  href?: string;
+} & Omit<HTMLAttributes<'button'>, 'class'>;
+
+const { variant = ButtonVariant.Primary, size = ButtonSize.Md, href, type = 'button', ...rest } = Astro.props;
+const height = buttonHeights[size];
+---
+
+{
+  href ? (
+    <a href={href} class:list={['button', variant, size]} style={{ '--button-height': height }}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class:list={['button', variant, size]} style={{ '--button-height': height }} {...rest}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--button-height);
+    padding-inline: var(--space-5);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--text-body-size);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .button:hover {
+    opacity: 0.88;
+  }
+
+  .button:active {
+    transform: translateY(1px);
+  }
+
+  .button:disabled {
+    cursor: not-allowed;
+    opacity: 1;
+    background: var(--color-disabled);
+    border-color: var(--color-disabled);
+    color: var(--color-primary);
+  }
+
+  .xl {
+    padding-inline: var(--space-8);
+    font-size: var(--text-body-lg-size);
+  }
+
+  .primary {
+    background: var(--color-on-primary);
+    color: var(--color-primary);
+  }
+
+  .secondary {
+    background: var(--color-primary);
+    border-color: var(--color-on-primary);
+    color: var(--color-on-primary);
+  }
+
+  .premium {
+    background: var(--gradient-premium);
+    color: var(--color-on-premium);
+  }
+
+  .pro {
+    background: var(--gradient-pro);
+    color: var(--color-on-pro);
+  }
+</style>

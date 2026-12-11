@@ -1,0 +1,42 @@
+---
+import { ThemeMode } from '@core/design-system/tokens/theme';
+import { THEME_ATTRIBUTE } from '@core/design-system/theme/theme-preference';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+
+/** 같은 내용을 라이트와 다크 테마로 나란히 보여줍니다. */
+const html = await Astro.slots.render('default');
+---
+
+<div class="side-by-side">
+  {
+    Object.values(ThemeMode).map((mode) => (
+      <div class="panel" {...{ [THEME_ATTRIBUTE]: mode }}>
+        <p class:list={['label', textClass(TextStyle.Caption)]}>{mode}</p>
+        <Fragment set:html={html} />
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .side-by-side {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius-lg);
+  }
+
+  .label {
+    color: var(--color-hint);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+</style>

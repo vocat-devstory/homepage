@@ -1,0 +1,73 @@
+---
+import { logoImage } from '@core/brand/character';
+import { Container, ThemeToggle } from '@core/design-system/components';
+import BaseLayout from '@core/design-system/layouts/BaseLayout.astro';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import { Image } from 'astro:assets';
+import BrandColors from './widgets/BrandColors.astro';
+import CharacterGallery from './widgets/CharacterGallery.astro';
+import ColorRoles from './widgets/ColorRoles.astro';
+import ComponentShowcase from './widgets/ComponentShowcase.astro';
+import PaletteGrid from './widgets/PaletteGrid.astro';
+import PreviewSection from './widgets/PreviewSection.astro';
+import RadiusShadow from './widgets/RadiusShadow.astro';
+import SpacingScale from './widgets/SpacingScale.astro';
+import ThemeSideBySide from './widgets/ThemeSideBySide.astro';
+import TypographyScale from './widgets/TypographyScale.astro';
+---
+
+<BaseLayout title="VoCat Design System" description="VoCat 홈페이지 디자인 시스템">
+  <Container as="header" class="top">
+    <div class="brand">
+      <Image src={logoImage} alt="VoCat" width={40} height={40} class="logo" />
+      <h1 class={textClass(TextStyle.H4)}>VoCat Design System</h1>
+    </div>
+    <ThemeToggle />
+  </Container>
+
+  <Container as="main">
+    <PreviewSection id="color-roles" title="시맨틱 색" description="테마에 따라 바뀌는 색. 컴포넌트는 이 변수만 씁니다.">
+      <ColorRoles />
+    </PreviewSection>
+    <PreviewSection id="brand" title="구독 색 · 그라디언트" description="테마와 무관하게 고정된 색.">
+      <BrandColors />
+    </PreviewSection>
+    <PreviewSection id="palette" title="원시 팔레트" description="앱 palette.dart와 같은 값. 컴포넌트에서 직접 쓰지 않습니다.">
+      <PaletteGrid />
+    </PreviewSection>
+    <PreviewSection id="typography" title="타이포그래피" description="Pretendard Variable">
+      <TypographyScale />
+    </PreviewSection>
+    <PreviewSection id="spacing" title="간격">
+      <SpacingScale />
+    </PreviewSection>
+    <PreviewSection id="radius-shadow" title="반경 · 그림자">
+      <RadiusShadow />
+    </PreviewSection>
+    <PreviewSection id="components" title="컴포넌트" description="라이트와 다크를 나란히 보여줍니다.">
+      <ThemeSideBySide><ComponentShowcase /></ThemeSideBySide>
+    </PreviewSection>
+    <PreviewSection id="characters" title="캐릭터" description="앱의 Nero 테마 이미지.">
+      <CharacterGallery />
+    </PreviewSection>
+  </Container>
+</BaseLayout>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-5);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .brand :global(.logo) {
+    border-radius: var(--radius-md);
+  }
+</style>

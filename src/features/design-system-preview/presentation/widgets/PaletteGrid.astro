@@ -1,0 +1,9 @@
+---
+import { Palette, type PaletteKey } from '@core/design-system/tokens/palette';
+import Swatch from './Swatch.astro';
+import SwatchGrid from './SwatchGrid.astro';
+
+const entries = Object.entries(Palette) as [PaletteKey, string][];
+---
+
+<SwatchGrid>{entries.map(([name, hex]) => <Swatch fill={hex} name={name} values={[hex]} />)}</SwatchGrid>

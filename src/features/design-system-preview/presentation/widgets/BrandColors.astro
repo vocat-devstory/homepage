@@ -1,0 +1,11 @@
+---
+import { colorVar } from '@core/design-system/tokens/css-variables';
+import { BrandColor, brandColors, Gradient, gradients } from '@core/design-system/tokens/theme';
+import Swatch from './Swatch.astro';
+import SwatchGrid from './SwatchGrid.astro';
+---
+
+<SwatchGrid>
+  {Object.values(BrandColor).map((color) => <Swatch fill={brandColors[color]} name={colorVar(color)} values={[brandColors[color]]} />)}
+  {Object.values(Gradient).map((gradient) => <Swatch fill={gradients[gradient]} name={`--gradient-${gradient}`} values={[]} />)}
+</SwatchGrid>

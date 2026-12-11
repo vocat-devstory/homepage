@@ -1,0 +1,40 @@
+---
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '../styles/global.css';
+import { buildDesignTokensCss } from '../tokens/css-variables';
+import { ThemeMode } from '../tokens/theme';
+import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../theme/theme-preference';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: string;
+}
+
+const { title, description, lang = 'ko' } = Astro.props;
+const tokensCss = `<style>${buildDesignTokensCss()}</style>`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <Fragment set:html={tokensCss} />
+    <!-- 첫 페인트 전에 테마를 정해 깜빡임을 막습니다. -->
+    <script
+      is:inline
+      define:vars={{ attribute: THEME_ATTRIBUTE, storageKey: THEME_STORAGE_KEY, light: ThemeMode.Light, dark: ThemeMode.Dark }}
+    >
+      const stored = localStorage.getItem(storageKey);
+      const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      const mode = stored === light || stored === dark ? stored : prefersDark ? dark : light;
+      document.documentElement.setAttribute(attribute, mode);
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

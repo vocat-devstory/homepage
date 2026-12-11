@@ -1,0 +1,55 @@
+---
+import {
+  Badge,
+  BadgeTone,
+  Button,
+  ButtonSize,
+  ButtonVariant,
+  Card,
+  SectionTitle,
+} from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+---
+
+<div class="showcase">
+  <div class="row">
+    {Object.values(ButtonVariant).map((variant) => <Button variant={variant}>{variant}</Button>)}
+    <Button disabled>disabled</Button>
+  </div>
+  <div class="row">
+    {Object.values(ButtonSize).map((size) => <Button size={size}>size {size}</Button>)}
+  </div>
+  <div class="row">
+    {Object.values(BadgeTone).map((tone) => <Badge tone={tone}>{tone}</Badge>)}
+  </div>
+  <Card>
+    <div class="card-body">
+      <Badge tone={BadgeTone.Success}>New</Badge>
+      <h3 class={textClass(TextStyle.H4)}>간격 반복 학습</h3>
+      <p class={textClass(TextStyle.Body)}>잊어버릴 때쯤 다시 보여줘서 단어를 오래 기억하게 합니다.</p>
+    </div>
+  </Card>
+  <SectionTitle eyebrow="Why VoCat" title="외우는 단어가 아니라 남는 단어" description="SectionTitle 컴포넌트 예시입니다." />
+</div>
+
+<style>
+  .showcase {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+</style>

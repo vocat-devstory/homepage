@@ -1,0 +1,51 @@
+---
+import { radii, Radius } from '@core/design-system/tokens/radius';
+import { Shadow, shadows } from '@core/design-system/tokens/shadow';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+---
+
+<div class="grid">
+  {
+    Object.values(Radius).map((radius) => (
+      <figure class="item">
+        <div class="box" style={{ borderRadius: `var(--radius-${radius})` }} />
+        <figcaption class={textClass(TextStyle.Caption)}>
+          --radius-{radius} · {radii[radius]}
+        </figcaption>
+      </figure>
+    ))
+  }
+  {
+    Object.values(Shadow).map((shadow) => (
+      <figure class="item">
+        <div class="box shadow" style={{ boxShadow: `var(--shadow-${shadow})` }} title={shadows[shadow]} />
+        <figcaption class={textClass(TextStyle.Caption)}>--shadow-{shadow}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-6);
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .box {
+    height: 80px;
+    border: var(--border-width) solid var(--color-on-primary);
+    border-radius: var(--radius-md);
+  }
+
+  .shadow {
+    border-color: transparent;
+    background: var(--color-primary);
+  }
+</style>

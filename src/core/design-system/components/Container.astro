@@ -1,0 +1,21 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  as?: 'div' | 'section' | 'header' | 'footer' | 'main';
+} & HTMLAttributes<'div'>;
+
+// 나머지 속성(부모의 스코프 스타일 속성 포함)을 그대로 넘겨야 부모가 class로 준 스타일이 적용됩니다.
+const { as: Tag = 'div', class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['container', className]} {...rest}><slot /></Tag>
+
+<style>
+  .container {
+    width: 100%;
+    max-width: calc(var(--layout-container-max) + var(--layout-gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--layout-gutter);
+  }
+</style>

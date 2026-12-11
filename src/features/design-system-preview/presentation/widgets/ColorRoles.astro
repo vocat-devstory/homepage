@@ -1,0 +1,20 @@
+---
+import { colorVar } from '@core/design-system/tokens/css-variables';
+import { ColorRole, colorScheme, ThemeMode } from '@core/design-system/tokens/theme';
+import Swatch from './Swatch.astro';
+import SwatchGrid from './SwatchGrid.astro';
+
+const roles = Object.values(ColorRole);
+---
+
+<SwatchGrid>
+  {
+    roles.map((role) => (
+      <Swatch
+        fill={`var(${colorVar(role)})`}
+        name={colorVar(role)}
+        values={[`light ${colorScheme[ThemeMode.Light][role]}`, `dark ${colorScheme[ThemeMode.Dark][role]}`]}
+      />
+    ))
+  }
+</SwatchGrid>

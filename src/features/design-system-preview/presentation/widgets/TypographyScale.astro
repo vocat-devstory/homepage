@@ -1,0 +1,48 @@
+---
+import { textClass, TextStyle, textStyles } from '@core/design-system/tokens/typography';
+
+const sample = '단어는 고양이처럼, 매일 조금씩 곁에 둡니다.';
+---
+
+<ul class="scale">
+  {
+    Object.values(TextStyle).map((style) => {
+      const spec = textStyles[style];
+      return (
+        <li class="row">
+          <p class:list={['meta', textClass(TextStyle.Caption)]}>
+            <strong>.{textClass(style)}</strong>
+            <span>
+              {spec.size} · {spec.weight} · {spec.lineHeight}
+            </span>
+          </p>
+          <p class={textClass(style)}>{sample}</p>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .scale {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    color: var(--color-hint);
+  }
+</style>
