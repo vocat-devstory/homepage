@@ -103,15 +103,15 @@ export const en: LandingMessages = {
   features: {
     title: 'Watch your progress pile up.',
     items: {
-      [AppScreen.Bookcase]: {
-        title: 'Shelve your lists in bookcases.',
-        body: 'Group lists by language or goal, and see how much of each one you’ve learned at a glance.',
-        screenAlt: 'A Spanish bookcase holding the Everyday Spanish and Travel Phrases lists',
-      },
       [AppScreen.Calendar]: {
         title: 'Every word lands on a calendar.',
         body: 'Tap a day to see the words you added then, or start a quiz with just those words.',
         screenAlt: 'A December calendar with word counts on each day and the words added on the 11th',
+      },
+      [AppScreen.QuizPraise]: {
+        title: 'Ace a quiz, get praised by a cat.',
+        body: 'The cat has something different to say for every score. A perfect one earns you a little cheer.',
+        screenAlt: 'A flash card quiz scored 100 with all 10 correct, and the cat saying “It’s great!”',
       },
       [AppScreen.Statistics]: {
         title: 'Know what to review today.',
@@ -120,8 +120,8 @@ export const en: LandingMessages = {
       },
       [AppScreen.DarkMode]: {
         title: 'Easy on the eyes at night.',
-        body: 'Dark mode is built in, so you can study in bed with the lights off.',
-        screenAlt: 'The word list in the dark theme',
+        body: 'Not a cat person? Switch to Nell the dog. Every theme comes in a dark version, so you can study in bed with the lights off.',
+        screenAlt: 'Vocabulary lists in the black version of the Nell dog theme, with the dog peeking over each list',
       },
     },
   },
