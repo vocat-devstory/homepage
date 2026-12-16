@@ -1,47 +1,34 @@
 /**
- * 원시 팔레트.
- * 값은 앱의 `app/lib/src/app/theme/res/palette.dart`를 따릅니다. 앱 값이 바뀌면 여기도 함께 바꿉니다.
+ * 원시 팔레트. 홈페이지는 앱과 따로, 흑백과 형광펜 하나로 갑니다.
  * 컴포넌트는 이 값을 직접 쓰지 말고 `theme.ts`의 ColorRole(CSS 변수)을 씁니다.
  */
 export const Palette = {
-  darkBlue: '#242B32',
-  blue: '#2F80ED',
-  cyan: '#90FCDC',
-  pink: '#EC5987',
-  orange: '#EFB26D',
-  ember: '#FBE34D',
-  violet: '#CCCFFF',
-  /** 앱에서 neroWhiteInfo 등에 쓰는 값 */
-  indigo: '#877CFF',
-  /** 앱 nellBlackOnPrimary */
-  ivory: '#FEFBF8',
-  /** 앱 nellBlackAccent */
-  yellow: '#ECD610',
-  /** 앱 nellBlackSuccess */
-  green: '#25C2A0',
+  /** 종이 */
+  paper: '#FFFFFF',
+  /** 글자. 순수한 검정보다 살짝 푸른 먹색 */
+  ink: '#111316',
+  /** 순수한 검정. 앱 화면 사진 속 다이내믹 아일랜드와 맞출 때만 씁니다. */
+  black: '#000000',
+  /** 형광펜. 글자색으로 쓰지 않고, 먹색 글자 뒤에 칠합니다. */
+  highlighter: '#D6FF3D',
 
-  white: '#F9F9F9',
+  gray50: '#F3F4F5',
+  gray100: '#E4E6E9',
+  gray300: '#C4C7CC',
+  gray500: '#8A8F98',
+  gray600: '#5B6068',
+  gray700: '#3A3F47',
+  gray800: '#2A2E35',
+  gray900: '#181B20',
+  /** 다크 테마 바탕 */
+  night: '#0F1114',
 
-  gray100: '#EBEBEB',
-  gray200: '#D7D7D7',
-  gray300: '#C4C4C4',
-  gray400: '#B0B0B0',
-  gray500: '#9C9C9C',
-  gray600: '#7E7E7E',
-  gray700: '#616161',
-  gray800: '#434343',
-  gray900: '#343434',
+  green: '#1F8A4C',
+  greenLight: '#4ADE80',
+  indigo: '#5B63D3',
+  indigoLight: '#9AA3FF',
 
-  black100: '#56564C',
-  black200: '#494940',
-  black300: '#3B3B34',
-  black400: '#2E2E28',
-  black500: '#20201C',
-  black600: '#1A1A16',
-  black700: '#131311',
-  black800: '#0D0D0B',
-  black900: '#0A0A08',
-
+  /** 앱 구독 등급 색. 앱 styles.dart와 같습니다. */
   premiumLight: '#B7A1FA',
   premiumDark: '#5A33E5',
   premiumStar: '#7752FF',
@@ -52,10 +39,3 @@ export const Palette = {
 } as const;
 
 export type PaletteKey = keyof typeof Palette;
-
-/** `#RRGGBB`에 투명도를 적용한 `rgb()` 문자열을 만듭니다. (앱의 `withValues(alpha:)`에 해당) */
-export function withAlpha(hex: string, alpha: number): string {
-  const value = hex.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16));
-  return `rgb(${r} ${g} ${b} / ${alpha})`;
-}

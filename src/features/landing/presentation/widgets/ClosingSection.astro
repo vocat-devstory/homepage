@@ -1,9 +1,15 @@
 ---
-import { CharacterPose } from '@core/brand/character';
-import ThemedCharacter from '@core/brand/ThemedCharacter.astro';
+/**
+ * 마지막 다운로드 섹션. 라이트 테마에서는 먹색 띠로 뒤집어 페이지를 닫습니다.
+ * 헤더의 다운로드 링크가 이곳으로 옵니다.
+ */
 import { Container } from '@core/design-system/components';
+import { THEME_ATTRIBUTE } from '@core/design-system/theme/theme-preference';
+import { ThemeMode } from '@core/design-system/tokens/theme';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
+import { DOWNLOAD_ANCHOR } from '../anchors';
 import StoreButtons from './StoreButtons.astro';
 
 interface Props {
@@ -13,38 +19,39 @@ interface Props {
 const { messages } = Astro.props;
 ---
 
-<Container as="section" class="closing">
-  <div class="copy">
-    <h2 class={textClass(TextStyle.Display)}>{messages.closing.title}</h2>
-    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.closing.body}</p>
-    <StoreButtons labels={messages.stores} />
-  </div>
-  <ThemedCharacter pose={CharacterPose.Lie} height={110} alt="" class="lying-nero" />
-</Container>
+<section class="closing" id={DOWNLOAD_ANCHOR} {...{ [THEME_ATTRIBUTE]: ThemeMode.Dark }}>
+  <Container class="inner">
+    <h2 class:list={['title', textClass(TextStyle.Display)]} {...revealAttrs()}>{messages.closing.title}</h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs(1)}>{messages.closing.body}</p>
+    <div {...revealAttrs(2)}>
+      <StoreButtons labels={messages.stores} />
+    </div>
+  </Container>
+</section>
 
 <style>
   .closing {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-10);
-    padding-block: var(--space-24) 0;
+    margin-top: var(--space-24);
+    padding-block: var(--space-24);
+    scroll-margin-top: var(--layout-header-height);
   }
 
-  .copy {
+  /* 다크 테마에서는 띠가 바탕과 같아지므로 한 단계 밝은 면으로 구분합니다. */
+  :global(:root[data-theme='dark']) .closing {
+    background: var(--color-surface);
+  }
+
+  .closing :global(.inner) {
     display: grid;
     justify-items: start;
     gap: var(--space-6);
-    max-width: 720px;
+  }
+
+  .title {
+    max-width: 14em;
   }
 
   .body {
     color: var(--color-unmark);
-  }
-
-  /* 아래 푸터의 선 위에 누워 있습니다. */
-  .closing :global(.lying-nero) {
-    margin-bottom: calc(var(--border-width) * -1);
   }
 </style>

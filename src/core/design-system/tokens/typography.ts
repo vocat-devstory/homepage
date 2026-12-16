@@ -32,7 +32,7 @@ export interface TextStyleSpec {
 }
 
 export const textStyles: Record<TextStyle, TextStyleSpec> = {
-  [TextStyle.Hero]: { size: 'clamp(44px, 8.4vw, 116px)', lineHeight: 1.04, weight: FontWeight.ExtraBold, letterSpacing: '-0.045em' },
+  [TextStyle.Hero]: { size: 'clamp(44px, 6.8vw, 96px)', lineHeight: 1.04, weight: FontWeight.ExtraBold, letterSpacing: '-0.045em' },
   [TextStyle.Display]: { size: 'clamp(40px, 6vw, 64px)', lineHeight: 1.2, weight: FontWeight.ExtraBold, letterSpacing: '-0.03em' },
   [TextStyle.H1]: { size: 'clamp(32px, 4.5vw, 48px)', lineHeight: 1.25, weight: FontWeight.Bold, letterSpacing: '-0.025em' },
   [TextStyle.H2]: { size: 'clamp(26px, 3.5vw, 36px)', lineHeight: 1.3, weight: FontWeight.Bold, letterSpacing: '-0.02em' },

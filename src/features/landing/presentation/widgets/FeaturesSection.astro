@@ -1,0 +1,116 @@
+---
+/**
+ * 기능 소개. 앱 화면과 설명을 한 줄씩 놓고, 줄마다 좌우를 바꿔 지그재그로 내려갑니다.
+ * 좁은 화면에서는 설명 아래에 폰을 놓습니다.
+ */
+import { Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import type { Locale } from '@core/i18n/locale';
+import { Image } from 'astro:assets';
+import { appScreens } from '../../data/app-screens';
+import { featureScreens } from '../../domain/app-screen';
+import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
+import PhoneFrame from './PhoneFrame.astro';
+
+interface Props {
+  locale: Locale;
+  messages: LandingMessages['features'];
+}
+
+const { locale, messages } = Astro.props;
+---
+
+<Container as="section" class="features">
+  <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}>{messages.title}</h2>
+  <ul class="rows">
+    {
+      featureScreens.map((screen) => (
+        <li class="row">
+          <div class="copy" {...revealAttrs()}>
+            <h3 class={textClass(TextStyle.H2)}>{messages.items[screen].title}</h3>
+            <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.items[screen].body}</p>
+          </div>
+          <div class="device" {...revealAttrs(1)}>
+            <PhoneFrame>
+              <Image
+                src={appScreens[locale][screen]}
+                alt={messages.items[screen].screenAlt}
+                widths={[320, 480, 720]}
+                sizes="(max-width: 880px) 64vw, 300px"
+              />
+            </PhoneFrame>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Container>
+
+<style>
+  .features {
+    padding-block: var(--space-24);
+  }
+
+  .title {
+    max-width: 16em;
+  }
+
+  .rows {
+    display: grid;
+    gap: var(--space-24);
+    margin: var(--space-20) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'copy device';
+    align-items: center;
+    gap: var(--space-16);
+  }
+
+  /* 짝수 줄은 폰이 왼쪽입니다. */
+  .row:nth-child(even) {
+    grid-template-areas: 'device copy';
+  }
+
+  .copy {
+    grid-area: copy;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .body {
+    max-width: 26em;
+    color: var(--color-unmark);
+  }
+
+  .device {
+    grid-area: device;
+    justify-self: center;
+    width: min(300px, 100%);
+  }
+
+  @media (max-width: 880px) {
+    .rows {
+      gap: var(--space-20);
+      margin-top: var(--space-12);
+    }
+
+    .row,
+    .row:nth-child(even) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'copy'
+        'device';
+      gap: var(--space-8);
+    }
+
+    .device {
+      width: min(260px, 64vw);
+    }
+  }
+</style>

@@ -63,7 +63,7 @@ function themeOnlyRules(): string {
   const only = (mode: ThemeMode): string => `[${THEME_ONLY_ATTRIBUTE}="${mode}"]`;
   const hidden = { display: 'none' };
   const byAttribute = modes.flatMap((current) =>
-    modes.filter((other) => other !== current).map((other) => block(`${themeSelector(current)} ${only(other)}`, hidden)),
+    modes.filter((other) => other !== current).map((other) => block(`:root${themeSelector(current)} ${only(other)}`, hidden)),
   );
   // JS가 꺼져 있어 data-theme가 없을 때는 시스템 설정을 따릅니다.
   const noAttribute = `:root:not([${THEME_ATTRIBUTE}])`;

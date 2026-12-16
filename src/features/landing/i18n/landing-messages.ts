@@ -1,4 +1,5 @@
 import type { Store } from '@core/config/external-links';
+import type { FeatureScreen, GlanceScreen } from '../domain/app-screen';
 import type { OwnershipPoint } from '../domain/ownership-point';
 import type { QuizMode, QuizWord } from '../domain/quiz-mode';
 
@@ -14,6 +15,8 @@ export interface LandingMessages {
   header: {
     themeToggle: string;
     languageMenu: string;
+    /** 첫 화면을 지나면 헤더에 나오는 다운로드 링크 */
+    download: string;
   };
   /** 스토어 버튼에 쓰는 문구 */
   stores: Record<Store, { action: string; name: string }>;
@@ -21,42 +24,25 @@ export interface LandingMessages {
     /** 줄마다 하나씩 */
     titleLines: string[];
     lead: string;
-    /** 데모 단어. 이 언어 사용자가 외울 법한 외국어 단어입니다. */
-    word: string;
-    meaning: string;
-    /** {value}: 기억률(%) */
-    retention: string;
-    /** {value}: 처음 외운 뒤 지난 날 */
-    day: string;
-    /** 데모 단어를 누르면 무슨 일이 생기는지 알려 주는 문구 */
-    reviewHint: string;
-    /** 단어 버튼의 접근성 이름 */
-    reviewButton: string;
-    withReview: string;
-    withoutReview: string;
-    /** {value}: 목표 기억률(%) */
-    target: string;
-    chartDescription: string;
-    replay: string;
+    /** 첫 화면 폰에 띄운 앱 화면의 대체 텍스트 */
+    screenAlt: string;
   };
-  autofill: {
+  /** 복습 간격이 점점 길어지는 타임라인 섹션 */
+  forgetting: {
     title: string;
     body: string;
-    wordLabel: string;
-    action: string;
-    reset: string;
-    fieldLabels: {
-      meaning: string;
-      partOfSpeech: string;
-      synonyms: string;
-    };
-    /** 고를 수 있는 예시 단어. 첫 단어가 처음에 들어가 있습니다. */
-    samples: {
-      word: string;
-      meaning: string;
-      partOfSpeech: string;
-      synonyms: string;
-    }[];
+    /** 타임라인 첫 점 */
+    learned: string;
+    /** {value}: 몇 번째 복습인지 */
+    review: string;
+    /** {value}: 앞 점에서 지난 날 */
+    interval: string;
+  };
+  /** 단어 하나를 항목별로 따로 기억하는 FSRS 학습 기록 */
+  wordReport: {
+    title: string;
+    body: string;
+    screenAlt: string;
   };
   quiz: {
     title: string;
@@ -84,9 +70,20 @@ export interface LandingMessages {
       caption: string;
     };
   };
+  /** 위젯, 잠금화면, 단어 알림처럼 앱 밖에서 단어를 보여주는 기능 */
+  glance: {
+    title: string;
+    body: string;
+    items: Record<GlanceScreen, { title: string; body: string; screenAlt: string }>;
+  };
   ownership: {
     title: string;
     points: Record<OwnershipPoint, { title: string; body: string }>;
+  };
+  /** 앱 화면과 설명을 번갈아 놓는 기능 소개 */
+  features: {
+    title: string;
+    items: Record<FeatureScreen, { title: string; body: string; screenAlt: string }>;
   };
   reviews: {
     title: string;

@@ -3,6 +3,7 @@ import { Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import { ownershipPoints } from '../../domain/ownership-point';
 import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
 
 interface Props {
   messages: LandingMessages['ownership'];
@@ -12,17 +13,19 @@ const { messages } = Astro.props;
 ---
 
 <Container as="section" class="ownership">
-  <h2 class:list={['title', textClass(TextStyle.H1)]}>{messages.title}</h2>
-  <dl class="points">
-    {
-      ownershipPoints.map((point) => (
-        <div class="point">
-          <dt class={textClass(TextStyle.H4)}>{messages.points[point].title}</dt>
-          <dd class:list={['point-body', textClass(TextStyle.Body)]}>{messages.points[point].body}</dd>
-        </div>
-      ))
-    }
-  </dl>
+  <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}>{messages.title}</h2>
+  <div class="points-wrap" {...revealAttrs(1)}>
+    <dl class="points">
+      {
+        ownershipPoints.map((point) => (
+          <div class="point">
+            <dt class={textClass(TextStyle.H4)}>{messages.points[point].title}</dt>
+            <dd class:list={['point-body', textClass(TextStyle.Body)]}>{messages.points[point].body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
 </Container>
 
 <style>

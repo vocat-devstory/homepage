@@ -1,0 +1,103 @@
+---
+/**
+ * 앱 밖에서 단어를 보여주는 기능(홈 화면 위젯, 잠금화면 위젯과 단어 알림). 폰 두 대를 나란히 놓습니다.
+ * 좁은 화면에서는 폰을 위아래로 쌓습니다.
+ */
+import { Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import type { Locale } from '@core/i18n/locale';
+import { Image } from 'astro:assets';
+import { appScreens } from '../../data/app-screens';
+import { glanceScreens } from '../../domain/app-screen';
+import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
+import PhoneFrame from './PhoneFrame.astro';
+
+interface Props {
+  locale: Locale;
+  messages: LandingMessages['glance'];
+}
+
+const { locale, messages } = Astro.props;
+---
+
+<Container as="section" class="glance">
+  <div class="copy" {...revealAttrs()}>
+    <h2 class={textClass(TextStyle.H1)}>{messages.title}</h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+  </div>
+  <ul class="items">
+    {
+      glanceScreens.map((screen, index) => (
+        <li class="item" {...revealAttrs(index + 1)}>
+          <PhoneFrame class="device">
+            <Image
+              src={appScreens[locale][screen]}
+              alt={messages.items[screen].screenAlt}
+              widths={[320, 480, 720]}
+              sizes="(max-width: 880px) 64vw, 280px"
+            />
+          </PhoneFrame>
+          <h3 class={textClass(TextStyle.H3)}>{messages.items[screen].title}</h3>
+          <p class:list={['item-body', textClass(TextStyle.Body)]}>{messages.items[screen].body}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Container>
+
+<style>
+  .glance {
+    display: grid;
+    gap: var(--space-16);
+    padding-block: var(--space-24);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 40em;
+  }
+
+  .body,
+  .item-body {
+    color: var(--color-unmark);
+  }
+
+  .items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--space-3);
+    text-align: center;
+  }
+
+  .item :global(.device) {
+    width: min(280px, 100%);
+    margin-bottom: var(--space-5);
+  }
+
+  .item-body {
+    max-width: 22em;
+  }
+
+  @media (max-width: 880px) {
+    .items {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-16);
+    }
+
+    .item :global(.device) {
+      width: min(260px, 64vw);
+    }
+  }
+</style>

@@ -1,0 +1,208 @@
+---
+/**
+ * 복습 간격 타임라인. 외운 날부터 복습할 때마다 다음 복습이 점점 멀어지는 모습을 한 줄로 보여줍니다.
+ * 구간 길이는 간격에 비례하되, 짧은 구간도 글자가 들어갈 만큼은 남깁니다.
+ * 화면에 들어오면 점과 구간이 차례로 그려집니다.
+ */
+import { Container } from '@core/design-system/components';
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import { formatMessage } from '@core/i18n/locale';
+import { reviewIntervals } from '../../domain/forgetting-curve';
+import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
+
+interface Props {
+  messages: LandingMessages['forgetting'];
+}
+
+const { messages } = Astro.props;
+
+/** 타임라인에 보여주는 복습 횟수 */
+const REVIEW_COUNT = 4;
+/** 구간 길이에 더하는 기본 몫(일). 1일짜리 구간도 이만큼은 길어집니다. */
+const SEGMENT_BASE_DAYS = 3;
+
+const intervals = reviewIntervals(REVIEW_COUNT);
+---
+
+<Container as="section" class="forgetting">
+  <div class="copy" {...revealAttrs()}>
+    <h2 class={textClass(TextStyle.H1)}>{messages.title}</h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+  </div>
+
+  <ol class="timeline" {...revealAttrs(1)}>
+    <li class="stop first">
+      <span class="dot"></span>
+      <span class:list={['stop-label', textClass(TextStyle.H4)]}>{messages.learned}</span>
+    </li>
+    {
+      intervals.map((days, index) => (
+        <li class="stop" style={{ '--segment-grow': days + SEGMENT_BASE_DAYS, '--step': index + 1 }}>
+          <span class="segment">
+            <span class:list={['interval', textClass(TextStyle.Caption)]}>
+              {formatMessage(messages.interval, { value: days })}
+            </span>
+          </span>
+          <span class="dot"></span>
+          <span class:list={['stop-label', textClass(TextStyle.H4)]}>
+            {formatMessage(messages.review, { value: index + 1 })}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</Container>
+
+<style>
+  .forgetting {
+    display: grid;
+    gap: var(--space-16);
+    padding-block: var(--space-24);
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 40em;
+  }
+
+  .body {
+    color: var(--color-unmark);
+  }
+
+  /* 점과 구간을 한 줄에 놓습니다. 첫 점은 폭이 없고, 나머지는 앞 구간 + 점입니다. */
+  .timeline {
+    display: flex;
+    margin: 0;
+    padding: 0 0 var(--space-10);
+    list-style: none;
+  }
+
+  .stop {
+    position: relative;
+    display: flex;
+    flex: var(--segment-grow) 1 0;
+    align-items: center;
+  }
+
+  .stop.first {
+    flex: 0 0 auto;
+  }
+
+  .segment {
+    position: relative;
+    flex: 1;
+    height: 3px;
+    margin-inline: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--color-on-primary);
+    transform-origin: 0 50%;
+  }
+
+  .interval {
+    position: absolute;
+    bottom: calc(100% + var(--space-3));
+    left: 50%;
+    color: var(--color-unmark);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .dot {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--color-on-primary);
+    border-radius: var(--radius-full);
+    background: var(--color-highlight);
+  }
+
+  .first .dot {
+    background: var(--color-primary);
+  }
+
+  .stop-label {
+    position: absolute;
+    top: calc(100% + var(--space-3));
+    right: 10px;
+    white-space: nowrap;
+    transform: translateX(50%);
+  }
+
+  /* 양 끝 이름은 줄 밖으로 나가지 않게 끝을 맞춥니다. */
+  .first .stop-label {
+    right: auto;
+    left: 0;
+    transform: none;
+  }
+
+  .stop:last-child .stop-label {
+    right: 0;
+    transform: none;
+  }
+
+  /* 화면에 들어오면 구간이 왼쪽부터 그어지고 점이 찍힙니다. */
+  :global(:root[data-reveal-ready]) .timeline:not(:global(.is-revealed)) .segment {
+    transform: scaleX(0);
+  }
+
+  :global(:root[data-reveal-ready]) .timeline:not(:global(.is-revealed)) .stop:not(.first) .dot,
+  :global(:root[data-reveal-ready]) .timeline:not(:global(.is-revealed)) .stop:not(.first) .stop-label,
+  :global(:root[data-reveal-ready]) .timeline:not(:global(.is-revealed)) .interval {
+    opacity: 0;
+  }
+
+  .segment,
+  .interval,
+  .stop .dot,
+  .stop .stop-label {
+    transition-duration: var(--motion-duration-slow);
+    transition-delay: calc(var(--step, 0) * var(--motion-duration-base));
+  }
+
+  /* 좁은 화면에서는 위에서 아래로 세웁니다. */
+  @media (max-width: 720px) {
+    .timeline {
+      flex-direction: column;
+      padding: 0;
+    }
+
+    .stop {
+      flex: none;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .segment {
+      flex: none;
+      width: 3px;
+      height: calc(var(--segment-grow) * 12px);
+      margin: var(--space-2) 0 var(--space-2) 8.5px;
+      transform-origin: 50% 0;
+    }
+
+    :global(:root[data-reveal-ready]) .timeline:not(:global(.is-revealed)) .segment {
+      transform: scaleY(0);
+    }
+
+    .interval {
+      top: 50%;
+      bottom: auto;
+      left: calc(100% + var(--space-6));
+      transform: translateY(-50%);
+    }
+
+    .stop-label,
+    .first .stop-label,
+    .stop:last-child .stop-label {
+      position: absolute;
+      top: auto;
+      right: auto;
+      bottom: 0;
+      left: calc(20px + var(--space-3));
+      line-height: 20px;
+      transform: none;
+    }
+  }
+</style>

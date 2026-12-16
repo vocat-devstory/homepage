@@ -6,6 +6,7 @@ import type { Locale } from '@core/i18n/locale';
 import { localePath } from '@core/i18n/locale';
 import { Image } from 'astro:assets';
 import type { LandingMessages } from '../../i18n';
+import { DOWNLOAD_ANCHOR } from '../anchors';
 import LanguageLinks from './LanguageLinks.astro';
 
 interface Props {
@@ -16,23 +17,54 @@ interface Props {
 const { locale, messages } = Astro.props;
 ---
 
-<Container as="header" class="site-header">
-  <a class="brand" href={localePath(locale)}>
-    <Image src={logoImage} alt="" width={36} height={36} densities={[1, 2]} class="logo" loading="eager" />
-    <span class="name">{APP_NAME}</span>
-  </a>
-  <div class="actions">
-    <LanguageLinks current={locale} label={messages.languageMenu} />
-    <ThemeToggle label={messages.themeToggle} />
-  </div>
-</Container>
+<header class="site-header" data-site-header>
+  <Container class="bar">
+    <a class="brand" href={localePath(locale)}>
+      <Image src={logoImage} alt="" width={36} height={36} densities={[1, 2]} class="logo" loading="eager" />
+      <span class="name">{APP_NAME}</span>
+    </a>
+    <div class="actions">
+      <LanguageLinks current={locale} label={messages.languageMenu} />
+      <ThemeToggle label={messages.themeToggle} />
+      <a class="download" href={`#${DOWNLOAD_ANCHOR}`} data-header-download>{messages.download}</a>
+    </div>
+  </Container>
+</header>
+
+<script>
+  import { onScroll } from '../scroll';
+
+  /** 이만큼(화면 높이 대비) 내려가면 헤더에 선과 다운로드 링크가 나옵니다. */
+  const SHOW_DOWNLOAD_AT = 0.7;
+
+  document.querySelectorAll<HTMLElement>('[data-site-header]').forEach((header) => {
+    onScroll(() => {
+      header.classList.toggle('is-scrolled', scrollY > 8);
+      header.classList.toggle('is-past-hero', scrollY > innerHeight * SHOW_DOWNLOAD_AT);
+    });
+  });
+</script>
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: var(--border-width) solid transparent;
+    background: color-mix(in srgb, var(--color-primary) 82%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--color-divider);
+  }
+
+  .site-header :global(.bar) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-block: var(--space-5);
+    height: var(--layout-header-height);
   }
 
   .brand {
@@ -56,5 +88,40 @@ const { locale, messages } = Astro.props;
     display: flex;
     align-items: center;
     gap: var(--space-5);
+  }
+
+  /* 첫 화면을 지나야 나타납니다. 그 전에는 자리도 차지하지 않습니다. */
+  .download {
+    display: none;
+    align-items: center;
+    height: 36px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--color-highlight);
+    color: var(--color-on-highlight);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .site-header.is-past-hero .download {
+    display: inline-flex;
+    animation: download-in var(--motion-duration-base) var(--motion-easing-standard);
+  }
+
+  @keyframes download-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .actions {
+      gap: var(--space-3);
+    }
+
+    .site-header :global(.language-links) {
+      display: none;
+    }
   }
 </style>

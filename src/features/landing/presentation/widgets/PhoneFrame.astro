@@ -1,0 +1,94 @@
+---
+/**
+ * 앱 화면을 끼우는 폰. 안에 상태 바까지 찍은 앱 화면 이미지를 넣습니다(slot).
+ * 치수는 화면을 찍은 iPhone(402×874pt)에서 왔고, 폰 너비에 맞춰 함께 늘고 줄어듭니다(cqw).
+ * 찍힌 화면마다 다이내믹 아일랜드가 있기도 없기도 해서, 폰이 같은 자리에 아일랜드를 덮어 맞춥니다.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['phone', className]}>
+  <div class="body">
+    <div class="screen"><slot /></div>
+    <span class="island" aria-hidden="true"></span>
+  </div>
+</div>
+
+<style>
+  .phone {
+    /* 화면 크기(pt)와 모서리, 아일랜드 위치. 모두 같은 기준이라 비율만 의미가 있습니다. */
+    --screen-width: 402;
+    --screen-height: 874;
+    --screen-radius: 55;
+    --island-top: 11;
+    --island-width: 126;
+    --island-height: 37;
+    /* 화면 바깥 몸체 두께(폰 너비 대비 cqw) */
+    --bezel: 3.6cqw;
+    container-type: inline-size;
+  }
+
+  .body {
+    position: relative;
+    padding: var(--bezel);
+    border-radius: calc(var(--screen-radius) / var(--screen-width) * (100cqw - var(--bezel) * 2) + var(--bezel));
+    background: var(--color-device-body);
+    box-shadow:
+      inset 0 0 0 1.5px var(--color-device-edge),
+      0 48px 80px -48px rgb(17 19 22 / 0.5);
+  }
+
+  /* 옆면 버튼. 왼쪽은 음량, 오른쪽은 전원 */
+  .body::before,
+  .body::after {
+    content: '';
+    position: absolute;
+    width: 0.9cqw;
+    border-radius: 1cqw;
+    background: var(--color-device-edge);
+  }
+
+  .body::before {
+    top: 24%;
+    left: -0.7cqw;
+    height: 13%;
+  }
+
+  .body::after {
+    top: 28%;
+    right: -0.7cqw;
+    height: 18%;
+  }
+
+  .screen {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--screen-width) / var(--screen-height);
+    border-radius: calc(var(--screen-radius) / var(--screen-width) * 100%) /
+      calc(var(--screen-radius) / var(--screen-height) * 100%);
+    background: var(--color-surface);
+  }
+
+  .screen > :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .island {
+    position: absolute;
+    top: calc(var(--bezel) + var(--island-top) / var(--screen-width) * (100cqw - var(--bezel) * 2));
+    left: 50%;
+    width: calc(var(--island-width) / var(--screen-width) * (100cqw - var(--bezel) * 2));
+    height: calc(var(--island-height) / var(--screen-width) * (100cqw - var(--bezel) * 2));
+    border-radius: var(--radius-full);
+    background: var(--color-device-island);
+    transform: translateX(-50%);
+  }
+</style>

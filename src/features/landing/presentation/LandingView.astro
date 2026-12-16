@@ -2,14 +2,18 @@
 import BaseLayout from '@core/design-system/layouts/BaseLayout.astro';
 import { Locale, localePath, locales } from '@core/i18n/locale';
 import { landingMessages } from '../i18n';
-import AutofillSection from './widgets/AutofillSection.astro';
+import { REVEAL_READY_ATTRIBUTE } from './reveal';
 import ClosingSection from './widgets/ClosingSection.astro';
+import FeaturesSection from './widgets/FeaturesSection.astro';
+import ForgettingSection from './widgets/ForgettingSection.astro';
+import GlanceSection from './widgets/GlanceSection.astro';
 import HeroSection from './widgets/HeroSection.astro';
 import OwnershipSection from './widgets/OwnershipSection.astro';
 import QuizSection from './widgets/QuizSection.astro';
 import ReviewWall from './widgets/ReviewWall.astro';
 import SiteFooter from './widgets/SiteFooter.astro';
 import SiteHeader from './widgets/SiteHeader.astro';
+import WordReportSection from './widgets/WordReportSection.astro';
 
 interface Props {
   locale: Locale;
@@ -25,15 +29,41 @@ const storeNames = Object.fromEntries(
 <BaseLayout title={messages.meta.title} description={messages.meta.description} lang={locale}>
   <Fragment slot="head">
     {locales.map((other) => <link rel="alternate" hreflang={other} href={localePath(other)} />)}
+    <!-- 스크립트가 돌 때만 아직 안 보인 요소를 숨겨 둡니다(등장 애니메이션). -->
+    <script is:inline define:vars={{ attribute: REVEAL_READY_ATTRIBUTE }}>
+      document.documentElement.setAttribute(attribute, '');
+    </script>
   </Fragment>
   <SiteHeader locale={locale} messages={messages.header} />
   <main>
-    <HeroSection messages={messages} />
-    <AutofillSection messages={messages.autofill} />
+    <HeroSection locale={locale} messages={messages} />
+    <ForgettingSection messages={messages.forgetting} />
+    <WordReportSection locale={locale} messages={messages.wordReport} />
     <QuizSection messages={messages.quiz} />
+    <GlanceSection locale={locale} messages={messages.glance} />
+    <FeaturesSection locale={locale} messages={messages.features} />
     <OwnershipSection messages={messages.ownership} />
     <ReviewWall locale={locale} messages={messages.reviews} storeNames={storeNames} />
     <ClosingSection messages={messages} />
   </main>
   <SiteFooter locale={locale} messages={messages} />
 </BaseLayout>
+
+<script>
+  import { observeReveals } from './reveal';
+
+  observeReveals();
+</script>
+
+<style is:global>
+  /* 등장 애니메이션(reveal.ts). 아직 화면에 안 들어온 요소는 조금 아래에 투명하게 있다가 떠오릅니다. */
+  :root[data-reveal-ready] [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+
+  [data-reveal] {
+    transition-duration: calc(var(--motion-duration-slow) * 1.4);
+    transition-delay: calc(var(--reveal-order, 0) * var(--motion-duration-fast));
+  }
+</style>

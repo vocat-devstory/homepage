@@ -1,33 +1,68 @@
 ---
 import { Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import { formatMessage, type Locale } from '@core/i18n/locale';
+import { Image } from 'astro:assets';
+import { appScreens } from '../../data/app-screens';
+import { reviewSummary } from '../../data/reviews';
+import { HERO_SCREEN } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
-import ForgettingCurve from './ForgettingCurve.astro';
+import { revealAttrs } from '../reveal';
+import PhoneFrame from './PhoneFrame.astro';
 import StoreButtons from './StoreButtons.astro';
 
 interface Props {
+  locale: Locale;
   messages: LandingMessages;
 }
 
-const { messages } = Astro.props;
+const { locale, messages } = Astro.props;
+const rating = formatMessage(messages.reviews.summary, {
+  count: new Intl.NumberFormat(locale).format(reviewSummary.count),
+  average: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(reviewSummary.averageRating),
+});
 ---
 
 <Container as="section" class="hero">
-  <h1 class:list={['title', textClass(TextStyle.Hero)]}>
+  <h1 class:list={['title', textClass(TextStyle.Hero)]} {...revealAttrs()}>
     {messages.hero.titleLines.map((line) => <span class="line">{line}</span>)}
   </h1>
-  <div class="intro">
+
+  <div class="intro" {...revealAttrs(1)}>
     <p class:list={['lead', textClass(TextStyle.BodyLarge)]}>{messages.hero.lead}</p>
     <StoreButtons labels={messages.stores} />
+    <p class:list={['rating', textClass(TextStyle.Caption)]}>
+      <span class="stars" aria-hidden="true">★★★★★</span>
+      {rating}
+    </p>
   </div>
-  <div class="demo">
-    <ForgettingCurve messages={messages.hero} />
+
+  <div class="device" {...revealAttrs(2)}>
+    <PhoneFrame>
+      <Image
+        src={appScreens[locale][HERO_SCREEN]}
+        alt={messages.hero.screenAlt}
+        widths={[320, 480, 720]}
+        sizes="(max-width: 880px) 72vw, 340px"
+        loading="eager"
+      />
+    </PhoneFrame>
   </div>
 </Container>
 
 <style>
   .hero {
-    padding-block: var(--space-16) var(--space-24);
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas:
+      'title title'
+      'intro device';
+    column-gap: var(--space-12);
+    padding-block: var(--space-16) 0;
+  }
+
+  .title {
+    grid-area: title;
   }
 
   .line {
@@ -35,20 +70,51 @@ const { messages } = Astro.props;
   }
 
   .intro {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
+    grid-area: intro;
+    display: grid;
+    align-content: start;
+    justify-items: start;
     gap: var(--space-8);
     margin-top: var(--space-10);
   }
 
   .lead {
-    max-width: 34em;
+    max-width: 30em;
     color: var(--color-unmark);
   }
 
-  .demo {
-    margin-top: var(--space-20);
+  .rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-unmark);
+  }
+
+  .stars {
+    color: var(--color-on-primary);
+    letter-spacing: 0.08em;
+  }
+
+  .device {
+    grid-area: device;
+    justify-self: center;
+    width: min(340px, 100%);
+    margin-top: calc(var(--space-16) * -1);
+  }
+
+  @media (max-width: 880px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'title'
+        'intro'
+        'device';
+    }
+
+    .device {
+      width: min(300px, 78vw);
+      margin-top: var(--space-16);
+    }
   }
 </style>

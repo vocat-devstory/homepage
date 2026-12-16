@@ -1,4 +1,4 @@
-import { Palette, withAlpha } from './palette';
+import { Palette } from './palette';
 
 export enum ThemeMode {
   Light = 'light',
@@ -6,15 +6,20 @@ export enum ThemeMode {
 }
 
 /**
- * 테마에 따라 바뀌는 시맨틱 색.
- * 이름은 앱의 `Style`(app/lib/src/app/theme/base/style.dart)과 맞춥니다.
- * CSS 변수 `--color-<값>`으로 나갑니다.
+ * 테마에 따라 바뀌는 시맨틱 색. CSS 변수 `--color-<값>`으로 나갑니다.
+ * 이름은 앱의 `Style`에서 왔지만 값은 홈페이지 팔레트(흑백 + 형광펜)를 씁니다.
  */
 export enum ColorRole {
   /** 배경 */
   Primary = 'primary',
   /** 배경 위 글자·테두리 */
   OnPrimary = 'on-primary',
+  /** 배경과 살짝 다른 면(데모 무대, 카드) */
+  Surface = 'surface',
+  /** 형광펜 자국 */
+  Highlight = 'highlight',
+  /** 형광펜 위 글자 */
+  OnHighlight = 'on-highlight',
   Accent = 'accent',
   Success = 'success',
   Info = 'info',
@@ -25,31 +30,36 @@ export enum ColorRole {
   Disabled = 'disabled',
 }
 
-/** 테마 매핑. 라이트는 앱 Nero 화이트(nero_white.dart), 다크는 앱 Nell 블랙(nell_black.dart)을 따릅니다. */
 export const colorScheme: Record<ThemeMode, Record<ColorRole, string>> = {
   [ThemeMode.Light]: {
-    [ColorRole.Primary]: Palette.white,
-    [ColorRole.OnPrimary]: Palette.darkBlue,
-    [ColorRole.Accent]: Palette.pink,
-    [ColorRole.Success]: Palette.blue,
-    [ColorRole.Info]: Palette.indigo,
-    [ColorRole.Unmark]: withAlpha(Palette.darkBlue, 0.6),
-    [ColorRole.Hint]: Palette.gray500,
-    [ColorRole.Divider]: Palette.gray200,
-    [ColorRole.SectionDivider]: withAlpha(Palette.gray600, 0.05),
-    [ColorRole.Disabled]: Palette.gray400,
-  },
-  [ThemeMode.Dark]: {
-    [ColorRole.Primary]: Palette.black500,
-    [ColorRole.OnPrimary]: Palette.ivory,
-    [ColorRole.Accent]: Palette.yellow,
+    [ColorRole.Primary]: Palette.paper,
+    [ColorRole.OnPrimary]: Palette.ink,
+    [ColorRole.Surface]: Palette.gray50,
+    [ColorRole.Highlight]: Palette.highlighter,
+    [ColorRole.OnHighlight]: Palette.ink,
+    [ColorRole.Accent]: Palette.ink,
     [ColorRole.Success]: Palette.green,
     [ColorRole.Info]: Palette.indigo,
-    [ColorRole.Unmark]: withAlpha(Palette.ivory, 0.8),
+    [ColorRole.Unmark]: Palette.gray600,
+    [ColorRole.Hint]: Palette.gray500,
+    [ColorRole.Divider]: Palette.gray100,
+    [ColorRole.SectionDivider]: Palette.gray50,
+    [ColorRole.Disabled]: Palette.gray300,
+  },
+  [ThemeMode.Dark]: {
+    [ColorRole.Primary]: Palette.night,
+    [ColorRole.OnPrimary]: Palette.gray50,
+    [ColorRole.Surface]: Palette.gray900,
+    [ColorRole.Highlight]: Palette.highlighter,
+    [ColorRole.OnHighlight]: Palette.ink,
+    [ColorRole.Accent]: Palette.highlighter,
+    [ColorRole.Success]: Palette.greenLight,
+    [ColorRole.Info]: Palette.indigoLight,
+    [ColorRole.Unmark]: Palette.gray300,
     [ColorRole.Hint]: Palette.gray500,
     [ColorRole.Divider]: Palette.gray800,
-    [ColorRole.SectionDivider]: withAlpha(Palette.black900, 0.125),
-    [ColorRole.Disabled]: Palette.gray800,
+    [ColorRole.SectionDivider]: Palette.gray900,
+    [ColorRole.Disabled]: Palette.gray700,
   },
 };
 
@@ -64,6 +74,10 @@ export enum BrandColor {
   NormalStar = 'normal-star',
   OnPremium = 'on-premium',
   OnPro = 'on-pro',
+  /** 앱 화면을 끼우는 폰 몸체와 그 테두리 */
+  DeviceBody = 'device-body',
+  DeviceEdge = 'device-edge',
+  DeviceIsland = 'device-island',
 }
 
 export const brandColors: Record<BrandColor, string> = {
@@ -74,8 +88,11 @@ export const brandColors: Record<BrandColor, string> = {
   [BrandColor.ProDark]: Palette.proDark,
   [BrandColor.ProStar]: Palette.proStar,
   [BrandColor.NormalStar]: Palette.normalStar,
-  [BrandColor.OnPremium]: Palette.white,
-  [BrandColor.OnPro]: Palette.white,
+  [BrandColor.OnPremium]: Palette.paper,
+  [BrandColor.OnPro]: Palette.paper,
+  [BrandColor.DeviceBody]: Palette.ink,
+  [BrandColor.DeviceEdge]: Palette.gray700,
+  [BrandColor.DeviceIsland]: Palette.black,
 };
 
 /** 구독 CTA용 그라디언트. 앱 styles.dart의 premiumGradient2, proGradient2와 같습니다. CSS 변수 `--gradient-<값>`. */

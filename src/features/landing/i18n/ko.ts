@@ -1,17 +1,19 @@
 import { Store } from '@core/config/external-links';
 import { OwnershipPoint } from '../domain/ownership-point';
 import { QuizMode } from '../domain/quiz-mode';
+import { AppScreen } from '../domain/app-screen';
 import type { LandingMessages } from './landing-messages';
 
 export const ko: LandingMessages = {
   meta: {
     title: 'VoCat - 나만의 단어장',
     description:
-      'VoCat은 단어마다 잊어버리기 직전에 복습을 잡아 주는 단어장 앱이에요. 뜻 자동 완성, 네 가지 퀴즈, 오프라인 사용, 구글 드라이브 백업을 지원해요.',
+      'VoCat은 FSRS로 단어마다 잊어버리기 직전에 복습을 잡아 주는 단어장 앱이에요. 네 가지 퀴즈, 홈 화면·잠금화면 위젯, 단어 알림, 오프라인 사용, 구글 드라이브 백업을 지원해요.',
   },
   header: {
     themeToggle: '라이트/다크 모드 전환',
     languageMenu: '언어',
+    download: '앱 받기',
   },
   stores: {
     [Store.AppStore]: { action: '다운로드', name: 'App Store' },
@@ -20,38 +22,22 @@ export const ko: LandingMessages = {
   hero: {
     titleLines: ['잊어버리기 직전에,', '다시 보여줄게요.'],
     lead: 'VoCat은 단어마다 언제 잊어버릴지 계산해서, 딱 그때 다시 꺼내 줘요. 그래서 외운 단어가 오래 남아요.',
-    word: 'ephemeral',
-    meaning: '덧없는, 금방 사라지는',
-    retention: '기억률 {value}%',
-    day: '{value}일째',
-    reviewHint: '단어를 누르면 지금 복습해요.',
-    reviewButton: '지금 복습하기',
-    withReview: 'VoCat으로 복습할 때',
-    withoutReview: '복습하지 않을 때',
-    target: '목표 기억률 {value}%',
-    chartDescription:
-      '복습하지 않으면 기억률은 계속 떨어집니다. 목표 기억률에 닿을 때마다 복습하면 다시 올라가고, 다음 복습까지의 간격이 점점 길어집니다.',
-    replay: '처음부터 다시 보기',
+    screenAlt: '토익 필수 단어장의 단어 목록. 단어마다 품사, 뜻, 예문과 다음 복습까지 남은 날이 보이는 화면',
   },
-  autofill: {
-    title: '단어만 쓰세요. 뜻은 채워 드려요.',
-    body: '단어를 입력하고 자동 완성을 누르면 뜻, 품사, 동의어가 들어가요. 사진과 예문, 설명은 원하는 만큼 더할 수 있어요.',
-    wordLabel: '단어',
-    action: '자동 완성',
-    reset: '지우기',
-    fieldLabels: {
-      meaning: '뜻',
-      partOfSpeech: '품사',
-      synonyms: '동의어',
-    },
-    samples: [
-      { word: 'serendipity', meaning: '뜻밖의 행운, 우연한 발견', partOfSpeech: '명사', synonyms: 'chance, fluke' },
-      { word: 'resilient', meaning: '회복력 있는, 잘 버티는', partOfSpeech: '형용사', synonyms: 'tough, hardy' },
-      { word: 'procrastinate', meaning: '미루다, 꾸물거리다', partOfSpeech: '동사', synonyms: 'delay, postpone' },
-    ],
+  forgetting: {
+    title: '복습은 덜 하고, 기억은 오래.',
+    body: 'FSRS는 실제 학습 기록으로 다듬은 간격 반복 알고리즘이에요. 단어마다 기억이 얼마나 남았는지 계산해서, 흐려질 때쯤에만 다시 꺼내 줘요. 이미 아는 단어에 시간을 쓰지 않으니 같은 시간에 더 많이 남아요.',
+    learned: '외운 날',
+    review: '복습 {value}',
+    interval: '{value}일 뒤',
+  },
+  wordReport: {
+    title: '뜻은 아는데, 철자가 기억 안 나죠?',
+    body: 'VoCat은 단어 하나도 단어, 뜻, 품사, 예문으로 나눠 따로 기억해요. 항목마다 기억률과 정답률, 다음 복습일이 따로 잡혀서 헷갈리는 부분만 다시 물어봐요.',
+    screenAlt: 'allocate의 FSRS 학습 기록. 단어 기억률 99%, 뜻 93%, 품사 91%, 예문 89%처럼 항목마다 기억률과 다음 복습일이 있고, 펼친 뜻 항목에 망각 곡선과 다음 복습일 12월 20일이 보이는 화면',
   },
   quiz: {
-    title: '외우는 방법은 네 가지예요.',
+    title: '외우는 방법이 하나면 금방 질려요.',
     body: '카드를 넘기고, 보기에서 고르고, 직접 써 보고, 듣기만 해도 돼요. 틀린 단어만 모아 다시 풀 수 있어요.',
     modes: {
       [QuizMode.Flashcard]: { name: '플래시카드', description: '카드를 넘기며 아는 단어와 모르는 단어를 나눠요.' },
@@ -85,8 +71,24 @@ export const ko: LandingMessages = {
       caption: '단어와 뜻이 번갈아 나와요. 앱에서는 소리로도 읽어 줘요.',
     },
   },
+  glance: {
+    title: '앱을 안 열어도, 단어가 먼저 찾아와요.',
+    body: '폰을 켤 때마다 단어가 눈에 걸려요. 따로 시간을 내지 않아도 하루에 수십 번 복습이 돼요.',
+    items: {
+      [AppScreen.HomeWidget]: {
+        title: '홈 화면 위젯',
+        body: '고른 단어장의 단어를 뜻, 품사, 예문과 함께 띄워요. 바뀌는 주기도 정할 수 있어요.',
+        screenAlt: '홈 화면 위젯에 renovate, 동사, 개조하다, 보수하다와 예문이 보이는 화면',
+      },
+      [AppScreen.LockScreen]: {
+        title: '잠금화면과 단어 알림',
+        body: '잠금화면 위젯(iPhone)에 단어를 띄우고, 15분부터 원하는 간격으로 단어 알림을 보내요.',
+        screenAlt: '잠금화면에 reimburse, 환급하다, 배상하다 단어 알림과 liability 잠금화면 위젯이 보이는 화면',
+      },
+    },
+  },
   ownership: {
-    title: '인터넷이 없어도 되고, 단어장은 내 거예요.',
+    title: '와이파이 없어도, 개수 제한 없이.',
     points: {
       [OwnershipPoint.Offline]: { title: '오프라인', body: '인터넷이 없어도 앱을 그대로 쓸 수 있어요.' },
       [OwnershipPoint.Unlimited]: { title: '단어 수 제한 없음', body: '단어장과 단어를 원하는 만큼 만들어요.' },
@@ -98,13 +100,38 @@ export const ko: LandingMessages = {
       [OwnershipPoint.Share]: { title: '단어장 공유', body: '친구에게 단어장을 보내 함께 공부해요.' },
     },
   },
+  features: {
+    title: '쌓이는 게 보이면, 멈출 수가 없어요.',
+    items: {
+      [AppScreen.Bookcase]: {
+        title: '단어장은 책장에 꽂아 둬요.',
+        body: '토익, 회화, 일본어처럼 책장과 단어장을 나눠 두면, 얼마나 외웠는지가 단어장마다 보여요.',
+        screenAlt: '영어 공부 책장 안에 토익 필수 단어, 비즈니스 이메일 표현, 미드로 배우는 영어 단어장이 있는 화면',
+      },
+      [AppScreen.Calendar]: {
+        title: '외운 날이 달력에 쌓여요.',
+        body: '날짜를 누르면 그날 넣은 단어가 나와요. 그날 단어만 골라 퀴즈를 풀 수도 있어요.',
+        screenAlt: '12월 달력에 날마다 넣은 단어 수가 표시되고, 11일에 넣은 단어 목록이 보이는 화면',
+      },
+      [AppScreen.Statistics]: {
+        title: '오늘 복습할 단어를 알려 줘요.',
+        body: '평균 기억률과 앞으로의 복습 일정을 한눈에 봐요. 오늘 할 몫만 하면 돼요.',
+        screenAlt: '평균 기억률 95.6%, 오늘 복습 2개, 날짜별 학습량과 복습 일정 그래프가 있는 학습 통계 화면',
+      },
+      [AppScreen.DarkMode]: {
+        title: '밤에도 눈부시지 않게.',
+        body: '다크 모드가 있어서 불 끄고 침대에서 외워도 괜찮아요.',
+        screenAlt: '어두운 테마로 본 단어 목록 화면',
+      },
+    },
+  },
   reviews: {
-    title: '먼저 써 본 사람들의 말',
+    title: '광고보다 리뷰를 믿으세요.',
     summary: 'App Store와 Google Play에 남은 리뷰 {count}개, 평균 별점 {average}',
   },
   closing: {
-    title: '오늘 모르는 단어 하나부터 적어 보세요.',
-    body: '무료로 내려받을 수 있어요. 고양이 네로가 기다리고 있어요.',
+    title: '오늘 외운 단어, 한 달 뒤에도 기억나게.',
+    body: '무료로 시작하세요. 모르는 단어 하나만 적어 두면, 나머지는 VoCat이 챙겨요.',
   },
   footer: {
     contact: '문의',
