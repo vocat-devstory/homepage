@@ -2,7 +2,7 @@
 /**
  * 앱 화면을 끼우는 폰. 안에 상태 바까지 찍은 앱 화면 이미지를 넣습니다(slot).
  * 치수는 화면을 찍은 iPhone(402×874pt)에서 왔고, 폰 너비에 맞춰 함께 늘고 줄어듭니다(cqw).
- * 찍힌 화면마다 다이내믹 아일랜드가 있기도 없기도 해서, 폰이 같은 자리에 아일랜드를 덮어 맞춥니다.
+ * 찍힌 화면마다 다이내믹 아일랜드가 있기도 없기도 해서, 폰이 찍힌 아일랜드와 같은 자리·크기로 덮어 맞춥니다.
  */
 interface Props {
   class?: string;
@@ -24,9 +24,10 @@ const { class: className } = Astro.props;
     --screen-width: 402;
     --screen-height: 874;
     --screen-radius: 55;
-    --island-top: 11;
-    --island-width: 126;
-    --island-height: 37;
+    /* 찍힌 화면(3x)의 아일랜드를 잰 값: 위 42px, 너비 284px, 높이 110px */
+    --island-top: 14;
+    --island-width: 94.67;
+    --island-height: 36.67;
     /* 화면 바깥 몸체 두께(폰 너비 대비 cqw) */
     --bezel: 3.6cqw;
     container-type: inline-size;
@@ -70,7 +71,8 @@ const { class: className } = Astro.props;
     aspect-ratio: var(--screen-width) / var(--screen-height);
     border-radius: calc(var(--screen-radius) / var(--screen-width) * 100%) /
       calc(var(--screen-radius) / var(--screen-height) * 100%);
-    background: var(--color-surface);
+    /* 화면 모서리를 자를 때 경계가 비쳐도 선으로 보이지 않게 몸체와 같은 색을 깝니다 */
+    background: var(--color-device-body);
   }
 
   .screen > :global(img) {
