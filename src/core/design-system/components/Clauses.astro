@@ -1,0 +1,31 @@
+---
+/**
+ * 제목 문장을 구절로 나눠, 줄을 구절 사이에서 먼저 바꿉니다.
+ * 구절은 쉼표·마침표·물음표·느낌표까지입니다. "제한 없이, 인터넷 / 없이"처럼 한 구절이 두 줄로 갈라지지 않습니다.
+ * 구절 하나가 한 줄보다 길 때만 그 구절 안에서 줄을 바꿉니다.
+ */
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+
+/** 구절이 끝나는 자리: 문장 부호 뒤의 공백 */
+const CLAUSE_END = /(?<=[,.?!])\s+/;
+const clauses = text.split(CLAUSE_END);
+---
+
+{
+  clauses.map((clause, index) => (
+    <Fragment>
+      {index > 0 && ' '}
+      <span class="clause">{clause}</span>
+    </Fragment>
+  ))
+}
+
+<style>
+  .clause {
+    display: inline-block;
+  }
+</style>

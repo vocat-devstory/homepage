@@ -24,8 +24,21 @@ export interface LandingMessages {
     /** 줄마다 하나씩 */
     titleLines: string[];
     lead: string;
-    /** 첫 화면 폰에 띄운 앱 화면의 대체 텍스트 */
+    /** 첫 화면 폰에 띄운 소개 배너를 그림 하나로 읽어 주는 대체 텍스트 */
     screenAlt: string;
+    /** 첫 화면 폰에 띄운 소개 배너 */
+    banner: {
+      /** 흐려졌다가 형광펜과 함께 다시 나타나는 단어 */
+      word: string;
+      meaning: string;
+      /** 배너 아래쪽 소개 문구. 줄마다 하나씩 */
+      taglineLines: string[];
+    };
+  };
+  /** 적어 두고 다시 안 보는 문제를 짚는 섹션 */
+  capture: {
+    title: string;
+    body: string;
   };
   /** 복습 간격이 점점 길어지는 타임라인 섹션 */
   forgetting: {
@@ -76,6 +89,7 @@ export interface LandingMessages {
     body: string;
     items: Record<GlanceScreen, { title: string; body: string; screenAlt: string }>;
   };
+  /** 다른 단어장 앱과 다른 점. 항목 문구의 {count}: 단어장 언어 수 */
   ownership: {
     title: string;
     points: Record<OwnershipPoint, { title: string; body: string }>;

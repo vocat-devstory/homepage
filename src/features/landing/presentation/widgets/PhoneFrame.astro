@@ -1,9 +1,11 @@
 ---
 /**
- * 앱 화면을 끼우는 폰. 안에 상태 바까지 찍은 앱 화면 이미지를 넣습니다(slot).
- * 치수는 화면을 찍은 iPhone(402×874pt)에서 왔고, 폰 너비에 맞춰 함께 늘고 줄어듭니다(cqw).
+ * 앱 화면을 끼우는 폰. 안에 상태 바까지 찍은 앱 화면 이미지(또는 같은 크기로 그린 화면)를 넣습니다(slot).
+ * 치수는 phone.ts에 있고, 폰 너비에 맞춰 함께 늘고 줄어듭니다(cqw).
  * 찍힌 화면마다 다이내믹 아일랜드가 있기도 없기도 해서, 폰이 찍힌 아일랜드와 같은 자리·크기로 덮어 맞춥니다.
  */
+import { BEZEL_PERCENT, SCREEN_HEIGHT, SCREEN_WIDTH } from '../phone';
+
 interface Props {
   class?: string;
 }
@@ -11,7 +13,10 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<div class:list={['phone', className]}>
+<div
+  class:list={['phone', className]}
+  style={{ '--screen-width': SCREEN_WIDTH, '--screen-height': SCREEN_HEIGHT, '--bezel': `${BEZEL_PERCENT}cqw` }}
+>
   <div class="body">
     <div class="screen"><slot /></div>
     <span class="island" aria-hidden="true"></span>
@@ -20,16 +25,12 @@ const { class: className } = Astro.props;
 
 <style>
   .phone {
-    /* 화면 크기(pt)와 모서리, 아일랜드 위치. 모두 같은 기준이라 비율만 의미가 있습니다. */
-    --screen-width: 402;
-    --screen-height: 874;
+    /* 화면 모서리와 아일랜드 위치. 화면 크기(pt)와 같은 기준이라 비율만 의미가 있습니다. */
     --screen-radius: 55;
     /* 찍힌 화면(3x)의 아일랜드를 잰 값: 위 42px, 너비 284px, 높이 110px */
     --island-top: 14;
     --island-width: 94.67;
     --island-height: 36.67;
-    /* 화면 바깥 몸체 두께(폰 너비 대비 cqw) */
-    --bezel: 3.6cqw;
     container-type: inline-size;
   }
 
@@ -38,9 +39,12 @@ const { class: className } = Astro.props;
     padding: var(--bezel);
     border-radius: calc(var(--screen-radius) / var(--screen-width) * (100cqw - var(--bezel) * 2) + var(--bezel));
     background: var(--color-device-body);
+    /* 테두리 선, 바닥에 닿는 짙은 그림자, 멀리 퍼지는 옅은 그림자 */
     box-shadow:
       inset 0 0 0 1.5px var(--color-device-edge),
-      0 48px 80px -48px rgb(17 19 22 / 0.5);
+      0 2px 6px rgb(17 19 22 / 0.1),
+      0 24px 40px -20px rgb(17 19 22 / 0.22),
+      0 64px 96px -48px rgb(17 19 22 / 0.34);
   }
 
   /* 옆면 버튼. 왼쪽은 음량, 오른쪽은 전원 */

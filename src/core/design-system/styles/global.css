@@ -47,6 +47,15 @@ h1, h2, h3, h4, h5, h6, p, figure {
   margin: 0;
 }
 
+/* 제목은 줄 길이를 고르게 나눠 마지막 줄에 한두 마디만 남지 않게 하고, 본문은 마지막 줄이 너무 짧지 않게 합니다. */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 img {
   display: block;
   max-width: 100%;

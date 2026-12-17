@@ -1,12 +1,12 @@
 ---
 /**
  * 퀴즈 네 종류를 직접 해 보는 데모. 왼쪽에서 종류를 고르면 오른쪽 무대가 그 퀴즈로 바뀝니다.
+ * 바탕을 한 단계 다른 면으로 깔고, 무대는 페이지 바탕색으로 띄웁니다.
  */
-import { Button, ButtonVariant, Container } from '@core/design-system/components';
+import { Button, ButtonVariant, Clauses, Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import { QuizMode, quizModes } from '../../domain/quiz-mode';
 import type { LandingMessages } from '../../i18n';
-import { revealAttrs } from '../reveal';
 
 interface Props {
   messages: LandingMessages['quiz'];
@@ -19,121 +19,123 @@ const panelId = (mode: QuizMode) => `quiz-panel-${mode}`;
 const config = JSON.stringify({ words: messages.words, wrong: messages.dictation.wrong, correct: messages.dictation.correct });
 ---
 
-<Container as="section" class="quiz">
-  <div class="copy" {...revealAttrs()}>
-    <h2 class={textClass(TextStyle.H1)}>{messages.title}</h2>
-    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
-  </div>
-
-  <div class="layout" data-quiz={config} {...revealAttrs(1)}>
-    <div class="tabs" role="tablist" aria-orientation="vertical">
-      {
-        quizModes.map((mode, index) => (
-          <button
-            type="button"
-            role="tab"
-            id={tabId(mode)}
-            class="tab"
-            aria-selected={index === 0 ? 'true' : 'false'}
-            aria-controls={panelId(mode)}
-            tabindex={index === 0 ? 0 : -1}
-            data-quiz-tab={mode}
-          >
-            <span class:list={['tab-name', textClass(TextStyle.H3)]}>{messages.modes[mode].name}</span>
-            <span class:list={['tab-description', textClass(TextStyle.Body)]}>{messages.modes[mode].description}</span>
-          </button>
-        ))
-      }
+<section class="quiz">
+  <Container>
+    <div class="copy">
+      <h2 class={textClass(TextStyle.H1)}><Clauses text={messages.title} /></h2>
+      <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
     </div>
 
-    <div class="stage">
-      <div
-        role="tabpanel"
-        id={panelId(QuizMode.Flashcard)}
-        aria-labelledby={tabId(QuizMode.Flashcard)}
-        class="panel"
-        data-quiz-panel={QuizMode.Flashcard}
-      >
-        <button type="button" class="card" data-flashcard-card aria-pressed="false">
-          <span class="face front">
-            <span class={textClass(TextStyle.Display)} data-quiz-word>{first?.word}</span>
-            <span class:list={['flip-hint', textClass(TextStyle.Caption)]}>{messages.flashcard.flip}</span>
-          </span>
-          <span class="face back">
-            <span class={textClass(TextStyle.H1)} data-quiz-meaning>{first?.meaning}</span>
-          </span>
-        </button>
-        <div class="row">
-          <Button variant={ButtonVariant.Secondary} data-flashcard-next>{messages.flashcard.dontKnow}</Button>
-          <Button variant={ButtonVariant.Primary} data-flashcard-next>{messages.flashcard.know}</Button>
-        </div>
+    <div class="layout" data-quiz={config}>
+      <div class="tabs" role="tablist" aria-orientation="vertical">
+        {
+          quizModes.map((mode, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={tabId(mode)}
+              class="tab"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              aria-controls={panelId(mode)}
+              tabindex={index === 0 ? 0 : -1}
+              data-quiz-tab={mode}
+            >
+              <span class:list={['tab-name', textClass(TextStyle.H3)]}>{messages.modes[mode].name}</span>
+              <span class:list={['tab-description', textClass(TextStyle.Body)]}>{messages.modes[mode].description}</span>
+            </button>
+          ))
+        }
       </div>
 
-      <div
-        role="tabpanel"
-        id={panelId(QuizMode.MultipleChoice)}
-        aria-labelledby={tabId(QuizMode.MultipleChoice)}
-        class="panel"
-        data-quiz-panel={QuizMode.MultipleChoice}
-        hidden
-      >
-        <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.multipleChoice.prompt}</p>
-        <p class:list={['question', textClass(TextStyle.H1)]} data-quiz-meaning>{first?.meaning}</p>
-        <div class="options">
-          {
-            messages.words.map((option) => (
-              <button type="button" class:list={['option', textClass(TextStyle.H4)]} data-choice={option.word}>
-                {option.word}
-              </button>
-            ))
-          }
-        </div>
-      </div>
-
-      <div
-        role="tabpanel"
-        id={panelId(QuizMode.Dictation)}
-        aria-labelledby={tabId(QuizMode.Dictation)}
-        class="panel"
-        data-quiz-panel={QuizMode.Dictation}
-        hidden
-      >
-        <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.dictation.prompt}</p>
-        <p class:list={['question', textClass(TextStyle.H1)]} data-quiz-meaning>{first?.meaning}</p>
-        <form class="dictation" data-dictation-form>
-          <input
-            class:list={['answer', textClass(TextStyle.H3)]}
-            name="answer"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            placeholder={messages.dictation.placeholder}
-            aria-label={messages.dictation.placeholder}
-          />
-          <Button type="submit" variant={ButtonVariant.Primary}>{messages.dictation.check}</Button>
-        </form>
-        <div class="row result">
-          <p class:list={['feedback', textClass(TextStyle.Body)]} data-dictation-feedback aria-live="polite"></p>
-          <button type="button" class:list={['next', textClass(TextStyle.Body)]} data-dictation-next hidden>
-            {messages.dictation.next}
+      <div class="stage">
+        <div
+          role="tabpanel"
+          id={panelId(QuizMode.Flashcard)}
+          aria-labelledby={tabId(QuizMode.Flashcard)}
+          class="panel"
+          data-quiz-panel={QuizMode.Flashcard}
+        >
+          <button type="button" class="card" data-flashcard-card aria-pressed="false">
+            <span class="face front">
+              <span class={textClass(TextStyle.Display)} data-quiz-word>{first?.word}</span>
+              <span class:list={['flip-hint', textClass(TextStyle.Caption)]}>{messages.flashcard.flip}</span>
+            </span>
+            <span class="face back">
+              <span class={textClass(TextStyle.H1)} data-quiz-meaning>{first?.meaning}</span>
+            </span>
           </button>
+          <div class="row">
+            <Button variant={ButtonVariant.Secondary} data-flashcard-next>{messages.flashcard.dontKnow}</Button>
+            <Button variant={ButtonVariant.Primary} data-flashcard-next>{messages.flashcard.know}</Button>
+          </div>
         </div>
-      </div>
 
-      <div
-        role="tabpanel"
-        id={panelId(QuizMode.Blinker)}
-        aria-labelledby={tabId(QuizMode.Blinker)}
-        class="panel blinker"
-        data-quiz-panel={QuizMode.Blinker}
-        hidden
-      >
-        <p class:list={['blink', textClass(TextStyle.Display)]} data-blinker-text>{first?.word}</p>
-        <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.blinker.caption}</p>
+        <div
+          role="tabpanel"
+          id={panelId(QuizMode.MultipleChoice)}
+          aria-labelledby={tabId(QuizMode.MultipleChoice)}
+          class="panel"
+          data-quiz-panel={QuizMode.MultipleChoice}
+          hidden
+        >
+          <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.multipleChoice.prompt}</p>
+          <p class:list={['question', textClass(TextStyle.H1)]} data-quiz-meaning>{first?.meaning}</p>
+          <div class="options">
+            {
+              messages.words.map((option) => (
+                <button type="button" class:list={['option', textClass(TextStyle.H4)]} data-choice={option.word}>
+                  {option.word}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          id={panelId(QuizMode.Dictation)}
+          aria-labelledby={tabId(QuizMode.Dictation)}
+          class="panel"
+          data-quiz-panel={QuizMode.Dictation}
+          hidden
+        >
+          <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.dictation.prompt}</p>
+          <p class:list={['question', textClass(TextStyle.H1)]} data-quiz-meaning>{first?.meaning}</p>
+          <form class="dictation" data-dictation-form>
+            <input
+              class:list={['answer', textClass(TextStyle.H3)]}
+              name="answer"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder={messages.dictation.placeholder}
+              aria-label={messages.dictation.placeholder}
+            />
+            <Button type="submit" variant={ButtonVariant.Primary}>{messages.dictation.check}</Button>
+          </form>
+          <div class="row result">
+            <p class:list={['feedback', textClass(TextStyle.Body)]} data-dictation-feedback aria-live="polite"></p>
+            <button type="button" class:list={['next', textClass(TextStyle.Body)]} data-dictation-next hidden>
+              {messages.dictation.next}
+            </button>
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          id={panelId(QuizMode.Blinker)}
+          aria-labelledby={tabId(QuizMode.Blinker)}
+          class="panel blinker"
+          data-quiz-panel={QuizMode.Blinker}
+          hidden
+        >
+          <p class:list={['blink', textClass(TextStyle.Display)]} data-blinker-text>{first?.word}</p>
+          <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.blinker.caption}</p>
+        </div>
       </div>
     </div>
-  </div>
-</Container>
+  </Container>
+</section>
 
 <script>
   import { formatMessage } from '@core/i18n/locale';
@@ -270,6 +272,7 @@ const config = JSON.stringify({ words: messages.words, wrong: messages.dictation
 <style>
   .quiz {
     padding-block: var(--space-24);
+    background: var(--color-surface);
   }
 
   .copy {
@@ -339,7 +342,7 @@ const config = JSON.stringify({ words: messages.words, wrong: messages.dictation
     min-height: 440px;
     padding: var(--space-8);
     border-radius: var(--radius-xl);
-    background: var(--color-surface);
+    background: var(--color-primary);
   }
 
   .panel {
@@ -529,9 +532,7 @@ const config = JSON.stringify({ words: messages.words, wrong: messages.dictation
       display: none;
     }
 
-    /* 무대 위에 올린 네로 머리가 탭을 가리지 않게 띄웁니다. */
     .stage {
-      margin-top: var(--space-16);
       min-height: 360px;
       padding: var(--space-5);
     }

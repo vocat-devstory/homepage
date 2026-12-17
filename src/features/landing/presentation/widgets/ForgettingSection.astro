@@ -4,7 +4,7 @@
  * 구간 길이는 간격에 비례하되, 짧은 구간도 글자가 들어갈 만큼은 남깁니다.
  * 화면에 들어오면 점과 구간이 차례로 그려집니다.
  */
-import { Container } from '@core/design-system/components';
+import { Clauses, Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import { formatMessage } from '@core/i18n/locale';
 import { reviewIntervals } from '../../domain/forgetting-curve';
@@ -26,12 +26,12 @@ const intervals = reviewIntervals(REVIEW_COUNT);
 ---
 
 <Container as="section" class="forgetting">
-  <div class="copy" {...revealAttrs()}>
-    <h2 class={textClass(TextStyle.H1)}>{messages.title}</h2>
+  <div class="copy">
+    <h2 class={textClass(TextStyle.H1)}><Clauses text={messages.title} /></h2>
     <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
   </div>
 
-  <ol class="timeline" {...revealAttrs(1)}>
+  <ol class="timeline" {...revealAttrs()}>
     <li class="stop first">
       <span class="dot"></span>
       <span class:list={['stop-label', textClass(TextStyle.H4)]}>{messages.learned}</span>

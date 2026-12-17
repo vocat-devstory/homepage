@@ -1,16 +1,17 @@
 ---
 /**
- * 기능 소개. 앱 화면과 설명을 한 줄씩 놓고, 줄마다 좌우를 바꿔 지그재그로 내려갑니다.
- * 좁은 화면에서는 설명 아래에 폰을 놓습니다.
+ * 기능 소개. 넓은 화면에서는 폰 하나를 화면 가운데에 붙여 두고, 왼쪽 설명을 스크롤해 지날 때마다 폰 화면이 그 기능으로 바뀝니다.
+ * 지금 설명만 진하게 보이고 나머지는 흐려집니다.
+ * 좁은 화면이거나 스크립트가 없으면 설명 아래에 폰을 하나씩 놓아 차례로 쌓습니다.
  */
-import { Container } from '@core/design-system/components';
+import { Clauses, Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import type { Locale } from '@core/i18n/locale';
 import { Image } from 'astro:assets';
 import { appScreens } from '../../data/app-screens';
 import { featureScreens } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
-import { revealAttrs } from '../reveal';
+import { PHONE_ASPECT } from '../phone';
 import PhoneFrame from './PhoneFrame.astro';
 
 interface Props {
@@ -21,34 +22,66 @@ interface Props {
 const { locale, messages } = Astro.props;
 ---
 
-<Container as="section" class="features">
-  <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}>{messages.title}</h2>
-  <ul class="rows">
-    {
-      featureScreens.map((screen) => (
-        <li class="row">
-          <div class="copy" {...revealAttrs()}>
-            <h3 class={textClass(TextStyle.H2)}>{messages.items[screen].title}</h3>
-            <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.items[screen].body}</p>
-          </div>
-          <div class="device" {...revealAttrs(1)}>
-            <PhoneFrame>
-              <Image
-                src={appScreens[locale][screen]}
-                alt={messages.items[screen].screenAlt}
-                widths={[320, 480, 720]}
-                sizes="(max-width: 880px) 64vw, 300px"
-              />
-            </PhoneFrame>
-          </div>
-        </li>
-      ))
-    }
-  </ul>
-</Container>
+<section class="features" style={{ '--phone-aspect': PHONE_ASPECT, '--step-count': featureScreens.length }}>
+  <Container>
+    <h2 class:list={['title', textClass(TextStyle.H1)]}><Clauses text={messages.title} /></h2>
+    <ol class="steps" data-feature-steps>
+      {
+        featureScreens.map((screen, index) => (
+          <li class:list={['step', { 'is-active': index === 0 }]} data-feature-step>
+            <div class="copy" data-feature-copy>
+              <h3 class={textClass(TextStyle.H2)}><Clauses text={messages.items[screen].title} /></h3>
+              <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.items[screen].body}</p>
+            </div>
+            <div class="device">
+              <PhoneFrame>
+                <Image
+                  src={appScreens[locale][screen]}
+                  alt={messages.items[screen].screenAlt}
+                  widths={[320, 480, 720]}
+                  sizes="(max-width: 880px) 64vw, 320px"
+                />
+              </PhoneFrame>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </Container>
+</section>
+
+<script>
+  /** 지금 보여 주는 기능에 붙는 클래스. 스타일에서는 `.is-active`로 씁니다. */
+  const ACTIVE_CLASS = 'is-active';
+  /** 화면 세로 가운데 선을 지나는 설명이 지금 기능입니다. */
+  const CENTER_LINE = '-50% 0px -50% 0px';
+
+  document.querySelectorAll<HTMLElement>('[data-feature-steps]').forEach((list) => {
+    const steps = [...list.querySelectorAll<HTMLElement>('[data-feature-step]')];
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const current = entry.target.closest('[data-feature-step]');
+          steps.forEach((step) => step.classList.toggle(ACTIVE_CLASS, step === current));
+        }),
+      { rootMargin: CENTER_LINE },
+    );
+    steps.forEach((step) => {
+      const copy = step.querySelector('[data-feature-copy]');
+      if (copy) observer.observe(copy);
+    });
+  });
+</script>
 
 <style>
   .features {
+    /* 붙여 둔 폰이 헤더 아래 화면에 다 들어오는 너비 */
+    --phone-width: clamp(
+      240px,
+      calc((100svh - var(--layout-header-height) - var(--space-12) * 2) / var(--phone-aspect)),
+      320px
+    );
     padding-block: var(--space-24);
   }
 
@@ -56,30 +89,22 @@ const { locale, messages } = Astro.props;
     max-width: 16em;
   }
 
-  .rows {
+  .steps {
     display: grid;
-    gap: var(--space-24);
-    margin: var(--space-20) 0 0;
+    gap: var(--space-20);
+    margin: var(--space-16) 0 0;
     padding: 0;
     list-style: none;
   }
 
-  .row {
+  .step {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'copy device';
-    align-items: center;
-    gap: var(--space-16);
-  }
-
-  /* 짝수 줄은 폰이 왼쪽입니다. */
-  .row:nth-child(even) {
-    grid-template-areas: 'device copy';
+    gap: var(--space-8);
   }
 
   .copy {
-    grid-area: copy;
     display: grid;
+    align-content: center;
     gap: var(--space-4);
   }
 
@@ -89,28 +114,45 @@ const { locale, messages } = Astro.props;
   }
 
   .device {
-    grid-area: device;
     justify-self: center;
-    width: min(300px, 100%);
+    width: min(260px, 64vw);
   }
 
-  @media (max-width: 880px) {
-    .rows {
-      gap: var(--space-20);
-      margin-top: var(--space-12);
+  /* 넓은 화면에서 스크립트가 돌 때: 설명은 왼쪽에 차례로, 폰은 오른쪽 한 칸에 겹쳐 두고 화면 가운데에 붙입니다. */
+  @media (min-width: 881px) {
+    :global(:root[data-reveal-ready]) .steps {
+      grid-template-columns: minmax(0, 1fr) var(--phone-width);
+      column-gap: var(--space-16);
+      row-gap: 0;
+      margin-top: var(--space-8);
     }
 
-    .row,
-    .row:nth-child(even) {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        'copy'
-        'device';
-      gap: var(--space-8);
+    :global(:root[data-reveal-ready]) .step {
+      display: contents;
     }
 
-    .device {
-      width: min(260px, 64vw);
+    :global(:root[data-reveal-ready]) .copy {
+      grid-column: 1;
+      min-height: 64svh;
+      opacity: 0.24;
+    }
+
+    :global(:root[data-reveal-ready]) .device {
+      position: sticky;
+      top: calc(
+        var(--layout-header-height) +
+          (100svh - var(--layout-header-height) - var(--phone-width) * var(--phone-aspect)) / 2
+      );
+      grid-column: 2;
+      grid-row: 1 / span var(--step-count);
+      align-self: start;
+      width: 100%;
+      opacity: 0;
+    }
+
+    :global(:root[data-reveal-ready]) .is-active .copy,
+    :global(:root[data-reveal-ready]) .is-active .device {
+      opacity: 1;
     }
   }
 </style>

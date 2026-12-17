@@ -3,12 +3,11 @@
  * 마지막 다운로드 섹션. 라이트 테마에서는 먹색 띠로 뒤집어 페이지를 닫습니다.
  * 헤더의 다운로드 링크가 이곳으로 옵니다.
  */
-import { Container } from '@core/design-system/components';
+import { Clauses, Container } from '@core/design-system/components';
 import { THEME_ATTRIBUTE } from '@core/design-system/theme/theme-preference';
 import { ThemeMode } from '@core/design-system/tokens/theme';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import type { LandingMessages } from '../../i18n';
-import { revealAttrs } from '../reveal';
 import { DOWNLOAD_ANCHOR } from '../anchors';
 import StoreButtons from './StoreButtons.astro';
 
@@ -21,11 +20,9 @@ const { messages } = Astro.props;
 
 <section class="closing" id={DOWNLOAD_ANCHOR} {...{ [THEME_ATTRIBUTE]: ThemeMode.Dark }}>
   <Container class="inner">
-    <h2 class:list={['title', textClass(TextStyle.Display)]} {...revealAttrs()}>{messages.closing.title}</h2>
-    <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs(1)}>{messages.closing.body}</p>
-    <div {...revealAttrs(2)}>
-      <StoreButtons labels={messages.stores} />
-    </div>
+    <h2 class:list={['title', textClass(TextStyle.Display)]}><Clauses text={messages.closing.title} /></h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.closing.body}</p>
+    <StoreButtons labels={messages.stores} />
   </Container>
 </section>
 

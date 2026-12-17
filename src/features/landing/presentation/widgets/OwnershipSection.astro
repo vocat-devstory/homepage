@@ -1,26 +1,28 @@
 ---
-import { Container } from '@core/design-system/components';
+import { Clauses, Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import { formatMessage } from '@core/i18n/locale';
+import { WORD_LANGUAGE_COUNT } from '../../data/app-facts';
 import { ownershipPoints } from '../../domain/ownership-point';
 import type { LandingMessages } from '../../i18n';
-import { revealAttrs } from '../reveal';
 
 interface Props {
   messages: LandingMessages['ownership'];
 }
 
 const { messages } = Astro.props;
+const values = { count: WORD_LANGUAGE_COUNT };
 ---
 
 <Container as="section" class="ownership">
-  <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}>{messages.title}</h2>
-  <div class="points-wrap" {...revealAttrs(1)}>
+  <h2 class:list={['title', textClass(TextStyle.H1)]}><Clauses text={messages.title} /></h2>
+  <div class="points-wrap">
     <dl class="points">
       {
         ownershipPoints.map((point) => (
           <div class="point">
-            <dt class={textClass(TextStyle.H4)}>{messages.points[point].title}</dt>
-            <dd class:list={['point-body', textClass(TextStyle.Body)]}>{messages.points[point].body}</dd>
+            <dt class={textClass(TextStyle.H4)}>{formatMessage(messages.points[point].title, values)}</dt>
+            <dd class:list={['point-body', textClass(TextStyle.Body)]}>{formatMessage(messages.points[point].body, values)}</dd>
           </div>
         ))
       }

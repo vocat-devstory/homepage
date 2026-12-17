@@ -18,15 +18,20 @@ export const Palette = {
   gray500: '#8A8F98',
   gray600: '#5B6068',
   gray700: '#3A3F47',
-  gray800: '#2A2E35',
-  gray900: '#181B20',
-  /** 다크 테마 바탕 */
-  night: '#0F1114',
+  /** 다크 테마. 앱 Nell 블랙 테마(palette.dart의 nellBlack*)와 같은 값입니다. */
+  nellBlackPrimary: '#20201C',
+  nellBlackOnPrimary: '#FEFBF8',
+  nellBlackAccent: '#ECD610',
+  nellBlackSuccess: '#25C2A0',
+  nellBlackInfo: '#877CFF',
+  /** Nell 블랙 바탕에서 살짝 떠 있는 면(카드, 데모 무대) */
+  nellBlackSurface: '#2B2B26',
+  /** 앱 palette.dart의 gray500, gray800. Nell 블랙 테마의 힌트·구분선 색입니다. */
+  nellBlackHint: '#9C9C9C',
+  nellBlackDivider: '#434343',
 
   green: '#1F8A4C',
-  greenLight: '#4ADE80',
   indigo: '#5B63D3',
-  indigoLight: '#9AA3FF',
 
   /** 앱 구독 등급 색. 앱 styles.dart와 같습니다. */
   premiumLight: '#B7A1FA',

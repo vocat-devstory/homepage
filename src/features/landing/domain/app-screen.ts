@@ -1,6 +1,8 @@
-/** 랜딩에 넣는 앱 화면. 시뮬레이터(iPhone, 402×874pt)에서 상태 바까지 통째로 찍은 것입니다. */
+/**
+ * 랜딩에 넣는 앱 화면. 시뮬레이터(iPhone, 402×874pt)에서 상태 바까지 통째로 찍은 것입니다.
+ * 첫 화면 폰의 소개 배너는 사진이 아니라 코드로 그립니다(HeroBanner.astro).
+ */
 export enum AppScreen {
-  WordList = 'word-list',
   Calendar = 'calendar',
   /** 퀴즈를 100점 맞았을 때 고양이가 칭찬하는 결과 화면 */
   QuizPraise = 'quiz-praise',
@@ -15,13 +17,10 @@ export enum AppScreen {
   LockScreen = 'lock-screen',
 }
 
-/** 첫 화면 폰에 띄우는 화면 */
-export const HERO_SCREEN = AppScreen.WordList;
-
 /** 단어별 학습 기록 섹션의 폰에 띄우는 화면 */
 export const WORD_REPORT_SCREEN = AppScreen.WordReport;
 
-/** 기능 소개에서 지그재그로 보여주는 화면. 보여주는 순서도 이 순서입니다. */
+/** 기능 소개에서 차례로 보여주는 화면. 보여주는 순서도 이 순서입니다. */
 export const featureScreens = [AppScreen.Calendar, AppScreen.QuizPraise, AppScreen.Statistics, AppScreen.DarkMode] as const;
 
 export type FeatureScreen = (typeof featureScreens)[number];

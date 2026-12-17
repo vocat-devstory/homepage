@@ -1,16 +1,15 @@
 ---
 /**
- * 단어 하나를 항목(단어, 뜻, 품사, 예문)별로 따로 기억하는 FSRS 학습 기록. 설명 옆에 앱 화면을 놓습니다.
- * 좁은 화면에서는 설명 아래에 폰을 놓습니다.
+ * 단어 하나를 항목(단어, 뜻, 품사, 예문)별로 따로 기억하는 FSRS 학습 기록. 앱 화면 옆에 설명을 놓습니다.
+ * 앞뒤 섹션과 좌우가 겹치지 않게 폰을 왼쪽에 둡니다. 좁은 화면에서는 설명 아래에 폰을 놓습니다.
  */
-import { Container } from '@core/design-system/components';
+import { Clauses, Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import type { Locale } from '@core/i18n/locale';
 import { Image } from 'astro:assets';
 import { appScreens } from '../../data/app-screens';
 import { WORD_REPORT_SCREEN } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
-import { revealAttrs } from '../reveal';
 import PhoneFrame from './PhoneFrame.astro';
 
 interface Props {
@@ -22,11 +21,11 @@ const { locale, messages } = Astro.props;
 ---
 
 <Container as="section" class="word-report">
-  <div class="copy" {...revealAttrs()}>
-    <h2 class={textClass(TextStyle.H1)}>{messages.title}</h2>
+  <div class="copy">
+    <h2 class={textClass(TextStyle.H1)}><Clauses text={messages.title} /></h2>
     <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
   </div>
-  <div class="device" {...revealAttrs(1)}>
+  <div class="device">
     <PhoneFrame>
       <Image
         src={appScreens[locale][WORD_REPORT_SCREEN]}
@@ -41,13 +40,15 @@ const { locale, messages } = Astro.props;
 <style>
   .word-report {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: 'device copy';
     align-items: center;
     gap: var(--space-16);
     padding-block: var(--space-24);
   }
 
   .copy {
+    grid-area: copy;
     display: grid;
     gap: var(--space-5);
   }
@@ -58,6 +59,7 @@ const { locale, messages } = Astro.props;
   }
 
   .device {
+    grid-area: device;
     justify-self: center;
     width: min(300px, 100%);
   }
@@ -65,6 +67,9 @@ const { locale, messages } = Astro.props;
   @media (max-width: 880px) {
     .word-report {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'copy'
+        'device';
       gap: var(--space-10);
     }
 

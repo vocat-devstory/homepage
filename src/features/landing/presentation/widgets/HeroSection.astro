@@ -1,68 +1,64 @@
 ---
+/**
+ * 첫 화면. 왼쪽에 제목과 스토어 버튼, 오른쪽에 소개 배너를 띄운 폰을 둡니다.
+ * 폰은 첫 화면 높이 안에 다 들어오게 화면 높이에 맞춰 크기를 줄입니다.
+ * 좁은 화면에서는 제목, 버튼, 폰 순서로 쌓습니다.
+ */
 import { Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
-import { formatMessage, type Locale } from '@core/i18n/locale';
-import { Image } from 'astro:assets';
-import { appScreens } from '../../data/app-screens';
-import { reviewSummary } from '../../data/reviews';
-import { HERO_SCREEN } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
-import { revealAttrs } from '../reveal';
+import { PHONE_ASPECT } from '../phone';
+import HeroBanner from './HeroBanner.astro';
 import PhoneFrame from './PhoneFrame.astro';
 import StoreButtons from './StoreButtons.astro';
 
 interface Props {
-  locale: Locale;
   messages: LandingMessages;
 }
 
-const { locale, messages } = Astro.props;
-const rating = formatMessage(messages.reviews.summary, {
-  count: new Intl.NumberFormat(locale).format(reviewSummary.count),
-  average: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(reviewSummary.averageRating),
-});
+const { messages } = Astro.props;
 ---
 
-<Container as="section" class="hero">
-  <h1 class:list={['title', textClass(TextStyle.Hero)]} {...revealAttrs()}>
-    {messages.hero.titleLines.map((line) => <span class="line">{line}</span>)}
-  </h1>
-
-  <div class="intro" {...revealAttrs(1)}>
-    <p class:list={['lead', textClass(TextStyle.BodyLarge)]}>{messages.hero.lead}</p>
-    <StoreButtons labels={messages.stores} />
-    <p class:list={['rating', textClass(TextStyle.Caption)]}>
-      <span class="stars" aria-hidden="true">★★★★★</span>
-      {rating}
-    </p>
+<Container as="section" class="hero" style={{ '--phone-aspect': PHONE_ASPECT }}>
+  <div class="copy">
+    <h1 class:list={['title', textClass(TextStyle.Hero)]}>
+      {messages.hero.titleLines.map((line) => <span class="line">{line}</span>)}
+    </h1>
+    <div class="intro">
+      <p class:list={['lead', textClass(TextStyle.BodyLarge)]}>{messages.hero.lead}</p>
+      <StoreButtons labels={messages.stores} />
+    </div>
   </div>
 
-  <div class="device" {...revealAttrs(2)}>
+  <div class="device">
     <PhoneFrame>
-      <Image
-        src={appScreens[locale][HERO_SCREEN]}
-        alt={messages.hero.screenAlt}
-        widths={[320, 480, 720]}
-        sizes="(max-width: 880px) 72vw, 340px"
-        loading="eager"
-      />
+      <HeroBanner messages={messages.hero.banner} label={messages.hero.screenAlt} />
     </PhoneFrame>
   </div>
 </Container>
 
 <style>
   .hero {
+    /* 폰 전체가 첫 화면에 들어오는 너비: 헤더와 위아래 여백을 뺀 높이를 폰 비율로 나눕니다. */
+    --hero-padding: var(--space-12);
+    --phone-width: clamp(
+      240px,
+      calc((100svh - var(--layout-header-height) - var(--hero-padding) * 2) / var(--phone-aspect)),
+      340px
+    );
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-areas:
-      'title title'
-      'intro device';
-    column-gap: var(--space-12);
-    padding-block: var(--space-16) 0;
+    grid-template-columns: minmax(0, 1fr) var(--phone-width);
+    column-gap: var(--space-16);
+    padding-block: var(--hero-padding);
   }
 
-  .title {
-    grid-area: title;
+  /* 제목은 위에, 소개와 버튼은 폰 아래 끝에 맞춥니다. */
+  .copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-10);
+    padding-top: var(--space-2);
   }
 
   .line {
@@ -70,12 +66,9 @@ const rating = formatMessage(messages.reviews.summary, {
   }
 
   .intro {
-    grid-area: intro;
     display: grid;
-    align-content: start;
     justify-items: start;
     gap: var(--space-8);
-    margin-top: var(--space-10);
   }
 
   .lead {
@@ -83,38 +76,20 @@ const rating = formatMessage(messages.reviews.summary, {
     color: var(--color-unmark);
   }
 
-  .rating {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--color-unmark);
-  }
-
-  .stars {
-    color: var(--color-on-primary);
-    letter-spacing: 0.08em;
-  }
-
-  .device {
-    grid-area: device;
-    justify-self: center;
-    width: min(340px, 100%);
-    margin-top: calc(var(--space-16) * -1);
-  }
-
   @media (max-width: 880px) {
     .hero {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        'title'
-        'intro'
-        'device';
+      row-gap: var(--space-16);
+      padding-block: var(--space-10) var(--space-16);
+    }
+
+    .copy {
+      padding-top: 0;
     }
 
     .device {
+      justify-self: center;
       width: min(300px, 78vw);
-      margin-top: var(--space-16);
     }
   }
 </style>
