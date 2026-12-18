@@ -1,6 +1,6 @@
 ---
 /**
- * 첫 주소(/). 고른 적 있는 언어, 없으면 브라우저 언어로 보냅니다.
+ * 첫 주소(/). 브라우저 언어로 보냅니다.
  * 지원하지 않는 언어면 FALLBACK_LOCALE로 갑니다. JS가 꺼져 있으면 언어 링크를 보여줍니다.
  */
 import { FALLBACK_LOCALE, localeNames, localePath, locales, localeTags } from '@core/i18n/locale';
@@ -21,10 +21,9 @@ const { meta } = landingMessages[FALLBACK_LOCALE];
     <SeoHead title={meta.title} description={meta.description} path={ROOT_PATH} />
     <AppStructuredData locale={FALLBACK_LOCALE} description={meta.description} />
     <script>
-      import { FALLBACK_LOCALE, isLocale, LOCALE_STORAGE_KEY, localePath, matchLocale } from '@core/i18n/locale';
+      import { FALLBACK_LOCALE, localePath, matchLocale } from '@core/i18n/locale';
 
-      const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-      const preferred = stored && isLocale(stored) ? stored : navigator.languages.map(matchLocale).find((locale) => locale);
+      const preferred = navigator.languages.map(matchLocale).find((locale) => locale);
       location.replace(localePath(preferred ?? FALLBACK_LOCALE));
     </script>
   </head>

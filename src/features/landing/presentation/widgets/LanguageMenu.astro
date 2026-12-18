@@ -32,7 +32,6 @@ const listId = 'language-menu-list';
             lang={localeTags[locale]}
             class:list={['option', { current: locale === current }]}
             aria-current={locale === current ? 'page' : undefined}
-            data-locale-link={locale}
             {...trackAttrs(TrackTarget.LanguageOption, locale)}
           >
             {localeNames[locale]}
@@ -44,8 +43,6 @@ const listId = 'language-menu-list';
 </div>
 
 <script>
-  import '../locale-choice';
-
   /** 메뉴가 열려 있을 때 붙는 속성 */
   const OPEN_ATTRIBUTE = 'data-open';
 

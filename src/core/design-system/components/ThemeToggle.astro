@@ -1,5 +1,5 @@
 ---
-/** 라이트/다크 전환 버튼. 선택은 localStorage에 저장됩니다. 나머지 속성은 버튼에 그대로 붙습니다. */
+/** 라이트/다크 전환 버튼. 선택은 저장하지 않고, 기기 테마가 바뀌면 다시 기기 테마를 따릅니다. 나머지 속성은 버튼에 그대로 붙습니다. */
 import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'button'> {
@@ -22,14 +22,13 @@ const { label = '라이트/다크 모드 전환', ...rest } = Astro.props;
 
 <script>
   import { ThemeMode } from '../tokens/theme';
-  import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../theme/theme-preference';
+  import { THEME_ATTRIBUTE } from '../theme/theme-preference';
 
   const root = document.documentElement;
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
     button.addEventListener('click', () => {
       const next = root.getAttribute(THEME_ATTRIBUTE) === ThemeMode.Dark ? ThemeMode.Light : ThemeMode.Dark;
       root.setAttribute(THEME_ATTRIBUTE, next);
-      localStorage.setItem(THEME_STORAGE_KEY, next);
     });
   });
 </script>

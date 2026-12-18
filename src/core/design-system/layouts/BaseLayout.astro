@@ -10,7 +10,7 @@ import SeoHead from '@core/seo/SeoHead.astro';
 import type { ComponentProps } from 'astro/types';
 import { buildDesignTokensCss } from '../tokens/css-variables';
 import { ThemeMode } from '../tokens/theme';
-import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../theme/theme-preference';
+import { THEME_ATTRIBUTE } from '../theme/theme-preference';
 
 type Props = ComponentProps<typeof SeoHead> & {
   lang?: string;
@@ -29,15 +29,12 @@ const tokensCss = `<style>${buildDesignTokensCss()}</style>`;
     <SeoHead {...seo} />
     <slot name="head" />
     <Fragment set:html={tokensCss} />
-    <!-- 첫 페인트 전에 테마를 정해 깜빡임을 막습니다. -->
-    <script
-      is:inline
-      define:vars={{ attribute: THEME_ATTRIBUTE, storageKey: THEME_STORAGE_KEY, light: ThemeMode.Light, dark: ThemeMode.Dark }}
-    >
-      const stored = localStorage.getItem(storageKey);
-      const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
-      const mode = stored === light || stored === dark ? stored : prefersDark ? dark : light;
-      document.documentElement.setAttribute(attribute, mode);
+    <!-- 첫 페인트 전에 기기 테마로 정해 깜빡임을 막고, 기기 테마가 바뀌면 따라 바꿉니다. -->
+    <script is:inline define:vars={{ attribute: THEME_ATTRIBUTE, light: ThemeMode.Light, dark: ThemeMode.Dark }}>
+      const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+      const applyDeviceTheme = () => document.documentElement.setAttribute(attribute, prefersDark.matches ? dark : light);
+      applyDeviceTheme();
+      prefersDark.addEventListener('change', applyDeviceTheme);
     </script>
   </head>
   <body>

@@ -92,6 +92,3 @@ export const localePath = (locale: Locale): string => `/${locale}/`;
 /** `{name}` 자리를 값으로 바꿉니다. 브라우저 스크립트에서도 같은 규칙을 씁니다. */
 export const formatMessage = (template: string, values: Record<string, string | number>): string =>
   template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
-
-/** 사용자가 고른 언어를 기억하는 localStorage 키 */
-export const LOCALE_STORAGE_KEY = 'vocat-locale';

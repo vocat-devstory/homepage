@@ -20,7 +20,6 @@ const { current, label } = Astro.props;
         lang={localeTags[locale]}
         class:list={['link', { current: locale === current }]}
         aria-current={locale === current ? 'page' : undefined}
-        data-locale-link={locale}
         {...trackAttrs(TrackTarget.FooterLanguage, locale)}
       >
         {localeNames[locale]}
@@ -28,10 +27,6 @@ const { current, label } = Astro.props;
     ))
   }
 </nav>
-
-<script>
-  import '../locale-choice';
-</script>
 
 <style>
   .language-links {
