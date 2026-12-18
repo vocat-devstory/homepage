@@ -13,21 +13,38 @@ export const REVEAL_READY_ATTRIBUTE = 'data-reveal-ready';
 /** 화면에 들어온 요소에 붙는 클래스. 스타일에서는 `.is-revealed`로 씁니다. */
 const REVEALED_CLASS = 'is-revealed';
 
-/** 마크업에 펼쳐 넣는 속성 */
-export const revealAttrs = (): Record<string, string> => ({ [REVEAL_ATTRIBUTE]: '' });
+/** 요소가 화면에 들어온 뒤 언제 나타나기 시작하는지 */
+export enum RevealTiming {
+  /** 화면 아래에서 조금 올라온 뒤 */
+  Default = 'default',
+  /** 화면에 걸치자마자 */
+  Early = 'early',
+}
 
 /** 화면 아래에서 이만큼 더 올라와야 표시가 붙습니다. */
-const ROOT_MARGIN = '0px 0px -12% 0px';
+const ROOT_MARGINS: Record<RevealTiming, string> = {
+  [RevealTiming.Default]: '0px 0px -12% 0px',
+  [RevealTiming.Early]: '0px',
+};
+
+/** 마크업에 펼쳐 넣는 속성 */
+export const revealAttrs = (timing: RevealTiming = RevealTiming.Default): Record<string, string> => ({
+  [REVEAL_ATTRIBUTE]: timing,
+});
 
 export function observeReveals(): void {
-  const observer = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add(REVEALED_CLASS);
-        observer.unobserve(entry.target);
-      }),
-    { rootMargin: ROOT_MARGIN },
-  );
-  document.querySelectorAll<HTMLElement>(`[${REVEAL_ATTRIBUTE}]`).forEach((element) => observer.observe(element));
+  Object.values(RevealTiming).forEach((timing) => {
+    const observer = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add(REVEALED_CLASS);
+          observer.unobserve(entry.target);
+        }),
+      { rootMargin: ROOT_MARGINS[timing] },
+    );
+    document
+      .querySelectorAll<HTMLElement>(`[${REVEAL_ATTRIBUTE}="${timing}"]`)
+      .forEach((element) => observer.observe(element));
+  });
 }
