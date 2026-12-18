@@ -1,6 +1,7 @@
 ---
 /** 푸터의 언어 링크 목록. 모든 언어를 그 언어 자신의 이름으로 늘어놓습니다. */
 import { Locale, localeNames, localePath, locales, localeTags } from '@core/i18n/locale';
+import { TrackTarget, trackAttrs } from '../tracking';
 
 interface Props {
   current: Locale;
@@ -20,6 +21,7 @@ const { current, label } = Astro.props;
         class:list={['link', { current: locale === current }]}
         aria-current={locale === current ? 'page' : undefined}
         data-locale-link={locale}
+        {...trackAttrs(TrackTarget.FooterLanguage, locale)}
       >
         {localeNames[locale]}
       </a>

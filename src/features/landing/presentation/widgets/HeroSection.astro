@@ -14,6 +14,7 @@ import type { LandingMessages } from '../../i18n';
 import { PHONE_ASPECT } from '../phone';
 import HeroBanner from './HeroBanner.astro';
 import PhoneFrame from './PhoneFrame.astro';
+import { TrackSection, trackSectionAttrs } from '../tracking';
 import StoreButtons from './StoreButtons.astro';
 
 interface Props {
@@ -36,7 +37,9 @@ const neroImage = characterImages[CharacterPose.Hanging];
 const neroHeight = NERO_WIDTH * (neroImage.height / neroImage.width);
 ---
 
-<Container as="section" class="hero" style={{ '--device-aspect': PHONE_ASPECT + neroHeight * NERO_EDGE }}>
+<Container as="section" class="hero" style={{ '--device-aspect': PHONE_ASPECT + neroHeight * NERO_EDGE }}
+  {...trackSectionAttrs(TrackSection.Hero)}
+>
   <div class="copy">
     <h1 class:list={['title', 'enter', textClass(TextStyle.Hero)]} style={{ '--enter-order': 0 }}>
       {messages.hero.titleLines.map((line) => <span class="line">{line}</span>)}

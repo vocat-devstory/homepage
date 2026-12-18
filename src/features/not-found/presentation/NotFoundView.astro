@@ -11,6 +11,7 @@ import Container from '@core/design-system/components/Container.astro';
 import BaseLayout from '@core/design-system/layouts/BaseLayout.astro';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import { FALLBACK_LOCALE, localeNames, localePath, locales, localeTags } from '@core/i18n/locale';
+import { TrackTarget, trackAttrs } from './tracking';
 
 const NOT_FOUND_STATUS = 404;
 /** 가운데 숫자(0)를 Nero로 바꿔 그립니다. */
@@ -35,7 +36,12 @@ const SNORE_COUNT = 3;
         {
           locales.map((locale) => (
             <>
-              <a href={localePath(locale)} hreflang={localeTags[locale]} lang={localeTags[locale]}>
+              <a
+                href={localePath(locale)}
+                hreflang={localeTags[locale]}
+                lang={localeTags[locale]}
+                {...trackAttrs(TrackTarget.Language, locale)}
+              >
                 {localeNames[locale]}
               </a>{' '}
             </>

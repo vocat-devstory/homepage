@@ -13,6 +13,7 @@ import { featureScreens } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
 import { revealAttrs } from '../reveal';
 import { PHONE_ASPECT } from '../phone';
+import { TrackSection, trackSectionAttrs } from '../tracking';
 import PhoneFrame from './PhoneFrame.astro';
 
 interface Props {
@@ -23,7 +24,9 @@ interface Props {
 const { locale, messages } = Astro.props;
 ---
 
-<section class="features" style={{ '--phone-aspect': PHONE_ASPECT, '--step-count': featureScreens.length }}>
+<section class="features" style={{ '--phone-aspect': PHONE_ASPECT, '--step-count': featureScreens.length }}
+  {...trackSectionAttrs(TrackSection.Features)}
+>
   <Container>
     <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}><Clauses text={messages.title} /></h2>
     <ol class="steps" data-feature-steps>

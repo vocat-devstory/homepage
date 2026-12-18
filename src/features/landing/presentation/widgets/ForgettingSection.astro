@@ -10,6 +10,7 @@ import { formatMessage } from '@core/i18n/locale';
 import { reviewIntervals } from '../../domain/forgetting-curve';
 import type { LandingMessages } from '../../i18n';
 import { revealAttrs } from '../reveal';
+import { TrackSection, trackSectionAttrs } from '../tracking';
 
 interface Props {
   messages: LandingMessages['forgetting'];
@@ -25,7 +26,7 @@ const SEGMENT_BASE_DAYS = 3;
 const intervals = reviewIntervals(REVIEW_COUNT);
 ---
 
-<Container as="section" class="forgetting">
+<Container as="section" class="forgetting" {...trackSectionAttrs(TrackSection.Forgetting)}>
   <div class="copy">
     <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
     <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.body}</p>

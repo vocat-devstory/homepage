@@ -3,6 +3,8 @@
  * 오른쪽 아래에 떠 있는 맨 위로 버튼. 첫 화면을 지나면 아래에서 떠오르며 나타나고, 다시 올라가면 가라앉으며 사라집니다.
  * 동작 줄이기를 켜면 부드럽게 굴리지 않고 바로 맨 위로 갑니다.
  */
+import { TrackTarget, trackAttrs } from '../tracking';
+
 interface Props {
   /** 화면 읽기 프로그램이 읽는 이름. 페이지 언어로 넘깁니다. */
   label: string;
@@ -11,7 +13,7 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<button type="button" class="scroll-top" aria-label={label} data-scroll-top>
+<button type="button" class="scroll-top" aria-label={label} data-scroll-top {...trackAttrs(TrackTarget.ScrollTop)}>
   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"></path>
   </svg>

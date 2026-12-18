@@ -1,6 +1,7 @@
 ---
 import { Store, storeLinks, storeOrder } from '@core/config/external-links';
 import type { LandingMessages } from '../../i18n';
+import { TrackTarget, trackAttrs } from '../tracking';
 
 interface Props {
   labels: LandingMessages['stores'];
@@ -21,7 +22,7 @@ const icons: Record<Store, string> = {
   {
     storeOrder.map((store) => (
       <li>
-        <a class="store-button" href={storeLinks[store]} target="_blank" rel="noopener">
+        <a class="store-button" href={storeLinks[store]} target="_blank" rel="noopener" {...trackAttrs(TrackTarget.StoreButton, store)}>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d={icons[store]} />
           </svg>

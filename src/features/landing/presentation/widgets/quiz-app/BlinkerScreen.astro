@@ -16,6 +16,7 @@ import { AppDimen, appDimens, AppIcon } from './app-ui';
 import Icon from './Icon.astro';
 import PawButton from './PawButton.astro';
 import QuizContent from './QuizContent.astro';
+import { TrackTarget, trackAttrs } from '../../tracking';
 
 interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
   messages: LandingMessages['quiz']['app'];
@@ -24,17 +25,20 @@ interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
 const { messages, ...rest } = Astro.props;
 const { words, buttons } = messages;
 const radius = appDimens[AppDimen.QuizButtonRadius];
+/** 이 화면의 누름에는 세부 값으로 퀴즈 종류를 붙입니다. */
+const track = (target: TrackTarget) => trackAttrs(target, QuizMode.Blinker);
 ---
 
 <AppScaffold
   title={messages.vocabulary}
   guide={messages.guides[QuizMode.Blinker]}
   neroLabel={messages.nero}
+  mode={QuizMode.Blinker}
   data-blinker
   {...rest}
 >
   <Fragment slot="actions">
-    <button type="button" class="nero" aria-label={messages.nero} aria-expanded="false" {...{ [NERO_TRIGGER_ATTRIBUTE]: '' }}>
+    <button type="button" class="nero" aria-label={messages.nero} aria-expanded="false" {...{ [NERO_TRIGGER_ATTRIBUTE]: '' }} {...track(TrackTarget.QuizNero)}>
       <img src={neroHead.src} width={neroHead.width} height={neroHead.height} alt="" />
     </button>
   </Fragment>
@@ -59,10 +63,10 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
         </svg>
       </span>
       <span class="mark">
-        <PawButton size={appDimens[AppDimen.IconSuper]} word={words[0]!.word} messages={messages} data-blinker-paw />
+        <PawButton size={appDimens[AppDimen.IconSuper]} word={words[0]!.word} messages={messages} data-blinker-paw {...track(TrackTarget.QuizPaw)} />
       </span>
       <span class="eye">
-        <AppButton label={buttons.showAnswer} bordered={false} data-blinker-eye>
+        <AppButton label={buttons.showAnswer} bordered={false} data-blinker-eye {...track(TrackTarget.QuizShowAnswer)}>
           <span class="eye-off">
             <Icon icon={AppIcon.EyeOff} />
           </span>
@@ -76,8 +80,8 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
     <span class="divider"></span>
 
     <div class="buttons">
-      <PawButton size={appDimens[AppDimen.ButtonHeight]} word={words[0]!.word} messages={messages} bordered data-blinker-paw />
-      <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} width={appDimens[AppDimen.ButtonHeight]} data-blinker-previous />
+      <PawButton size={appDimens[AppDimen.ButtonHeight]} word={words[0]!.word} messages={messages} bordered data-blinker-paw {...track(TrackTarget.QuizPaw)} />
+      <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} width={appDimens[AppDimen.ButtonHeight]} data-blinker-previous {...track(TrackTarget.QuizPrevious)} />
       <span class="play">
         <AppButton
           label={buttons.play}
@@ -95,8 +99,8 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
           </span>
         </AppButton>
       </span>
-      <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} width={appDimens[AppDimen.ButtonHeight]} data-blinker-next />
-      <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-blinker-speak />
+      <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} width={appDimens[AppDimen.ButtonHeight]} data-blinker-next {...track(TrackTarget.QuizNext)} />
+      <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-blinker-speak {...track(TrackTarget.QuizSpeak)} />
     </div>
   </div>
 </AppScaffold>
@@ -111,6 +115,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
     SPEAKING_ATTRIBUTE,
   } from './app-behavior';
   import { bindPaw } from './app-familiar';
+  import { TrackTarget, trackClick } from '../../tracking';
   import { speak, stopSpeaking } from './app-speech';
 
   const PLAYING_ATTRIBUTE = 'data-playing';
@@ -225,7 +230,12 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
       render();
     };
 
-    playButton.addEventListener('click', () => (isPlaying ? pause() : play()));
+    playButton.addEventListener('click', () => {
+      // 누르기 전 상태로 재생인지 멈춤인지 정해 보냅니다.
+      trackClick(playButton, isPlaying ? TrackTarget.BlinkerPause : TrackTarget.BlinkerPlay);
+      if (isPlaying) pause();
+      else play();
+    });
     previous.addEventListener('click', () => move(-1));
     next.addEventListener('click', () => move(1));
     speakButton.addEventListener('click', () => void speak(wordOf(words[index]!)));

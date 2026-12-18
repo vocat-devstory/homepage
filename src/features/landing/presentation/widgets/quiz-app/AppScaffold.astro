@@ -8,6 +8,8 @@
  */
 import { characterImages, CharacterPose } from '@core/brand/character';
 import type { HTMLAttributes } from 'astro/types';
+import type { QuizMode } from '../../../domain/quiz-mode';
+import { TrackTarget, trackAttrs } from '../../tracking';
 import { NERO_TRIGGER_ATTRIBUTE } from './app-behavior';
 import { AppIcon } from './app-ui';
 import Icon from './Icon.astro';
@@ -18,9 +20,11 @@ interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
   guide: string;
   /** Nero 버튼 이름 */
   neroLabel: string;
+  /** 이 화면의 퀴즈 종류. Nero 누름에 붙여 보냅니다. */
+  mode: QuizMode;
 }
 
-const { title, guide, neroLabel, ...rest } = Astro.props;
+const { title, guide, neroLabel, mode, ...rest } = Astro.props;
 const hasActions = Astro.slots.has('actions');
 const nero = characterImages[CharacterPose.Hanging];
 ---
@@ -35,7 +39,7 @@ const nero = characterImages[CharacterPose.Hanging];
           <slot name="actions" />
         </div>
       ) : (
-        <button type="button" class="nero" aria-label={neroLabel} aria-expanded="false" {...{ [NERO_TRIGGER_ATTRIBUTE]: '' }}>
+        <button type="button" class="nero" aria-label={neroLabel} aria-expanded="false" {...{ [NERO_TRIGGER_ATTRIBUTE]: '' }} {...trackAttrs(TrackTarget.QuizNero, mode)}>
           <img src={nero.src} width={nero.width} height={nero.height} alt="" />
         </button>
       )

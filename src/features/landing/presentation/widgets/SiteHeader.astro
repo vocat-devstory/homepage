@@ -7,6 +7,7 @@ import { localePath } from '@core/i18n/locale';
 import { Image } from 'astro:assets';
 import type { LandingMessages } from '../../i18n';
 import { DOWNLOAD_ANCHOR } from '../anchors';
+import { TrackTarget, trackAttrs } from '../tracking';
 import LanguageMenu from './LanguageMenu.astro';
 
 interface Props {
@@ -19,14 +20,14 @@ const { locale, messages } = Astro.props;
 
 <header class="site-header" data-site-header>
   <Container class="bar">
-    <a class="brand" href={localePath(locale)}>
+    <a class="brand" href={localePath(locale)} {...trackAttrs(TrackTarget.HeaderLogo)}>
       <Image src={logoImage} alt="" width={36} height={36} densities={[1, 2]} class="logo" loading="eager" />
       <span class="name">{APP_NAME}</span>
     </a>
     <div class="actions">
-      <a class="download" href={`#${DOWNLOAD_ANCHOR}`} data-header-download>{messages.download}</a>
+      <a class="download" href={`#${DOWNLOAD_ANCHOR}`} data-header-download {...trackAttrs(TrackTarget.HeaderDownload)}>{messages.download}</a>
       <LanguageMenu current={locale} label={messages.languageMenu} />
-      <ThemeToggle label={messages.themeToggle} />
+      <ThemeToggle label={messages.themeToggle} {...trackAttrs(TrackTarget.ThemeToggle)} />
     </div>
   </Container>
 </header>

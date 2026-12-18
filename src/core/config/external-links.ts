@@ -24,6 +24,10 @@ export const storeLinks: Record<Store, string> = {
 /** 화면에 보여줄 스토어 순서 */
 export const storeOrder: readonly Store[] = [Store.AppStore, Store.GooglePlay];
 
+/** 구글 태그 관리자 컨테이너. GA는 이 컨테이너 안의 태그가 보냅니다. */
+const GTM_CONTAINER_ID = 'GTM-WS7RLJ87';
+export const gtmScriptUrl = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
+
 export const contactEmail = 'devstory.co.kr@gmail.com';
 
 /** 저작권 표기에 쓰는 개발사 이름 */

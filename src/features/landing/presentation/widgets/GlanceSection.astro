@@ -11,6 +11,7 @@ import { appScreens } from '../../data/app-screens';
 import { glanceScreens } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
 import { revealAttrs } from '../reveal';
+import { TrackSection, trackSectionAttrs } from '../tracking';
 import PhoneFrame from './PhoneFrame.astro';
 
 interface Props {
@@ -21,7 +22,7 @@ interface Props {
 const { locale, messages } = Astro.props;
 ---
 
-<section class="glance">
+<section class="glance" {...trackSectionAttrs(TrackSection.Glance)}>
   <Container class="inner">
     <div class="copy">
       <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>

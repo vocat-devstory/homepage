@@ -6,6 +6,7 @@ import { WORD_LANGUAGE_COUNT } from '../../data/app-facts';
 import { ownershipPoints } from '../../domain/ownership-point';
 import type { LandingMessages } from '../../i18n';
 import { revealAttrs } from '../reveal';
+import { TrackSection, trackSectionAttrs } from '../tracking';
 
 interface Props {
   messages: LandingMessages['ownership'];
@@ -15,7 +16,7 @@ const { messages } = Astro.props;
 const values = { count: WORD_LANGUAGE_COUNT };
 ---
 
-<Container as="section" class="ownership">
+<Container as="section" class="ownership" {...trackSectionAttrs(TrackSection.Ownership)}>
   <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}><Clauses text={messages.title} /></h2>
   <div class="points-wrap">
     <dl class="points">

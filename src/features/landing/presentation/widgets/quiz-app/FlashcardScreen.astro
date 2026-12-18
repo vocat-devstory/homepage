@@ -15,6 +15,7 @@ import { AppColor, AppDimen, appDimens, AppIcon } from './app-ui';
 import Icon from './Icon.astro';
 import PawButton from './PawButton.astro';
 import QuizContent from './QuizContent.astro';
+import { TrackTarget, trackAttrs } from '../../tracking';
 
 interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
   messages: LandingMessages['quiz']['app'];
@@ -36,12 +37,15 @@ const largeButton = {
   pressedColor: AppColor.Hint,
 };
 const radius = appDimens[AppDimen.QuizButtonRadius];
+/** 이 화면의 누름에는 세부 값으로 퀴즈 종류를 붙입니다. */
+const track = (target: TrackTarget) => trackAttrs(target, QuizMode.Flashcard);
 ---
 
 <AppScaffold
   title={messages.vocabulary}
   guide={messages.guides[QuizMode.Flashcard]}
   neroLabel={messages.nero}
+  mode={QuizMode.Flashcard}
   data-flashcard
   {...rest}
 >
@@ -54,6 +58,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
           inert={index > 0}
           data-flashcard-card
           data-flashcard-word={word.word}
+          {...track(TrackTarget.QuizShowAnswer)}
         >
           <div class="card-content">
             <QuizContent word={word} languages={messages.languages} />
@@ -62,7 +67,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
             {index + 1}/{words.length}
           </span>
           <span class="mark">
-            <PawButton size={appDimens[AppDimen.IconSuper]} word={word.word} messages={messages} />
+            <PawButton size={appDimens[AppDimen.IconSuper]} word={word.word} messages={messages} {...track(TrackTarget.QuizPaw)} />
           </span>
           <span class="eye">
             <AppButton label={buttons.showAnswer} bordered={false}>
@@ -93,6 +98,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
       messages={messages}
       bordered
       data-flashcard-paw
+      {...track(TrackTarget.QuizPaw)}
     />
     <AppButton
       icon={AppIcon.X}
@@ -100,16 +106,18 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
       color={AppColor.Accent}
       {...largeButton}
       data-flashcard-swipe={SwipeDirection.Left}
+      {...trackAttrs(TrackTarget.FlashcardSwipeButton, SwipeDirection.Left)}
     />
-    <AppButton icon={AppIcon.Refresh} label={buttons.rewind} radius={radius} disabled data-flashcard-rewind />
+    <AppButton icon={AppIcon.Refresh} label={buttons.rewind} radius={radius} disabled data-flashcard-rewind {...trackAttrs(TrackTarget.FlashcardRewind)} />
     <AppButton
       icon={AppIcon.O}
       label={buttons.know}
       color={AppColor.Success}
       {...largeButton}
       data-flashcard-swipe={SwipeDirection.Right}
+      {...trackAttrs(TrackTarget.FlashcardSwipeButton, SwipeDirection.Right)}
     />
-    <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-flashcard-speak />
+    <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-flashcard-speak {...track(TrackTarget.QuizSpeak)} />
   </div>
 </AppScaffold>
 
@@ -123,6 +131,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
   } from './app-behavior';
   import { bindPaw } from './app-familiar';
   import { playSound, SoundEffect } from './app-sound';
+  import { TrackTarget, trackClick } from '../../tracking';
   import { speak, stopSpeaking } from './app-speech';
 
   /** 카드가 날아가며 기우는 가장 큰 각도(앱 maxAngle, 도) */
@@ -327,6 +336,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
       const position = positionOf(card, pose);
       const isSwiped = isLetGo && (position <= SWIPE_THRESHOLD || position >= 1 - SWIPE_THRESHOLD);
       if (isSwiped) {
+        trackClick(card, TrackTarget.FlashcardDrag, position <= SWIPE_THRESHOLD ? SwipeDirection.Left : SwipeDirection.Right);
         const end = {
           x: origin.x + (pose.point.x - origin.x) * FLING_SCALE,
           y: origin.y + (pose.point.y - origin.y) * FLING_SCALE,

@@ -5,6 +5,7 @@ import '@fontsource-variable/noto-sans-sc/wght.css';
 import '@fontsource-variable/noto-sans-tc/wght.css';
 import '@fontsource-variable/noto-sans-thai/wght.css';
 import '../styles/global.css';
+import Analytics from '@core/analytics/Analytics.astro';
 import SeoHead from '@core/seo/SeoHead.astro';
 import type { ComponentProps } from 'astro/types';
 import { buildDesignTokensCss } from '../tokens/css-variables';
@@ -24,6 +25,7 @@ const tokensCss = `<style>${buildDesignTokensCss()}</style>`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Analytics />
     <SeoHead {...seo} />
     <slot name="head" />
     <Fragment set:html={tokensCss} />

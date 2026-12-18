@@ -1,0 +1,31 @@
+---
+/**
+ * GA 연동. 배포 빌드에서만 구글 태그 관리자(GTM)를 불러오고, 누름·스크롤 깊이·섹션 도달은 언제나 dataLayer로 보냅니다(track.ts).
+ * GA로 넘기는 태그와 트리거는 GTM 컨테이너에서 정합니다. <head>에서 되도록 위쪽에 둡니다.
+ */
+import { gtmScriptUrl } from '@core/config/external-links';
+
+/** 개발 서버나 미리보기에서 본 기록이 통계에 섞이지 않게 합니다. */
+const isEnabled = import.meta.env.PROD;
+---
+
+{
+  isEnabled && (
+    <>
+      <script is:inline async src={gtmScriptUrl} />
+      <script is:inline>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+      </script>
+    </>
+  )
+}
+
+<script>
+  import { setupTracking } from './track';
+
+  setupTracking();
+</script>

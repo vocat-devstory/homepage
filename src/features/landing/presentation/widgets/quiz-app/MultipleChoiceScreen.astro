@@ -15,6 +15,7 @@ import { AppDimen, appDimens, AppIcon } from './app-ui';
 import PawButton from './PawButton.astro';
 import QuizContent from './QuizContent.astro';
 import ResultLabel from './ResultLabel.astro';
+import { TrackTarget, trackAttrs } from '../../tracking';
 
 interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
   messages: LandingMessages['quiz']['app'];
@@ -23,6 +24,8 @@ interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
 const { messages, ...rest } = Astro.props;
 const { words, buttons } = messages;
 const radius = appDimens[AppDimen.QuizButtonRadius];
+/** 이 화면의 누름에는 세부 값으로 퀴즈 종류를 붙입니다. */
+const track = (target: TrackTarget) => trackAttrs(target, QuizMode.MultipleChoice);
 
 /** 문제마다 보기 순서가 달라지도록, 나머지 단어를 문제 번호만큼 돌린 뒤 정답을 끼워 넣습니다. */
 const choicesOf = (answer: number): number[] => {
@@ -37,6 +40,7 @@ const choicesOf = (answer: number): number[] => {
   title={messages.vocabulary}
   guide={messages.guides[QuizMode.MultipleChoice]}
   neroLabel={messages.nero}
+  mode={QuizMode.MultipleChoice}
   data-multiple-choice
   {...rest}
 >
@@ -55,7 +59,7 @@ const choicesOf = (answer: number): number[] => {
         ))
       }
       <span class="mark">
-        <PawButton size={appDimens[AppDimen.IconSuper]} word={words[0]!.word} messages={messages} data-choice-paw />
+        <PawButton size={appDimens[AppDimen.IconSuper]} word={words[0]!.word} messages={messages} data-choice-paw {...track(TrackTarget.QuizPaw)} />
       </span>
     </div>
 
@@ -73,6 +77,7 @@ const choicesOf = (answer: number): number[] => {
                   data-state={ChoiceState.Selectable}
                   data-choice
                   data-choice-answer={isAnswer ? '' : undefined}
+                  {...trackAttrs(TrackTarget.ChoiceTile, isAnswer ? AnswerResult.Right : AnswerResult.Wrong)}
                 >
                   <span class="tile-box">
                     <span class="choice">{word.word}</span>
@@ -93,10 +98,10 @@ const choicesOf = (answer: number): number[] => {
     </div>
 
     <div class="buttons">
-      <PawButton size={appDimens[AppDimen.ButtonHeight]} word={words[0]!.word} messages={messages} bordered data-choice-paw />
-      <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} disabled data-choice-previous />
-      <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} data-choice-next />
-      <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-choice-speak />
+      <PawButton size={appDimens[AppDimen.ButtonHeight]} word={words[0]!.word} messages={messages} bordered data-choice-paw {...track(TrackTarget.QuizPaw)} />
+      <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} disabled data-choice-previous {...track(TrackTarget.QuizPrevious)} />
+      <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} data-choice-next {...track(TrackTarget.QuizNext)} />
+      <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-choice-speak {...track(TrackTarget.QuizSpeak)} />
     </div>
   </div>
 </AppScaffold>

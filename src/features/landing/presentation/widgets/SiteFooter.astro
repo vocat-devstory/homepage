@@ -4,6 +4,7 @@ import { Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import type { Locale } from '@core/i18n/locale';
 import type { LandingMessages } from '../../i18n';
+import { TrackSection, trackSectionAttrs, TrackTarget, trackAttrs } from '../tracking';
 import LanguageLinks from './LanguageLinks.astro';
 
 interface Props {
@@ -15,9 +16,9 @@ const { locale, messages } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<Container as="footer" class:list={['site-footer', textClass(TextStyle.Caption)]}>
+<Container as="footer" class:list={['site-footer', textClass(TextStyle.Caption)]} {...trackSectionAttrs(TrackSection.Footer)}>
   <p>© {year} {publisherName}</p>
-  <a class="contact" href={`mailto:${contactEmail}`}>{messages.footer.contact} {contactEmail}</a>
+  <a class="contact" href={`mailto:${contactEmail}`} {...trackAttrs(TrackTarget.ContactEmail)}>{messages.footer.contact} {contactEmail}</a>
   <LanguageLinks current={locale} label={messages.header.languageMenu} />
 </Container>
 

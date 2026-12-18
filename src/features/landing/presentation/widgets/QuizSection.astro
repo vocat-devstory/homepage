@@ -11,6 +11,7 @@ import { QuizMode, quizModes } from '../../domain/quiz-mode';
 import type { LandingMessages } from '../../i18n';
 import { revealAttrs } from '../reveal';
 import { PHONE_ASPECT } from '../phone';
+import { TrackSection, trackSectionAttrs, TrackTarget, trackAttrs } from '../tracking';
 import PhoneFrame from './PhoneFrame.astro';
 import { ACTIVE_SCREEN_ATTRIBUTE } from './quiz-app/app-behavior';
 import QuizApp from './quiz-app/QuizApp.astro';
@@ -33,7 +34,7 @@ const panelAttributes = (mode: QuizMode) => ({
 });
 ---
 
-<section class="quiz">
+<section class="quiz" {...trackSectionAttrs(TrackSection.Quiz)}>
   <Container>
     <div class="copy">
       <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
@@ -53,6 +54,7 @@ const panelAttributes = (mode: QuizMode) => ({
               aria-controls={panelId(mode)}
               tabindex={index === 0 ? 0 : -1}
               data-quiz-tab={mode}
+              {...trackAttrs(TrackTarget.QuizTab, mode)}
             >
               <span class:list={['tab-name', textClass(TextStyle.H3)]}>{messages.modes[mode].name}</span>
               <span class:list={['tab-description', textClass(TextStyle.Body)]}>{messages.modes[mode].description}</span>

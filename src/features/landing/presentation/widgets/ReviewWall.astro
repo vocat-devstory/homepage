@@ -12,6 +12,7 @@ import { reviewsByLocale } from '../../data/reviews';
 import type { LandingMessages } from '../../i18n';
 import { revealAttrs } from '../reveal';
 import { isReversedRow, splitRows, trackOf } from '../review-rows';
+import { TrackSection, trackSectionAttrs } from '../tracking';
 import ReviewCard from './ReviewCard.astro';
 
 interface Props {
@@ -24,7 +25,7 @@ const lang = localeTags[locale];
 const rows = splitRows(reviewsByLocale[locale]);
 ---
 
-<section class="reviews">
+<section class="reviews" {...trackSectionAttrs(TrackSection.Reviews)}>
   <Container>
     <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
   </Container>
