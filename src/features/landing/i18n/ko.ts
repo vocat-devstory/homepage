@@ -132,7 +132,7 @@ export const ko: LandingMessages = {
       [AppScreen.QuizPraise]: {
         title: '100점 맞으면 네로가 칭찬해 줘요.',
         body: '점수에 따라 네로가 건네는 말이 달라져요. 다 맞히면 듣는 한마디가 은근히 기다려져요.',
-        screenAlt: '플래시 카드 퀴즈 10문제를 모두 맞혀 100점이 나오고, 고양이가 "내 집사는 완벽하다냥!"이라고 말하는 화면',
+        screenAlt: '플래시 카드 퀴즈 10문제를 모두 맞혀 100점이 나오고, 네로가 "내 집사는 완벽하다냥!"이라고 말하는 화면',
       },
       [AppScreen.Statistics]: {
         title: '오늘 복습할 단어를 알려 줘요.',

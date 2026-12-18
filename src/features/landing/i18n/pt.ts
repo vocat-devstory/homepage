@@ -130,9 +130,9 @@ export const pt: LandingMessages = {
         screenAlt: 'Um calendário de dezembro com o número de palavras de cada dia e as palavras adicionadas no dia 13',
       },
       [AppScreen.QuizPraise]: {
-        title: 'Tirou 100? O gato elogia.',
-        body: 'Para cada nota, o gato tem algo diferente a dizer. Acertar tudo rende um elogio que dá vontade de ouvir de novo.',
-        screenAlt: 'Um teste de flashcards com as 10 respostas certas e nota 100, com o gato elogiando',
+        title: 'Tirou 100? O Nero elogia.',
+        body: 'Para cada nota, o Nero tem algo diferente a dizer. Acertar tudo rende um elogio que dá vontade de ouvir de novo.',
+        screenAlt: 'Um teste de flashcards com as 10 respostas certas e nota 100, com o Nero elogiando',
       },
       [AppScreen.Statistics]: {
         title: 'Saiba o que revisar hoje.',

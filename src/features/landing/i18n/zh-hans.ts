@@ -130,9 +130,9 @@ export const zhHans: LandingMessages = {
         screenAlt: '12 月的日历上标着每天添加的单词数，并列出 13 日添加的单词',
       },
       [AppScreen.QuizPraise]: {
-        title: '考满分，猫咪会夸你。',
-        body: '分数不同，猫咪说的话也不一样。全部答对时听到的那句话，会让人暗暗期待。',
-        screenAlt: '闪卡测验 10 题全对得到 100 分，猫咪正在夸奖的画面',
+        title: '考满分，Nero 会夸你。',
+        body: '分数不同，Nero 说的话也不一样。全部答对时听到的那句话，会让人暗暗期待。',
+        screenAlt: '闪卡测验 10 题全对得到 100 分，Nero 正在夸奖的画面',
       },
       [AppScreen.Statistics]: {
         title: '告诉你今天该复习哪些单词。',

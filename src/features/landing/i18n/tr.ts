@@ -131,9 +131,9 @@ export const tr: LandingMessages = {
         screenAlt: 'Her günde eklenen kelime sayısını ve 13’ünde eklenen kelimeleri gösteren bir aralık takvimi',
       },
       [AppScreen.QuizPraise]: {
-        title: '100 alırsan kedi seni över.',
-        body: 'Kedinin her puana söyleyecek başka bir sözü var. Hepsini doğru yapınca gelen o küçük övgüyü bekler olursun.',
-        screenAlt: '10 sorunun hepsi doğru, 100 puanlık bir hafıza kartı testi ve öven kedi',
+        title: '100 alırsan Nero seni över.',
+        body: 'Nero’nun her puana söyleyecek başka bir sözü var. Hepsini doğru yapınca gelen o küçük övgüyü bekler olursun.',
+        screenAlt: '10 sorunun hepsi doğru, 100 puanlık bir hafıza kartı testi ve öven Nero',
       },
       [AppScreen.Statistics]: {
         title: 'Bugün neyi tekrar edeceğini söyler.',

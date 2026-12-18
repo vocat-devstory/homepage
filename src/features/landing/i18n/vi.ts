@@ -130,9 +130,9 @@ export const vi: LandingMessages = {
         screenAlt: 'Lịch tháng 12 hiện số từ đã thêm mỗi ngày và danh sách từ thêm vào ngày 13',
       },
       [AppScreen.QuizPraise]: {
-        title: 'Được 100 điểm là mèo khen ngay.',
-        body: 'Mỗi mức điểm, mèo lại nói một câu khác. Đúng hết thì có lời khen nho nhỏ đang chờ.',
-        screenAlt: 'Bài ôn thẻ ghi nhớ đúng cả 10 câu, được 100 điểm và mèo đang khen',
+        title: 'Được 100 điểm là Nero khen ngay.',
+        body: 'Mỗi mức điểm, Nero lại nói một câu khác. Đúng hết thì có lời khen nho nhỏ đang chờ.',
+        screenAlt: 'Bài ôn thẻ ghi nhớ đúng cả 10 câu, được 100 điểm và Nero đang khen',
       },
       [AppScreen.Statistics]: {
         title: 'Cho bạn biết hôm nay cần ôn gì.',

@@ -130,9 +130,9 @@ export const id: LandingMessages = {
         screenAlt: 'Kalender Desember dengan jumlah kata tiap hari dan daftar kata yang ditambahkan tanggal 13',
       },
       [AppScreen.QuizPraise]: {
-        title: 'Dapat 100, dipuji kucing.',
-        body: 'Untuk setiap nilai, kucingnya bilang hal yang berbeda. Kalau benar semua, ada pujian kecil yang bikin nagih.',
-        screenAlt: 'Kuis kartu flash dengan 10 jawaban benar semua dan nilai 100, sementara kucingnya memuji',
+        title: 'Dapat 100, dipuji Nero.',
+        body: 'Untuk setiap nilai, Nero bilang hal yang berbeda. Kalau benar semua, ada pujian kecil yang bikin nagih.',
+        screenAlt: 'Kuis kartu flash dengan 10 jawaban benar semua dan nilai 100, sementara Nero memuji',
       },
       [AppScreen.Statistics]: {
         title: 'Tahu apa yang perlu diulang hari ini.',

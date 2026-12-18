@@ -131,9 +131,9 @@ export const en: LandingMessages = {
         screenAlt: 'A December calendar with word counts on each day and the words added on the 11th',
       },
       [AppScreen.QuizPraise]: {
-        title: 'Ace a quiz, get praised by a cat.',
-        body: 'The cat has something different to say for every score. A perfect one earns you a little cheer.',
-        screenAlt: 'A flash card quiz scored 100 with all 10 correct, and the cat saying “It’s great!”',
+        title: 'Ace a quiz, get praised by Nero.',
+        body: 'Nero has something different to say for every score. A perfect one earns you a little cheer.',
+        screenAlt: 'A flash card quiz scored 100 with all 10 correct, and Nero saying “It’s great!”',
       },
       [AppScreen.Statistics]: {
         title: 'Know what to review today.',

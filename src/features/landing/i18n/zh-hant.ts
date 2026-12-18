@@ -130,9 +130,9 @@ export const zhHant: LandingMessages = {
         screenAlt: '12 月的月曆上標示每天加入的單字數，並列出 13 日加入的單字',
       },
       [AppScreen.QuizPraise]: {
-        title: '考 100 分，貓咪會誇你。',
-        body: '分數不同，貓咪說的話也不一樣。全部答對時聽到的那句話，會讓人偷偷期待。',
-        screenAlt: '單字卡測驗 10 題全對拿到 100 分，貓咪正在稱讚的畫面',
+        title: '考 100 分，尼祿會誇你。',
+        body: '分數不同，尼祿說的話也不一樣。全部答對時聽到的那句話，會讓人偷偷期待。',
+        screenAlt: '單字卡測驗 10 題全對拿到 100 分，尼祿正在稱讚的畫面',
       },
       [AppScreen.Statistics]: {
         title: '告訴你今天該複習哪些單字。',
