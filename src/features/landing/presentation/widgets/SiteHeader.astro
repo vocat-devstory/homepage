@@ -7,7 +7,7 @@ import { localePath } from '@core/i18n/locale';
 import { Image } from 'astro:assets';
 import type { LandingMessages } from '../../i18n';
 import { DOWNLOAD_ANCHOR } from '../anchors';
-import LanguageLinks from './LanguageLinks.astro';
+import LanguageMenu from './LanguageMenu.astro';
 
 interface Props {
   locale: Locale;
@@ -24,7 +24,7 @@ const { locale, messages } = Astro.props;
       <span class="name">{APP_NAME}</span>
     </a>
     <div class="actions">
-      <LanguageLinks current={locale} label={messages.languageMenu} />
+      <LanguageMenu current={locale} label={messages.languageMenu} />
       <ThemeToggle label={messages.themeToggle} />
       <a class="download" href={`#${DOWNLOAD_ANCHOR}`} data-header-download>{messages.download}</a>
     </div>
@@ -118,10 +118,6 @@ const { locale, messages } = Astro.props;
   @media (max-width: 560px) {
     .actions {
       gap: var(--space-3);
-    }
-
-    .site-header :global(.language-links) {
-      display: none;
     }
   }
 </style>

@@ -1,5 +1,19 @@
-export const fontFamily =
-  "'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif";
+import { Locale } from '@core/i18n/locale';
+
+const PRETENDARD = "'Pretendard Variable', Pretendard";
+const SYSTEM_FALLBACK = '-apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+
+export const fontFamily = `${PRETENDARD}, ${SYSTEM_FALLBACK}`;
+
+/**
+ * Pretendard로 못 그리는 언어의 글꼴(BaseLayout이 불러오는 @fontsource-variable 글꼴).
+ * 중국어는 Pretendard의 한자가 한국 자형이라 중국어 글꼴을 앞에 두고, 태국어는 Pretendard에 없는 글자만 채웁니다.
+ */
+export const localeFontFamilies: Partial<Record<Locale, string>> = {
+  [Locale.ZhHant]: `'Noto Sans TC Variable', ${fontFamily}`,
+  [Locale.ZhHans]: `'Noto Sans SC Variable', ${fontFamily}`,
+  [Locale.Th]: `${PRETENDARD}, 'Noto Sans Thai Variable', ${SYSTEM_FALLBACK}`,
+};
 
 export enum FontWeight {
   Regular = 400,

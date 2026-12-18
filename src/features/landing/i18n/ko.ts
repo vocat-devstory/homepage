@@ -1,6 +1,6 @@
 import { Store } from '@core/config/external-links';
 import { OwnershipPoint } from '../domain/ownership-point';
-import { QuizMode } from '../domain/quiz-mode';
+import { Familiar, QuizMode } from '../domain/quiz-mode';
 import { AppScreen } from '../domain/app-screen';
 import type { LandingMessages } from './landing-messages';
 
@@ -62,7 +62,19 @@ export const ko: LandingMessages = {
         { word: 'vivid', pos: '형용사', meanings: ['생생한', '선명한'] },
         { word: 'diligent', pos: '형용사', meanings: ['성실한', '부지런한'] },
       ],
-      target: '단어',
+      languages: { word: 'en-US', meaning: 'ko-KR' },
+      nero: '네로',
+      guides: {
+        [QuizMode.Flashcard]: '아는 단어면 오른쪽(🙆‍♂️), 모르면 왼쪽(🙅‍♀️)으로 스와이프해라냥',
+        [QuizMode.MultipleChoice]: '뜻에 해당하는 단어를 선택해라냥',
+        [QuizMode.Dictation]: '대소문자, 특수문자 및 괄호속 문자열을 무시하고 채점한다냥',
+        [QuizMode.Blinker]: '하단에 재생 버튼을 누르면 전체 단어를 읽어주겠다냥! 단어를 수정하고 싶으면 단어를 꾹 눌러봐라냥',
+      },
+      familiar: {
+        [Familiar.Unmarked]: { label: '미분류 단어', toast: '마크 해제' },
+        [Familiar.Familiar]: { label: '외운 단어', toast: '외운 단어로 표시' },
+        [Familiar.Unfamiliar]: { label: '헷갈리는 단어', toast: '헷갈리는 단어로 표시' },
+      },
       dictationHint: '단어를 입력해 주세요.',
       right: '정답',
       wrong: '오답',
@@ -74,7 +86,7 @@ export const ko: LandingMessages = {
         next: '다음으로 이동',
         submit: '제출',
         retry: '다시하기',
-        restart: '진행사항 초기화',
+        speak: '단어 읽기',
         showAnswer: '정답 보기',
         play: '재생',
         pause: '일시 정지',

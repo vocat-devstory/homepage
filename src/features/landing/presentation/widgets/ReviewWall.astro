@@ -1,15 +1,17 @@
 ---
 /**
  * 리뷰가 여러 줄로 계속 흘러갑니다. 줄마다 왼쪽, 오른쪽으로 번갈아 가고, 양 끝은 바탕으로 흐려집니다.
- * 리뷰는 줄마다 나눠 담고, 한 바퀴 분량의 카드를 두 번 이어 붙여서 절반만큼 움직인 뒤 처음으로 돌아가도 끊겨 보이지 않습니다.
- * 화면 읽기 프로그램에는 리뷰마다 한 번씩만 읽히도록 반복한 사본을 숨깁니다.
+ * 처음 몇 줄만 페이지에 그려 두고, 마지막 줄에 가까워지면 다음 줄을 불러와 붙입니다. 그렇게 그 언어의 리뷰를 모두 보여 줍니다.
+ * 화면 밖에 있는 줄은 멈춰 둡니다. 화면 읽기 프로그램에는 리뷰마다 한 번씩만 읽히도록 반복한 사본을 숨깁니다.
  * 마우스를 올려도 계속 흐르고, 동작 줄이기를 켜면 흐르지 않고 옆으로 넘겨 볼 수 있습니다.
  */
 import { Clauses, Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
-import type { Locale } from '@core/i18n/locale';
-import { reviewsFor } from '../../data/reviews';
+import { localeTags, type Locale } from '@core/i18n/locale';
+import { reviewsByLocale } from '../../data/reviews';
 import type { LandingMessages } from '../../i18n';
+import { INITIAL_ROWS, isReversedRow, moreReviewsPath, splitRows, toCardData, trackOf } from '../review-rows';
+import ReviewCard from './ReviewCard.astro';
 
 interface Props {
   locale: Locale;
@@ -17,54 +19,127 @@ interface Props {
 }
 
 const { locale, messages } = Astro.props;
-const reviews = reviewsFor(locale);
-
-/** 한 줄에 담는 리뷰 수. 리뷰가 늘면 줄이 늘어납니다. */
-const REVIEWS_PER_ROW = 6;
-const rowCount = Math.ceil(reviews.length / REVIEWS_PER_ROW);
-/** 카드 하나가 지나가는 데 걸리는 시간(초). 줄의 속도를 카드 수와 상관없이 같게 맞춥니다. */
-const SECONDS_PER_CARD = 9;
-/** 한 바퀴(트랙의 절반)에 들어가는 최소 카드 수. 넓은 화면에서도 줄 끝이 비지 않게 합니다. */
-const MIN_CARDS_PER_LAP = 8;
-const rows = Array.from({ length: rowCount }, (_, row) => {
-  const own = reviews.filter((_, index) => index % rowCount === row);
-  const lap = Array.from({ length: Math.ceil(MIN_CARDS_PER_LAP / own.length) }, () => own).flat();
-  return { own, lap };
-});
+const lang = localeTags[locale];
+const rows = splitRows(reviewsByLocale[locale].map(toCardData));
+const hasMore = rows.length > INITIAL_ROWS;
 ---
 
-<section class="reviews">
+<section class="reviews" data-review-wall data-more-src={hasMore ? moreReviewsPath(locale) : undefined}>
   <Container>
     <h2 class={textClass(TextStyle.H1)}><Clauses text={messages.title} /></h2>
   </Container>
 
-  <div class="rows">
+  <div class="rows" data-review-rows>
     {
-      rows.map((row, rowIndex) => (
-        <div class:list={['marquee', { reverse: rowIndex % 2 === 1 }]}>
-          <ul class="track" style={{ '--marquee-duration': `${row.lap.length * SECONDS_PER_CARD}s` }}>
-            {[...row.lap, ...row.lap].map((review, index) => (
-              <li class="review" aria-hidden={index >= row.own.length ? 'true' : undefined}>
-                <figure class="card">
-                  <span class="stars" aria-hidden="true">
-                    ★★★★★
-                  </span>
-                  <blockquote class="quote" lang={review.locale}>
-                    {review.title && <p class:list={['review-title', textClass(TextStyle.H4)]}>{review.title}</p>}
-                    <p class:list={['review-body', textClass(TextStyle.Body)]}>{review.body}</p>
-                  </blockquote>
-                  <figcaption class:list={['author', textClass(TextStyle.Caption)]}>
-                    <span class="author-name">{review.author}</span>
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
+      rows.slice(0, INITIAL_ROWS).map((own, rowIndex) => {
+        const track = trackOf(own);
+        return (
+          <div class:list={['marquee', { reverse: isReversedRow(rowIndex) }]} data-review-row>
+            <ul class="track" style={{ '--marquee-duration': track.duration }}>
+              {track.cards.map(({ review, copy }) => (
+                <ReviewCard lang={lang} review={review} copy={copy} />
+              ))}
+            </ul>
+          </div>
+        );
+      })
     }
   </div>
+
+  {
+    hasMore && (
+      <>
+        <div class="sentinel" data-review-sentinel aria-hidden="true" />
+        <template data-review-row-template>
+          <div class="marquee" data-review-row>
+            <ul class="track" />
+          </div>
+        </template>
+        <template data-review-card-template>
+          <ReviewCard lang={lang} />
+        </template>
+      </>
+    )
+  }
 </section>
+
+<script>
+  import { INITIAL_ROWS, isReversedRow, ROWS_PER_LOAD, trackOf, type ReviewCardData } from '../review-rows';
+
+  /** 화면 밖에 있는 줄에 붙는 속성. 이 속성이 있으면 흐르지 않습니다. */
+  const PAUSED_ATTRIBUTE = 'data-paused';
+  /** 마지막 줄이 화면 아래 이만큼 안으로 들어오면 다음 줄을 미리 붙입니다. */
+  const LOAD_AHEAD = '0px 0px 800px 0px';
+
+  const wall = document.querySelector<HTMLElement>('[data-review-wall]');
+  const rows = wall?.querySelector<HTMLElement>('[data-review-rows]');
+
+  if (wall && rows) {
+    const visibility = new IntersectionObserver((entries) =>
+      entries.forEach((entry) => entry.target.toggleAttribute(PAUSED_ATTRIBUTE, !entry.isIntersecting)),
+    );
+    rows.querySelectorAll('[data-review-row]').forEach((row) => visibility.observe(row));
+
+    const src = wall.dataset.moreSrc;
+    const sentinel = wall.querySelector<HTMLElement>('[data-review-sentinel]');
+    const rowTemplate = wall.querySelector<HTMLTemplateElement>('[data-review-row-template]');
+    const cardTemplate = wall.querySelector<HTMLTemplateElement>('[data-review-card-template]');
+
+    if (src && sentinel && rowTemplate && cardTemplate) {
+      const buildCard = (review: ReviewCardData, copy: boolean): Node => {
+        const card = cardTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        const title = card.querySelector<HTMLElement>('[data-review-title]')!;
+        if (review.title) title.textContent = review.title;
+        else title.remove();
+        card.querySelector<HTMLElement>('[data-review-body]')!.textContent = review.body;
+        card.querySelector<HTMLElement>('[data-review-author]')!.textContent = review.author;
+        if (copy) card.setAttribute('aria-hidden', 'true');
+        return card;
+      };
+
+      const buildRow = (own: ReviewCardData[], rowIndex: number): HTMLElement => {
+        const row = rowTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        row.classList.toggle('reverse', isReversedRow(rowIndex));
+        const track = trackOf(own);
+        const list = row.querySelector<HTMLElement>('.track')!;
+        list.style.setProperty('--marquee-duration', track.duration);
+        list.append(...track.cards.map(({ review, copy }) => buildCard(review, copy)));
+        return row;
+      };
+
+      let pending: ReviewCardData[][] | undefined;
+      let nextRowIndex = INITIAL_ROWS;
+      let loading = false;
+
+      const finish = () => {
+        loader.disconnect();
+        sentinel.remove();
+      };
+
+      const loader = new IntersectionObserver(async ([entry]) => {
+        if (!entry?.isIntersecting || loading) return;
+        loading = true;
+        try {
+          pending ??= (await (await fetch(src)).json()) as ReviewCardData[][];
+        } catch {
+          finish();
+          return;
+        }
+        pending.splice(0, ROWS_PER_LOAD).forEach((own) => {
+          const row = buildRow(own, nextRowIndex++);
+          rows.append(row);
+          visibility.observe(row);
+        });
+        loading = false;
+        if (pending.length === 0) return finish();
+        // 붙인 뒤에도 끝이 가까이 있으면 바로 다음 줄을 붙이도록 다시 살핍니다.
+        loader.unobserve(sentinel);
+        loader.observe(sentinel);
+      }, { rootMargin: LOAD_AHEAD });
+      loader.observe(sentinel);
+    }
+  }
+</script>
 
 <style>
   .reviews {
@@ -96,56 +171,14 @@ const rows = Array.from({ length: rowCount }, (_, row) => {
     animation-direction: reverse;
   }
 
+  .marquee[data-paused] .track {
+    animation-play-state: paused;
+  }
+
   @keyframes marquee {
     to {
       transform: translateX(calc(-50% - var(--marquee-gap) / 2));
     }
-  }
-
-  .review {
-    width: 340px;
-  }
-
-  .card {
-    display: grid;
-    align-content: start;
-    gap: var(--space-3);
-    height: 100%;
-    margin: 0;
-    padding: var(--space-6);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-  }
-
-  .stars {
-    letter-spacing: 0.08em;
-  }
-
-  .quote {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-  }
-
-  .review-body {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 5;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-  }
-
-  .author {
-    display: flex;
-    gap: var(--space-2);
-    margin-top: auto;
-    color: var(--color-hint);
-  }
-
-  .author-name {
-    color: var(--color-unmark);
-    font-weight: 600;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -156,17 +189,6 @@ const rows = Array.from({ length: rowCount }, (_, row) => {
     .track {
       animation: none;
       padding-inline: var(--layout-gutter);
-    }
-
-    /* 흐르지 않으니 반복한 사본은 숨깁니다. */
-    .review[aria-hidden='true'] {
-      display: none;
-    }
-  }
-
-  @media (max-width: 560px) {
-    .review {
-      width: 280px;
     }
   }
 </style>

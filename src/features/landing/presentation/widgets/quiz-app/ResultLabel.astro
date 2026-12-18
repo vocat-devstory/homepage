@@ -26,7 +26,7 @@ const { result, text, ...rest } = Astro.props;
     width: calc(50 * var(--pt));
     height: calc(25 * var(--pt));
     padding: calc(2 * var(--pt)) calc(4 * var(--pt));
-    border: calc(1.5 * var(--pt)) solid var(--label-color);
+    border: var(--app-border-result-label) solid var(--label-color);
     border-radius: calc(4 * var(--pt));
     background: var(--app-color-primary);
     color: var(--label-color);

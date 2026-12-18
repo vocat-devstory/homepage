@@ -1,6 +1,6 @@
 import { Store } from '@core/config/external-links';
 import { OwnershipPoint } from '../domain/ownership-point';
-import { QuizMode } from '../domain/quiz-mode';
+import { Familiar, QuizMode } from '../domain/quiz-mode';
 import { AppScreen } from '../domain/app-screen';
 import type { LandingMessages } from './landing-messages';
 
@@ -62,7 +62,20 @@ export const en: LandingMessages = {
         { word: 'ventana', pos: 'noun', meanings: ['window'] },
         { word: 'cumpleaños', pos: 'noun', meanings: ['birthday'] },
       ],
-      target: 'Word',
+      languages: { word: 'es-ES', meaning: 'en-US' },
+      nero: 'Nero',
+      guides: {
+        [QuizMode.Flashcard]: 'If you know this word, swipe right(🙆‍♂️) otherwise swipe left(🙅‍♀️)!',
+        [QuizMode.MultipleChoice]: 'Choose the Word for the Meaning!',
+        [QuizMode.Dictation]: 'Case, special characters, and strings in parentheses are ignored and graded.',
+        [QuizMode.Blinker]:
+          'If you press the play button at the bottom, the entire word will be read out to you. If you want to edit a word, just press and hold it.',
+      },
+      familiar: {
+        [Familiar.Unmarked]: { label: 'Unmarked words', toast: 'Unmark' },
+        [Familiar.Familiar]: { label: 'Familiar words', toast: 'Mark with familiar words' },
+        [Familiar.Unfamiliar]: { label: 'Unfamiliar words', toast: 'Mark with Unfamiliar words' },
+      },
       dictationHint: 'Please enter the Word.',
       right: 'Right',
       wrong: 'Wrong',
@@ -74,7 +87,7 @@ export const en: LandingMessages = {
         next: 'Move to next',
         submit: 'Submit',
         retry: 'Retry',
-        restart: 'Initialize Progress',
+        speak: 'Read word',
         showAnswer: 'Show answer',
         play: 'Play',
         pause: 'Pause',

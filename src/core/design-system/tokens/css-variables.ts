@@ -6,7 +6,8 @@ import { radii } from './radius';
 import { shadows } from './shadow';
 import { space } from './spacing';
 import { brandColors, colorScheme, gradients, ThemeMode, type BrandColor, type ColorRole } from './theme';
-import { fontFamily, textClass, textStyles, type TextStyle } from './typography';
+import { localeTags, type Locale } from '@core/i18n/locale';
+import { fontFamily, localeFontFamilies, textClass, textStyles, type TextStyle } from './typography';
 
 /**
  * 토큰(TS)을 CSS 변수로 바꿉니다. CSS 변수 이름은 여기서만 정합니다.
@@ -87,6 +88,13 @@ function textClasses(): string {
     .join('\n');
 }
 
+/** 언어별 글꼴. 페이지 언어(<html lang>)에 맞춰 --font-family를 바꾸고, body가 그 값을 씁니다. */
+function localeFontRules(): string {
+  return (Object.entries(localeFontFamilies) as [Locale, string][])
+    .map(([locale, family]) => block(`:root:lang(${localeTags[locale]})`, { '--font-family': family }))
+    .join('\n');
+}
+
 export function buildDesignTokensCss(): string {
   return [
     block(':root', staticDeclarations()),
@@ -97,6 +105,7 @@ export function buildDesignTokensCss(): string {
     `@media (prefers-color-scheme: dark) {\n${block(`:root:not([${THEME_ATTRIBUTE}])`, themeDeclarations(ThemeMode.Dark))}\n}`,
     `@media (prefers-reduced-motion: reduce) {\n${block(':root', Object.fromEntries(Object.keys(durations).map((key) => [`--motion-duration-${key}`, '0ms'])))}\n}`,
     themeOnlyRules(),
+    localeFontRules(),
     textClasses(),
   ].join('\n\n');
 }

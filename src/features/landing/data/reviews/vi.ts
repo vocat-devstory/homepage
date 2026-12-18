@@ -1,0 +1,131 @@
+import { Store } from '@core/config/external-links';
+import type { Review } from '../../domain/review';
+
+export const viReviews: readonly Review[] = [
+  {
+    store: Store.AppStore,
+    author: 'N@213',
+    title: '10 điểm',
+    body: '10 điểm không có nhưng luôn. Ứng dụng dể sử dụng. Giao diện tối giản, đẹp. QUAN TRỌNG LÀ NÓ MIỄN PHÍ',
+    date: '2026-07-12',
+  },
+  {
+    store: Store.AppStore,
+    author: 'Sẻr',
+    title: 'Một chiếc app dễ thương và rất hữu ích cho những hay học thuộc',
+    body: 'Giao diện app dễ dùng, đơn giản nhưng mà có mấy em mèo nên độ dễ thương xN. App có các chức năng cơ bản không thua kém các app "pay to use" khác. Lúc trước mình thấy có mua vip nhưng mà giờ nhà phát triển để thành xem quảng cáo nhận vip 1 ngày rùi (các tính năng free cũng đã đủ dùng rùi ý), rất phù hợp cho các bạn chưa có kinh phí nma muốn học lâu dài với app 😭🤍. Phần ôn tập mình cũng có thể lựa học phần, lựa ngày hay thậm chí là lựa từ để ôn... Sau cùng thì, em xin chân thành cảm ơn đội ngũ phát triển ạaa 🩵',
+    date: '2025-12-11',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Phụng',
+    body: 'ứng dụng rất dễ thương và đặc biệt không tốn phí cũng như mb chiếm máy rất thấp. Khi tạo các thẻ nhớ và có các dạng bài tập cố định để làm. Mong ứng dụng giữ mãi phong độ',
+    date: '2025-05-26',
+  },
+  {
+    store: Store.AppStore,
+    author: 'Dodit68',
+    title: 'App rất đỉnh nha 👍🏻👍🏻',
+    body: 'Be honest this is the app all you need to learn vocabulary. I really like  the app. Highly suggest for all learners. \n\nÊ app này nó tiện lắm, nó có đủ chức năng lưu từ vựng, có câu đố ôn tập, có lịch giúp mình xem từng ngày học bao nhiêu từ, nói chung đỉnh của đỉnh !!!',
+    date: '2025-05-09',
+  },
+  {
+    store: Store.AppStore,
+    author: 'Not availableeee',
+    title: 'tuyệt vời',
+    body: 'vô cùng tuyệt vời ạ, đây kp seeding, mình đã dùng qua rất nhiều app và cái này đỉnk của đỉnk, biết ơn đội ngũ phát triển ứng dụng',
+    date: '2025-04-22',
+  },
+  {
+    store: Store.AppStore,
+    author: 'Người dùng 6492',
+    title: 'App dễ thương vô cùng',
+    body: 'Dễ thương trong thiết kế và cả cách làm. Chỉ xem quảng cáo 1 lần trong ngày để sử dụng. Đầy đủ tính năng, không bị giới hạn và còn được hỗ trợ thêm nhiều tính năng khác (không phải app free làm ra để người dùng tự bơi). 10 điểm không có nhưng. Hài lòng nhất từ trước đến nay. Cảm ơn bạn nhé.',
+    date: '2025-04-04',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'songtoan1711 N.',
+    body: 'app rất hay cho phép inport từ google sheet, phát âm được cả ví dụ. chỉ bắt xem quản cáo 1 lần cho 1 ngày cái này rất nhân văn k lạm dụng mình ủng hộ.',
+    date: '2025-03-31',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Hậu V.',
+    body: '10 điểm không có nhưng. App thật hữu ích và đã giúp tôi ôn luyện trước nhiều kỳ thi',
+    date: '2025-03-09',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'NV T.',
+    body: 'App hay, không quấy rối người dùng bởi quảng cáo, tốt hơn nhiều các ứng dụng khác.',
+    date: '2025-01-08',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Trâm Đ.',
+    body: 'khá hay, app có nhiều tính năng giúp hỗ trợ việc ghi nhớ từ vựng, thích nhấy là app hoàn toàn free. ngoài ra tôi rất thích tính năng che nghĩa của từ và có thể đếm được hôm nay mình đã soạn được bao nhiêu từ vựng',
+    date: '2024-12-27',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Nguyễn P.',
+    body: 'Đang tìm một app học từ vựng cho học sinh của mình thì thấy Vocat. Lúc đầu không mong chờ gì lắm, nhưng tải về thấy rất oke nhé mọi người. Vì mình đang tìm một app để giúp học theo pp spaced repetition mà ko nặng máy, giao diện dễ thương và miễn phí, nên Vocat là hoàn hảo. Lúc đầu mng cần mò xíu để biết cách dùng của nó nhé. Mình sẽ cho học sinh của mình học thử xem có chịu học hơn ko',
+    date: '2024-11-18',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Anh T.',
+    body: 'App cực xịn không gì nói hơn cả giao diện cute, còn free nữa mấy app khác là phải tốn tiền rồi😚❤️',
+    date: '2024-10-26',
+  },
+  {
+    store: Store.AppStore,
+    author: 'Feyauri',
+    title: 'Vocat rất dễ thương và đáng sử dụng',
+    body: 'App giao diện dễ nhìn, dth, và tính năng học từ vựng rất hiệu quả. Lúc học sẽ có con mèo động viên mình eo ơi dth vảii💗',
+    date: '2024-10-22',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Chi L.',
+    body: 'Ứng dụng rất hay, tìm hiểu 1 chút có thể rất dễ dùng. Nó giúp tôi học những từ mới mà tôi muốn phát âm và nhiều chức năng rất hay. Cảm ơn nhiều ạ.',
+    date: '2024-10-05',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'juen J.',
+    body: 'App Flashcard siêu xịn mà giờ mới biết đến huhu, giao diện đơn giản mà vẫn hiện đại (hợp mắt t cực), còn ghi được cả từ đồng nghĩa trái nghĩa đồng thời học được thêm nhiều từ khác nữa luôn, nchung +∞ điểm, và t cũng rec chiếc app cute này với tất cả đám bạn học nn của t rồi💛',
+    date: '2024-09-17',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'zxcvbnm',
+    body: 'app dùng siêu ok luôn ạ, giao diện cute đơn giản, không hề có quảng cáo chen ngang. Dùng để học thuộc từ vựng bằng flashcard nè, hỗ trợ rất nhiều đến việc học luôn, tải về không bị thất vọng đâu.',
+    date: '2024-09-12',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Phong T.',
+    body: 'Ai có sử dụng quizzi hay quen dùng flashcard thì highly rcm e này lun nhe, 10đ ko có nhưng~',
+    date: '2024-09-12',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Nhi L.',
+    body: 'ai học từ qua Flashcard thì tải liền cho toi, không mất phí không giới hạn từ vựng lun, tui sài để học từ tiếng trung và tiếng anh siu tiện, (có cho nhiều nn khác nữa). chỉ cần nhập từ thoi, app có chức năng tìm nghĩa của từ và phát âm từ lun. Sau khi tạo thẻ từ vựng xong có chọn học flashcard hay multi choice nhìu cái nữa. Hối hận vì không biết tới ẻm sớm hơn.',
+    date: '2024-08-30',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Minh N.',
+    body: 'Uầy cái giao diện của ẻm xinh lắm luôn í , rất tiện mà còn free nói chung đỉnh miễn bàn mấy bà ơi!!?!',
+    date: '2024-08-22',
+  },
+  {
+    store: Store.GooglePlay,
+    author: 'Danghythien',
+    body: 'Lúc đầu chỉ ấn tượng với cái avt của app, nhưng xài r mới bt, tuyệt vời, nó basic cực kì luon í mấy bà',
+    date: '2024-05-19',
+  },
+];

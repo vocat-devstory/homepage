@@ -6,7 +6,7 @@
  * 아이콘 대신 다른 내용을 넣으려면 slot을 씁니다.
  */
 import type { HTMLAttributes } from 'astro/types';
-import { AppColor, appColorVar, AppDimen, appDimens, BUTTON_BORDER_WIDTH, pt, type AppIcon } from './app-ui';
+import { AppColor, appColorVar, AppDimen, appDimens, borderWidth as cssBorderWidth, BUTTON_BORDER_WIDTH, pt, type AppIcon } from './app-ui';
 import Icon from './Icon.astro';
 
 interface Props extends Omit<HTMLAttributes<'button'>, 'color'> {
@@ -45,7 +45,7 @@ const style = {
   '--button-width': pt(width ?? appDimens[AppDimen.ButtonHeight] + borderWidth * 2),
   '--button-height': pt(height),
   '--button-radius': pt(radius),
-  '--button-border': pt(borderWidth),
+  '--button-border': borderWidth === 0 ? '0' : cssBorderWidth(borderWidth),
   '--button-pressed': appColorVar(pressedColor),
   '--icon-size': pt(iconSize),
   ...(color && { '--button-base': appColorVar(color) }),

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@core/design-system/layouts/BaseLayout.astro';
-import { Locale, localePath, locales } from '@core/i18n/locale';
+import { Locale, localePath, locales, localeTags } from '@core/i18n/locale';
 import { landingMessages } from '../i18n';
 import { REVEAL_READY_ATTRIBUTE } from './reveal';
 import CaptureSection from './widgets/CaptureSection.astro';
@@ -24,9 +24,9 @@ const { locale } = Astro.props;
 const messages = landingMessages[locale];
 ---
 
-<BaseLayout title={messages.meta.title} description={messages.meta.description} lang={locale}>
+<BaseLayout title={messages.meta.title} description={messages.meta.description} lang={localeTags[locale]}>
   <Fragment slot="head">
-    {locales.map((other) => <link rel="alternate" hreflang={other} href={localePath(other)} />)}
+    {locales.map((other) => <link rel="alternate" hreflang={localeTags[other]} href={localePath(other)} />)}
     <!-- 스크립트가 돌 때만 스크립트가 보여 줄 요소를 숨겨 둡니다(타임라인 그리기, 기능 소개 화면 전환). -->
     <script is:inline define:vars={{ attribute: REVEAL_READY_ATTRIBUTE }}>
       document.documentElement.setAttribute(attribute, '');

@@ -1,7 +1,6 @@
 import type { Store } from '@core/config/external-links';
-import type { Locale } from '@core/i18n/locale';
 
-/** 스토어에 실제로 남은 사용자 리뷰. 본문은 고치지 않고 그대로 둡니다. */
+/** 스토어에 실제로 남은 사용자 리뷰. 리뷰가 적은 언어만 기능 요청 부분을 "…"로 줄였고, 나머지는 원문 그대로입니다. */
 export interface Review {
   store: Store;
   /** 화면에 보여줄 이름. 실명으로 보이는 이름은 성을 줄여 둡니다. */
@@ -9,8 +8,6 @@ export interface Review {
   /** App Store 리뷰에만 있습니다. */
   title?: string;
   body: string;
-  /** 리뷰를 쓴 언어. 같은 언어 페이지에 보여줍니다. */
-  locale: Locale;
   /** YYYY-MM-DD */
   date: string;
 }

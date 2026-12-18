@@ -3,22 +3,25 @@
  * 문제 칸(앱 QuizContent). 단어, 품사, 뜻 칩을 가운데에 쌓습니다. 묻는 항목이 단어라서 처음에는 뜻만 보이고,
  * 맨 바깥 요소에 ANSWER_SHOWN_ATTRIBUTE가 붙으면 단어와 품사도 보입니다.
  * 단어에 `data-result`가 붙으면 맞음·틀림 색, 단어나 뜻에 SPEAKING_ATTRIBUTE가 붙으면 읽는 중 색이 됩니다.
+ * 단어와 뜻에는 그 언어를 붙여 두어, 소리 내어 읽을 때 그 언어로 읽습니다(app-speech).
  */
 import type { HTMLAttributes } from 'astro/types';
 import type { QuizWord } from '../../../domain/quiz-mode';
+import type { LandingMessages } from '../../../i18n';
 
 interface Props extends HTMLAttributes<'div'> {
   word: QuizWord;
+  languages: LandingMessages['quiz']['app']['languages'];
 }
 
-const { word, ...rest } = Astro.props;
+const { word, languages, ...rest } = Astro.props;
 ---
 
 <div class="content" data-quiz-content {...rest}>
-  <p class="word" data-word>{word.word}</p>
+  <p class="word" lang={languages.word} data-word>{word.word}</p>
   <div class="chips">
     <span class="pos">{word.pos}</span>
-    {word.meanings.map((meaning) => <span class="meaning" data-meaning>{meaning}</span>)}
+    {word.meanings.map((meaning) => <span class="meaning" lang={languages.meaning} data-meaning>{meaning}</span>)}
   </div>
 </div>
 
@@ -61,7 +64,7 @@ const { word, ...rest } = Astro.props;
 
   .pos,
   .meaning {
-    border: var(--pt) solid;
+    border: var(--app-border-normal) solid;
     border-radius: var(--app-select-chip-radius);
     background: var(--app-color-primary);
     font-size: var(--app-text-h5);

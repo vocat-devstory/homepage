@@ -1,5 +1,6 @@
 ---
-import { Locale, LOCALE_STORAGE_KEY, localeNames, localePath, locales } from '@core/i18n/locale';
+/** 푸터의 언어 링크 목록. 모든 언어를 그 언어 자신의 이름으로 늘어놓습니다. */
+import { Locale, localeNames, localePath, locales, localeTags } from '@core/i18n/locale';
 
 interface Props {
   current: Locale;
@@ -14,8 +15,8 @@ const { current, label } = Astro.props;
     locales.map((locale) => (
       <a
         href={localePath(locale)}
-        hreflang={locale}
-        lang={locale}
+        hreflang={localeTags[locale]}
+        lang={localeTags[locale]}
         class:list={['link', { current: locale === current }]}
         aria-current={locale === current ? 'page' : undefined}
         data-locale-link={locale}
@@ -26,17 +27,15 @@ const { current, label } = Astro.props;
   }
 </nav>
 
-<script is:inline define:vars={{ storageKey: LOCALE_STORAGE_KEY }}>
-  // 사용자가 고른 언어를 기억해서, 다음에 첫 주소(/)로 들어와도 그 언어로 보냅니다.
-  document.querySelectorAll('[data-locale-link]').forEach((link) => {
-    link.addEventListener('click', () => localStorage.setItem(storageKey, link.dataset.localeLink));
-  });
+<script>
+  import '../locale-choice';
 </script>
 
 <style>
   .language-links {
     display: flex;
-    gap: var(--space-4);
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
   }
 
   .link {

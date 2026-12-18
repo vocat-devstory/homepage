@@ -8,17 +8,25 @@ export const appTimings = {
   click: 60,
   /** 플래시카드가 날아가거나 돌아오는 시간 */
   swipe: 300,
-  /** 플래시카드의 묻는 항목 이름이 사라지고 나타나는 시간 */
-  targetLabel: 222,
   /** 답이 나온 뒤 다음 문제로 넘어가기까지(autoNextMilliSec) */
   autoNext: 1000,
   /** 깜빡이에서 뜻을 다 읽고 단어로 넘어가기 전(blinkerIntervalMilliSec) */
   blinkerInterval: 500,
   /** 깜빡이에서 단어를 읽고 다음 단어로 넘어가기 전(blinkerQuizIntervalMilliSec) */
   blinkerQuizInterval: 1000,
-  /** 깜빡이에서 항목 하나를 소리 내어 읽는 시간. 앱은 읽기가 끝날 때까지 기다리고, 여기서는 소리 없이 이만큼 기다립니다. */
+  /** 브라우저가 소리 내어 읽지 못할 때 항목 하나를 읽은 셈 치고 기다리는 시간. 읽을 수 있으면 읽기가 끝날 때까지 기다립니다. */
   speak: 700,
+  /** 토스트가 떠 있는 시간(ToastDuration.normal)과 나타나고 사라지는 시간 */
+  toast: 3000,
+  toastFade: 333,
+  /** 고양이 말풍선 뒤 어두운 막이 나타나고 사라지는 시간(OverlayContent) */
+  scrimFade: 160,
+  /** 고양이 말풍선이 나타나는 시간(NeroBubblePositioned) */
+  bubbleFade: 250,
 } as const;
+
+/** 앱 AnimTransOpacity가 나타날 때 아래에서 올라오는 거리(pt) */
+export const APPEAR_OFFSET = 24;
 
 /** 플래시카드를 미는 방향. 왼쪽은 모르는 단어(X), 오른쪽은 아는 단어(O)입니다. */
 export enum SwipeDirection {
@@ -57,6 +65,18 @@ export enum ChoiceState {
   Wrong = 'wrong',
   NotSelected = 'not-selected',
 }
+
+/** 발바닥 버튼에 붙는 단어 표시(Familiar). 스타일에서는 `[data-familiar='familiar']`처럼 씁니다. */
+export const FAMILIAR_ATTRIBUTE = 'data-familiar';
+
+/** 발바닥 버튼이 가리키는 단어. 같은 단어의 발바닥은 네 퀴즈 모두 함께 바뀝니다. */
+export const PAW_WORD_ATTRIBUTE = 'data-paw-word';
+
+/** 누르면 퀴즈 안내 말풍선을 여는 Nero 버튼에 붙는 속성(AppScaffold) */
+export const NERO_TRIGGER_ATTRIBUTE = 'data-nero-trigger';
+
+/** 화면의 물리 픽셀 하나의 CSS 길이를 담는 CSS 변수. 앱 화면 스크립트가 맨 바깥 요소에 정합니다(QuizApp). */
+export const DEVICE_PIXEL_VARIABLE = '--app-device-pixel';
 
 /** 동작 줄이기를 켰는지 */
 export const prefersReducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;

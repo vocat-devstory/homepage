@@ -1,16 +1,18 @@
 ---
 /**
- * 깜빡이 화면(앱 BlinkerLoaded, 광고 없는 배치). 재생하면 뜻을 하나씩 읽고(파란 글자), 잠시 뒤 단어까지 다 보여 주며 읽은 다음
- * 다음 단어로 넘어가기를 끝없이 되풀이합니다. 데모라 소리는 나지 않고 읽는 시간만큼 기다립니다.
- * 탭에서 고르면 저절로 재생하고(동작 줄이기를 켜면 멈춘 채로), 다른 탭으로 가면 멈춥니다.
- * 눈 버튼은 답을 계속 보이게 하고, 다시 시작 버튼은 멈추고 첫 단어로 돌아갑니다(앱의 확인 창은 없습니다).
+ * 깜빡이 화면(앱 BlinkerLoaded, 광고 없는 배치). 재생하면 뜻을 하나씩 소리 내어 읽고(파란 글자), 잠시 뒤 단어까지 다 보여 주며 읽은 다음
+ * 다음 단어로 넘어가기를 끝없이 되풀이합니다. 읽기는 브라우저 TTS(app-speech)이고, 다 읽을 때까지 기다렸다가 넘어갑니다.
+ * 탭에서 고르면 저절로 재생하고(동작 줄이기를 켜면 멈춘 채로), 다른 탭으로 가거나 화면에서 보이지 않게 되면 멈춥니다.
+ * 눈 버튼은 답을 계속 보이게 합니다. 앱 바 오른쪽에는 Nero 얼굴만 둡니다.
  */
 import type { HTMLAttributes } from 'astro/types';
 import neroHead from '../../../assets/app-ui/nero/head_sm.png';
+import { QuizMode } from '../../../domain/quiz-mode';
 import type { LandingMessages } from '../../../i18n';
 import AppButton from './AppButton.astro';
 import AppScaffold from './AppScaffold.astro';
-import { AppColor, appColorVar, AppDimen, appDimens, AppIcon } from './app-ui';
+import { NERO_TRIGGER_ATTRIBUTE } from './app-behavior';
+import { AppDimen, appDimens, AppIcon } from './app-ui';
 import Icon from './Icon.astro';
 import PawButton from './PawButton.astro';
 import QuizContent from './QuizContent.astro';
@@ -24,25 +26,29 @@ const { words, buttons } = messages;
 const radius = appDimens[AppDimen.QuizButtonRadius];
 ---
 
-<AppScaffold title={messages.vocabulary} data-blinker {...rest}>
+<AppScaffold
+  title={messages.vocabulary}
+  guide={messages.guides[QuizMode.Blinker]}
+  neroLabel={messages.nero}
+  data-blinker
+  {...rest}
+>
   <Fragment slot="actions">
-    <AppButton icon={AppIcon.Refresh} label={buttons.restart} bordered={false} radius={radius} data-blinker-restart />
-    <AppButton icon={AppIcon.Option} bordered={false} />
-    <span class="nero">
+    <button type="button" class="nero" aria-label={messages.nero} aria-expanded="false" {...{ [NERO_TRIGGER_ATTRIBUTE]: '' }}>
       <img src={neroHead.src} width={neroHead.width} height={neroHead.height} alt="" />
-    </span>
+    </button>
   </Fragment>
 
   <div class="layout" data-blinker-layout>
     <div class="quiz-area">
       {
         words.map((word, index) => (
-          <div class="word" data-blinker-word data-current={index === 0 ? '' : undefined}>
+          <div class="word" data-blinker-word={word.word} data-current={index === 0 ? '' : undefined}>
             <span class="index">
               {index + 1}/{words.length}
             </span>
             <div class="content">
-              <QuizContent word={word} />
+              <QuizContent word={word} languages={messages.languages} />
             </div>
           </div>
         ))
@@ -53,7 +59,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
         </svg>
       </span>
       <span class="mark">
-        <PawButton size={appDimens[AppDimen.IconSuper]} />
+        <PawButton size={appDimens[AppDimen.IconSuper]} word={words[0]!.word} messages={messages} data-blinker-paw />
       </span>
       <span class="eye">
         <AppButton label={buttons.showAnswer} bordered={false} data-blinker-eye>
@@ -70,7 +76,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
     <span class="divider"></span>
 
     <div class="buttons">
-      <PawButton size={appDimens[AppDimen.ButtonHeight]} borderColor={appColorVar(AppColor.Unmark)} />
+      <PawButton size={appDimens[AppDimen.ButtonHeight]} word={words[0]!.word} messages={messages} bordered data-blinker-paw />
       <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} width={appDimens[AppDimen.ButtonHeight]} data-blinker-previous />
       <span class="play">
         <AppButton
@@ -90,7 +96,7 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
         </AppButton>
       </span>
       <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} width={appDimens[AppDimen.ButtonHeight]} data-blinker-next />
-      <AppButton icon={AppIcon.Speak} radius={radius} data-blinker-speak />
+      <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-blinker-speak />
     </div>
   </div>
 </AppScaffold>
@@ -104,21 +110,27 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
     SCREEN_VISIBILITY_EVENT,
     SPEAKING_ATTRIBUTE,
   } from './app-behavior';
+  import { bindPaw } from './app-familiar';
+  import { speak, stopSpeaking } from './app-speech';
 
   const PLAYING_ATTRIBUTE = 'data-playing';
   const EYE_SHOWN_ATTRIBUTE = 'data-eye-shown';
   const TIMER_RUNNING_ATTRIBUTE = 'data-running';
 
-  /**
+  /*
    * 단어 하나를 보여 주는 단계. 뜻을 하나씩 읽고, 잠깐 쉬고(타이머), 단어를 읽고, 다시 쉰 뒤(타이머) 다음 단어로 갑니다.
    * 뜻이 n개면 0..n-1은 뜻 읽기, n은 쉼, n+1은 단어 읽기, n+2는 쉼입니다.
    */
-  const stepDuration = (step: number, meaningCount: number) =>
-    step < meaningCount || step === meaningCount + 1
-      ? appTimings.speak
-      : step === meaningCount
-        ? appTimings.blinkerInterval
-        : appTimings.blinkerQuizInterval;
+
+  /** 쉬는 단계면 쉬는 시간, 읽는 단계면 undefined */
+  const restDuration = (step: number, meaningCount: number) =>
+    step === meaningCount
+      ? appTimings.blinkerInterval
+      : step === meaningCount + 2
+        ? appTimings.blinkerQuizInterval
+        : undefined;
+
+  const wait = (milliseconds: number) => new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
 
   document.querySelectorAll<HTMLElement>('[data-blinker]').forEach((screen) => {
     const layout = screen.querySelector<HTMLElement>('[data-blinker-layout]')!;
@@ -127,30 +139,34 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
     const playButton = screen.querySelector<HTMLButtonElement>('[data-blinker-play]')!;
     const previous = screen.querySelector<HTMLButtonElement>('[data-blinker-previous]')!;
     const next = screen.querySelector<HTMLButtonElement>('[data-blinker-next]')!;
-    const speak = screen.querySelector<HTMLElement>('[data-blinker-speak]')!;
+    const speakButton = screen.querySelector<HTMLButtonElement>('[data-blinker-speak]')!;
+    const paws = [...screen.querySelectorAll<HTMLElement>('[data-blinker-paw]')];
     let index = 0;
     let step = 0;
     let isPlaying = false;
     let isEyeShown = false;
-    let stepTimer = 0;
+    /** 재생할 때마다 바뀌어, 멈춘 뒤에 끝난 읽기나 쉼이 다음 단계로 넘어가지 않게 합니다. */
+    let session = 0;
 
     const meaningsOf = (word: HTMLElement) => [...word.querySelectorAll<HTMLElement>('[data-meaning]')];
+    const wordOf = (word: HTMLElement) => word.querySelector<HTMLElement>('[data-word]')!;
 
     const render = () => {
       const word = words[index]!;
       const meanings = meaningsOf(word);
       const isWordStep = isPlaying && step > meanings.length;
       words.forEach((other) => other.toggleAttribute(CURRENT_ATTRIBUTE, other === word));
+      paws.forEach((paw) => bindPaw(paw, word.dataset.blinkerWord!));
       word.querySelector('[data-quiz-content]')?.toggleAttribute(ANSWER_SHOWN_ATTRIBUTE, isEyeShown || isWordStep);
-      word.querySelector('[data-word]')?.toggleAttribute(SPEAKING_ATTRIBUTE, isWordStep);
+      wordOf(word).toggleAttribute(SPEAKING_ATTRIBUTE, isWordStep);
       // 뜻을 다 읽고 쉬는 동안에는 마지막 뜻이 읽은 색으로 남습니다.
       meanings.forEach((meaning, at) =>
         meaning.toggleAttribute(SPEAKING_ATTRIBUTE, isPlaying && !isWordStep && at === Math.min(step, meanings.length - 1)),
       );
-      const isResting = isPlaying && (step === meanings.length || step === meanings.length + 2);
+      const rest = isPlaying ? restDuration(step, meanings.length) : undefined;
       timer.removeAttribute(TIMER_RUNNING_ATTRIBUTE);
-      if (isResting) {
-        timer.style.setProperty('--timer-duration', `${stepDuration(step, meanings.length)}ms`);
+      if (rest !== undefined) {
+        timer.style.setProperty('--timer-duration', `${rest}ms`);
         // 쉴 때마다 타이머를 처음부터 다시 돌립니다.
         void timer.offsetWidth;
         timer.setAttribute(TIMER_RUNNING_ATTRIBUTE, '');
@@ -162,32 +178,45 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
       playButton.title = label;
       previous.disabled = isPlaying;
       next.disabled = isPlaying;
-      speak.toggleAttribute('data-disabled', isPlaying);
+      speakButton.disabled = isPlaying;
     };
 
+    /** 지금 단계의 뜻이나 단어를 다 읽거나, 쉬는 시간만큼 기다립니다. */
     const runStep = () => {
-      render();
-      stepTimer = window.setTimeout(() => {
+      const word = words[index]!;
+      const meanings = meaningsOf(word);
+      const rest = restDuration(step, meanings.length);
+      if (rest !== undefined) return wait(rest);
+      return speak(step < meanings.length ? meanings[step]! : wordOf(word));
+    };
+
+    const run = async (current: number) => {
+      while (current === session) {
+        render();
+        await runStep();
+        if (current !== session) return;
         step += 1;
         if (step > meaningsOf(words[index]!).length + 2) {
           step = 0;
           index = (index + 1) % words.length;
         }
-        runStep();
-      }, stepDuration(step, meaningsOf(words[index]!).length));
+      }
     };
 
     const play = () => {
       if (isPlaying) return;
       isPlaying = true;
       step = 0;
-      runStep();
+      session += 1;
+      void run(session);
     };
 
     const pause = () => {
-      window.clearTimeout(stepTimer);
+      if (!isPlaying) return;
+      session += 1;
       isPlaying = false;
       step = 0;
+      stopSpeaking();
       render();
     };
 
@@ -199,18 +228,22 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
     playButton.addEventListener('click', () => (isPlaying ? pause() : play()));
     previous.addEventListener('click', () => move(-1));
     next.addEventListener('click', () => move(1));
+    speakButton.addEventListener('click', () => void speak(wordOf(words[index]!)));
     screen.querySelector('[data-blinker-eye]')?.addEventListener('click', () => {
       isEyeShown = !isEyeShown;
       render();
-    });
-    screen.querySelector('[data-blinker-restart]')?.addEventListener('click', () => {
-      pause();
-      move(-index);
     });
     screen.addEventListener(SCREEN_VISIBILITY_EVENT, (event) => {
       const isVisible = (event as CustomEvent<boolean>).detail;
       if (isVisible && !prefersReducedMotion()) play();
       else pause();
+    });
+    // 스크롤해서 화면 밖으로 나가거나 브라우저 탭을 옮기면 멈춥니다. 돌아와도 저절로 다시 재생하지는 않습니다.
+    new IntersectionObserver(([entry]) => {
+      if (!entry!.isIntersecting) pause();
+    }).observe(screen);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause();
     });
   });
 </script>
@@ -219,6 +252,10 @@ const radius = appDimens[AppDimen.QuizButtonRadius];
   .nero {
     display: flex;
     padding: calc(8 * var(--pt));
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .nero img {

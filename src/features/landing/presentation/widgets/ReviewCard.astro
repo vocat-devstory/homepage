@@ -1,0 +1,93 @@
+---
+/**
+ * 리뷰 벽의 카드 한 장. 리뷰 없이 그리면 브라우저가 나머지 줄을 채울 때 복제하는 빈 틀이 됩니다.
+ */
+import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import type { ReviewCardData } from '../review-rows';
+
+interface Props {
+  /** 리뷰를 쓴 언어의 BCP 47 태그 */
+  lang: string;
+  review?: ReviewCardData;
+  /** 끊김 없이 돌게 하려고 반복한 사본 */
+  copy?: boolean;
+}
+
+const { lang, review, copy = false } = Astro.props;
+/** 빈 틀에는 제목 자리를 둡니다. 제목이 없는 리뷰를 채울 때 브라우저가 지웁니다. */
+const hasTitle = review ? Boolean(review.title) : true;
+---
+
+<li class="review" aria-hidden={copy ? 'true' : undefined}>
+  <figure class="card">
+    <span class="stars" aria-hidden="true">★★★★★</span>
+    <blockquote class="quote" lang={lang}>
+      {hasTitle && <p class:list={['review-title', textClass(TextStyle.H4)]} data-review-title>{review?.title}</p>}
+      <p class:list={['review-body', textClass(TextStyle.Body)]} data-review-body>{review?.body}</p>
+    </blockquote>
+    <figcaption class:list={['author', textClass(TextStyle.Caption)]}>
+      <span class="author-name" data-review-author>{review?.author}</span>
+    </figcaption>
+  </figure>
+</li>
+
+<style>
+  .review {
+    width: 340px;
+  }
+
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    height: 100%;
+    margin: 0;
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .stars {
+    letter-spacing: 0.08em;
+  }
+
+  .quote {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .review-body {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .author {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: auto;
+    color: var(--color-hint);
+  }
+
+  .author-name {
+    color: var(--color-unmark);
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* 흐르지 않으니 반복한 사본은 숨깁니다. */
+    .review[aria-hidden='true'] {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .review {
+      width: 280px;
+    }
+  }
+</style>

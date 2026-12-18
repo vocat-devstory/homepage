@@ -4,11 +4,14 @@
  * 상태 바 아래에 퀴즈 네 화면을 겹쳐 두고, 탭에서 고른 화면(ACTIVE_SCREEN_ATTRIBUTE)만 보입니다.
  * 앱 화면은 페이지 테마와 상관없이 앱 Nero 화이트 테마이고, 글꼴도 페이지와 달리 앱 글꼴입니다.
  * 치수는 화면 너비 기준(--pt)이라 폰 크기에 맞춰 함께 늘고 줄어듭니다.
+ * 네 화면이 함께 쓰는 토스트 칸과 발바닥 표시(app-familiar)도 여기서 둡니다.
  */
 import type { Locale } from '@core/i18n/locale';
 import { QuizMode } from '../../../domain/quiz-mode';
 import type { LandingMessages } from '../../../i18n';
 import StatusBar from '../StatusBar.astro';
+import { TOAST_AREA_ATTRIBUTE } from './app-toast';
+import { FAMILIAR_MESSAGES_ATTRIBUTE } from './app-familiar';
 import { appFontFaceCss, appScreenStyle } from './app-ui';
 import BlinkerScreen from './BlinkerScreen.astro';
 import DictationScreen from './DictationScreen.astro';
@@ -26,16 +29,43 @@ const { locale, messages, panelAttributes } = Astro.props;
 ---
 
 <Fragment set:html={`<style>${appFontFaceCss}</style>`} />
-<div class="app" style={appScreenStyle(locale)} data-quiz-app>
+<div
+  class="app"
+  style={appScreenStyle(locale)}
+  data-quiz-app
+  {...{ [FAMILIAR_MESSAGES_ATTRIBUTE]: JSON.stringify(messages.familiar) }}
+>
   <StatusBar />
   <FlashcardScreen messages={messages} {...panelAttributes(QuizMode.Flashcard)} />
   <MultipleChoiceScreen messages={messages} {...panelAttributes(QuizMode.MultipleChoice)} />
   <DictationScreen messages={messages} {...panelAttributes(QuizMode.Dictation)} />
   <BlinkerScreen messages={messages} {...panelAttributes(QuizMode.Blinker)} />
+  <div class="toast-area" role="status" {...{ [TOAST_AREA_ATTRIBUTE]: '' }}></div>
 </div>
 
 <script>
-  import { FIT_ATTRIBUTE } from './app-behavior';
+  import { DEVICE_PIXEL_VARIABLE, FIT_ATTRIBUTE, SCREEN_VISIBILITY_EVENT } from './app-behavior';
+  import { setupFamiliarMarks } from './app-familiar';
+  import { preloadSounds } from './app-sound';
+  import { stopSpeaking } from './app-speech';
+  import { hideToasts } from './app-toast';
+
+  document.querySelectorAll<HTMLElement>('[data-quiz-app]').forEach((app) => {
+    // 테두리를 물리 픽셀에 맞추도록 픽셀 크기를 알려 줍니다. 브라우저 확대나 모니터를 옮기면 바뀝니다.
+    const updateDevicePixel = () => app.style.setProperty(DEVICE_PIXEL_VARIABLE, `${1 / devicePixelRatio}px`);
+    updateDevicePixel();
+    window.addEventListener('resize', updateDevicePixel);
+    setupFamiliarMarks(app);
+    app.addEventListener('pointerdown', preloadSounds, { once: true });
+    // 다른 퀴즈로 넘어가면 가려진 화면이 읽던 것과 떠 있던 토스트를 치웁니다.
+    app.querySelectorAll<HTMLElement>('[data-app-screen]').forEach((screen) =>
+      screen.addEventListener(SCREEN_VISIBILITY_EVENT, (event) => {
+        if ((event as CustomEvent<boolean>).detail) return;
+        stopSpeaking();
+        hideToasts(app);
+      }),
+    );
+  });
 
   // 딱지 글자를 칸 안쪽에 맞춰 줄입니다(앱 FittedBox, AutoSizeText). 모든 치수가 화면 너비 대비라 한 번 맞추면 폰 크기가 바뀌어도 그대로 맞습니다.
   document.querySelectorAll<HTMLElement>('[data-quiz-app]').forEach(async (app) => {
@@ -67,7 +97,56 @@ const { locale, messages, panelAttributes } = Astro.props;
     word-break: normal;
   }
 
+  /* 앱처럼 키보드로 눌러도 포커스 테두리를 그리지 않습니다. */
   .app :global(:focus-visible) {
-    outline-color: var(--app-color-on-primary);
+    outline: none;
+  }
+
+  /*
+   * 토스트(앱 Toast). 앱 바 아래 12pt에 가운데로 뜹니다. 새 토스트와 사라지는 토스트는 같은 자리에 겹칩니다.
+   * 앱 AnimTransOpacity처럼 24pt 아래에서 올라오며 나타나고, 다시 내려가며 사라집니다(스크립트가 토스트를 만들어 넣습니다).
+   */
+  .toast-area {
+    position: absolute;
+    top: calc(var(--app-safe-area-top) + var(--app-toolbar-height) + 12 * var(--pt));
+    right: var(--app-side-padding);
+    left: var(--app-side-padding);
+    z-index: 3;
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+
+  .toast-area :global(.app-toast) {
+    grid-area: 1 / 1;
+    padding: calc(8 * var(--pt)) calc(16 * var(--pt));
+    border-radius: calc(24 * var(--pt));
+    background: var(--app-color-on-primary);
+    color: var(--app-color-primary);
+    font-size: var(--app-text-h7);
+    text-align: center;
+    text-wrap: balance;
+    cursor: pointer;
+    pointer-events: auto;
+    animation: app-toast-in var(--app-toast-fade) cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  .toast-area :global(.app-toast[data-leaving]) {
+    pointer-events: none;
+    animation-name: app-toast-out;
+  }
+
+  @keyframes app-toast-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--app-appear-offset);
+    }
+  }
+
+  @keyframes app-toast-out {
+    to {
+      opacity: 0;
+      translate: 0 var(--app-appear-offset);
+    }
   }
 </style>

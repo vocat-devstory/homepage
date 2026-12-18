@@ -2,24 +2,31 @@
 /**
  * 앱 퀴즈 화면의 틀(앱 NeroScaffold). 위에 앱 바, 그 아래에 본문(slot)을 둡니다.
  * 앱 바 오른쪽 동작(slot actions)이 있으면 제목이 왼쪽으로 가고, 없으면 제목이 가운데 오고 Nero가 앱 바 아래 선에 매달립니다.
+ * Nero(NERO_TRIGGER_ATTRIBUTE가 붙은 버튼. 동작 칸에 직접 넣어도 됩니다)를 누르면 울음소리와 함께 화면이 어두워지고
+ * Nero 아래에 퀴즈 안내 말풍선이 나옵니다(앱 NeroBubblePositioned). 아무 데나 누르면 닫힙니다.
  * 탭에서 고른 화면(ACTIVE_SCREEN_ATTRIBUTE)만 보입니다. 나머지 속성은 맨 바깥 요소에 그대로 붙습니다.
  */
 import { characterImages, CharacterPose } from '@core/brand/character';
 import { ThemeMode } from '@core/design-system/tokens/theme';
 import type { HTMLAttributes } from 'astro/types';
+import { NERO_TRIGGER_ATTRIBUTE } from './app-behavior';
 import { AppIcon } from './app-ui';
 import Icon from './Icon.astro';
 
 interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
   title: string;
+  /** 말풍선 문구 */
+  guide: string;
+  /** Nero 버튼 이름 */
+  neroLabel: string;
 }
 
-const { title, ...rest } = Astro.props;
+const { title, guide, neroLabel, ...rest } = Astro.props;
 const hasActions = Astro.slots.has('actions');
 const nero = characterImages[ThemeMode.Light][CharacterPose.Hanging];
 ---
 
-<section class="screen" {...rest}>
+<section class="screen" data-app-screen {...rest}>
   <header class:list={['app-bar', { 'has-actions': hasActions }]}>
     <span class="back"><Icon icon={AppIcon.ArrowLeft} /></span>
     <p class="title">{title}</p>
@@ -29,12 +36,104 @@ const nero = characterImages[ThemeMode.Light][CharacterPose.Hanging];
           <slot name="actions" />
         </div>
       ) : (
-        <img class="nero" src={nero.src} width={nero.width} height={nero.height} alt="" />
+        <button type="button" class="nero" aria-label={neroLabel} aria-expanded="false" {...{ [NERO_TRIGGER_ATTRIBUTE]: '' }}>
+          <img src={nero.src} width={nero.width} height={nero.height} alt="" />
+        </button>
       )
     }
   </header>
   <div class="body"><slot /></div>
+
+  <div class="scrim" hidden data-nero-scrim>
+    <span class="nero-clone" data-nero-clone></span>
+    <div class="bubble" tabindex="-1" data-nero-bubble>
+      <svg class="nip" viewBox="0 0 5 11" aria-hidden="true">
+        <polygon points="0,10.5 4.5,0.5 5,11 0,11"></polygon>
+        <polyline points="0,10.5 4.5,0.5 4.5,11"></polyline>
+      </svg>
+      {guide}
+    </div>
+  </div>
 </section>
+
+<script>
+  import { appTimings, NERO_TRIGGER_ATTRIBUTE, SCREEN_VISIBILITY_EVENT } from './app-behavior';
+  import { playBark } from './app-sound';
+
+  const OPEN_ATTRIBUTE = 'data-open';
+  const CLOSING_ATTRIBUTE = 'data-closing';
+
+  document.querySelectorAll<HTMLElement>('[data-app-screen]').forEach((screen) => {
+    const scrim = screen.querySelector<HTMLElement>('[data-nero-scrim]')!;
+    const clone = scrim.querySelector<HTMLElement>('[data-nero-clone]')!;
+    const bubble = scrim.querySelector<HTMLElement>('[data-nero-bubble]')!;
+    let trigger: HTMLElement | undefined;
+    let closeTimer = 0;
+
+    /** 누른 Nero 자리를 막 기준으로 잽니다. 막은 앱 화면 전체를 덮습니다. */
+    const place = (nero: HTMLElement) => {
+      const app = screen.parentElement!.getBoundingClientRect();
+      const box = nero.getBoundingClientRect();
+      const image = nero.querySelector('img')!;
+      const imageBox = image.getBoundingClientRect();
+      scrim.style.setProperty('--nero-bottom', `${box.bottom - app.top}px`);
+      scrim.style.setProperty('--nero-right', `${app.right - box.right}px`);
+      // 막 위에 같은 자리에 Nero를 한 번 더 그려, Nero만 어두워지지 않게 합니다.
+      const copy = image.cloneNode() as HTMLImageElement;
+      Object.assign(copy.style, {
+        top: `${imageBox.top - app.top}px`,
+        left: `${imageBox.left - app.left}px`,
+        width: `${imageBox.width}px`,
+        height: `${imageBox.height}px`,
+      });
+      clone.replaceChildren(copy);
+    };
+
+    const open = (nero: HTMLElement) => {
+      window.clearTimeout(closeTimer);
+      trigger = nero;
+      place(nero);
+      playBark();
+      scrim.hidden = false;
+      scrim.removeAttribute(CLOSING_ATTRIBUTE);
+      // 숨겨 두었던 막을 그린 뒤에 나타나게 합니다.
+      void scrim.offsetWidth;
+      scrim.setAttribute(OPEN_ATTRIBUTE, '');
+      nero.setAttribute('aria-expanded', 'true');
+      bubble.focus({ preventScroll: true });
+    };
+
+    const close = (isImmediate = false) => {
+      if (!trigger) return;
+      const hadFocus = scrim.contains(document.activeElement);
+      trigger.setAttribute('aria-expanded', 'false');
+      if (hadFocus) trigger.focus({ preventScroll: true });
+      trigger = undefined;
+      const hide = () => {
+        scrim.hidden = true;
+        scrim.removeAttribute(OPEN_ATTRIBUTE);
+        scrim.removeAttribute(CLOSING_ATTRIBUTE);
+      };
+      if (isImmediate) {
+        hide();
+        return;
+      }
+      scrim.setAttribute(CLOSING_ATTRIBUTE, '');
+      closeTimer = window.setTimeout(hide, appTimings.scrimFade);
+    };
+
+    screen.querySelectorAll<HTMLElement>(`[${NERO_TRIGGER_ATTRIBUTE}]`).forEach((nero) =>
+      nero.addEventListener('click', () => open(nero)),
+    );
+    scrim.addEventListener('click', () => close());
+    scrim.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close();
+    });
+    screen.addEventListener(SCREEN_VISIBILITY_EVENT, (event) => {
+      if (!(event as CustomEvent<boolean>).detail) close(true);
+    });
+  });
+</script>
 
 <style>
   .screen {
@@ -102,12 +201,25 @@ const nero = characterImages[ThemeMode.Light][CharacterPose.Hanging];
     padding-right: calc(4 * var(--pt));
   }
 
+  /* 앱 바 아래 선보다 위에 그려, 선에 매달린 것처럼 보입니다. */
   .nero {
     position: absolute;
     top: calc(24 * var(--pt));
     right: calc(8 * var(--pt));
+    z-index: 1;
+    display: flex;
     width: var(--app-nero-hanging-size);
     height: var(--app-nero-hanging-size);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nero img {
+    width: 100%;
+    height: 100%;
     object-fit: contain;
   }
 
@@ -120,5 +232,76 @@ const nero = characterImages[ThemeMode.Light][CharacterPose.Hanging];
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
+  }
+
+  /* 앱 화면 전체(상태 바 포함)를 덮는 막(앱 OverlayBackground) */
+  .scrim {
+    position: absolute;
+    inset: calc(var(--app-safe-area-top) * -1) 0 calc(var(--app-safe-area-bottom) * -1);
+    z-index: 2;
+    background: var(--app-color-scrim);
+    opacity: 0;
+    transition: opacity var(--app-scrim-fade) ease-in-out;
+    cursor: pointer;
+  }
+
+  .scrim[data-open]:not([data-closing]) {
+    opacity: 1;
+  }
+
+  .nero-clone :global(img) {
+    position: absolute;
+    object-fit: contain;
+  }
+
+  /*
+   * 말풍선(앱 Bubble). Nero 아래 12pt, Nero 오른쪽 끝에서 24pt 안쪽에 오른쪽을 맞추고, 오른쪽 위 꼭지가 Nero를 가리킵니다.
+   * 글 칸은 300pt까지 넓어지고 화면 왼쪽 8pt 안쪽에서 멈춥니다. 꼭지(10pt) 자리만큼 아래에서 시작합니다.
+   */
+  .bubble {
+    --bubble-right: calc(var(--nero-right) + 24 * var(--pt));
+    position: absolute;
+    top: calc(var(--nero-bottom) + 12 * var(--pt) + 10 * var(--pt));
+    right: var(--bubble-right);
+    max-width: min(calc(300 * var(--pt) + 2 * 16 * var(--pt) + 2 * var(--pt)), calc(100% - var(--bubble-right) - 8 * var(--pt)));
+    padding: calc(12 * var(--pt)) calc(16 * var(--pt));
+    border: var(--app-border-normal) solid var(--app-color-on-primary);
+    border-radius: calc(8 * var(--pt)) 0 calc(8 * var(--pt)) calc(8 * var(--pt));
+    outline: none;
+    background: var(--app-color-primary);
+    font-size: var(--app-text-h6);
+    line-height: var(--app-typo-height);
+    cursor: default;
+    opacity: 0;
+    translate: 0 var(--app-appear-offset);
+    transition-property: opacity, translate;
+    transition-duration: var(--app-bubble-fade);
+    transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .scrim[data-open] .bubble {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* 꼭지. 바닥이 위 테두리를 덮고, 오른쪽 선이 오른쪽 테두리와 이어집니다. */
+  .nip {
+    position: absolute;
+    top: calc(-11 * var(--pt));
+    right: calc(var(--pt) * -1);
+    width: calc(5 * var(--pt));
+    height: calc(11 * var(--pt));
+    overflow: visible;
+  }
+
+  .nip polygon {
+    fill: var(--app-color-primary);
+  }
+
+  .nip polyline {
+    fill: none;
+    stroke: var(--app-color-on-primary);
+    stroke-width: var(--app-border-normal);
+    vector-effect: non-scaling-stroke;
   }
 </style>

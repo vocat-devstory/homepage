@@ -3,13 +3,15 @@
  * 객관식 화면(앱 MultipleChoiceStarted, 광고 없는 배치). 뜻을 보고 보기 네 단어 가운데 하나를 고릅니다.
  * 틀린 보기는 분홍 테두리에 오답 딱지가 붙고 다른 보기를 더 고를 수 있습니다. 맞히면 답이 다 보이고 잠시 뒤 다음 문제로 넘어갑니다.
  * 답이 나온 뒤 보기를 한 번 더 누르면 바로 넘어갑니다. 마지막 문제 다음은 처음부터 다시 풉니다.
+ * 보기를 고르면 정답·오답 효과음이 나고, 스피커 버튼은 지금 문제의 단어를 읽습니다.
  */
 import type { HTMLAttributes } from 'astro/types';
+import { QuizMode } from '../../../domain/quiz-mode';
 import type { LandingMessages } from '../../../i18n';
 import AppButton from './AppButton.astro';
 import AppScaffold from './AppScaffold.astro';
 import { AnswerResult, ChoiceState } from './app-behavior';
-import { AppColor, appColorVar, AppDimen, appDimens, AppIcon } from './app-ui';
+import { AppDimen, appDimens, AppIcon } from './app-ui';
 import PawButton from './PawButton.astro';
 import QuizContent from './QuizContent.astro';
 import ResultLabel from './ResultLabel.astro';
@@ -31,23 +33,29 @@ const choicesOf = (answer: number): number[] => {
 };
 ---
 
-<AppScaffold title={messages.vocabulary} data-multiple-choice {...rest}>
+<AppScaffold
+  title={messages.vocabulary}
+  guide={messages.guides[QuizMode.MultipleChoice]}
+  neroLabel={messages.nero}
+  data-multiple-choice
+  {...rest}
+>
   <div class="layout">
     <div class="quiz-area">
       {
         words.map((word, index) => (
-          <div class="question" data-choice-question data-current={index === 0 ? '' : undefined}>
+          <div class="question" data-choice-question={word.word} data-current={index === 0 ? '' : undefined}>
             <span class="index">
               {index + 1}/{words.length}
             </span>
             <div class="content">
-              <QuizContent word={word} />
+              <QuizContent word={word} languages={messages.languages} />
             </div>
           </div>
         ))
       }
       <span class="mark">
-        <PawButton size={appDimens[AppDimen.IconSuper]} />
+        <PawButton size={appDimens[AppDimen.IconSuper]} word={words[0]!.word} messages={messages} data-choice-paw />
       </span>
     </div>
 
@@ -85,16 +93,19 @@ const choicesOf = (answer: number): number[] => {
     </div>
 
     <div class="buttons">
-      <PawButton size={appDimens[AppDimen.ButtonHeight]} borderColor={appColorVar(AppColor.Unmark)} />
+      <PawButton size={appDimens[AppDimen.ButtonHeight]} word={words[0]!.word} messages={messages} bordered data-choice-paw />
       <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} disabled data-choice-previous />
       <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} data-choice-next />
-      <AppButton icon={AppIcon.Speak} radius={radius} />
+      <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-choice-speak />
     </div>
   </div>
 </AppScaffold>
 
 <script>
   import { ANSWER_SHOWN_ATTRIBUTE, appTimings, ChoiceState, CURRENT_ATTRIBUTE } from './app-behavior';
+  import { bindPaw } from './app-familiar';
+  import { playSound, SoundEffect } from './app-sound';
+  import { speak } from './app-speech';
 
   const SELECTED_ATTRIBUTE = 'data-selected';
 
@@ -103,6 +114,7 @@ const choicesOf = (answer: number): number[] => {
     const groups = [...screen.querySelectorAll<HTMLElement>('[data-choice-group]')];
     const previous = screen.querySelector<HTMLButtonElement>('[data-choice-previous]')!;
     const next = screen.querySelector<HTMLButtonElement>('[data-choice-next]')!;
+    const paws = [...screen.querySelectorAll<HTMLElement>('[data-choice-paw]')];
     const tilesOf = (group: HTMLElement) => [...group.querySelectorAll<HTMLElement>('[data-choice]')];
     const isDone = (group: HTMLElement) => group.querySelector(`[data-choice-answer][${SELECTED_ATTRIBUTE}]`) !== null;
     let index = 0;
@@ -111,6 +123,7 @@ const choicesOf = (answer: number): number[] => {
     /** 고른 보기와 정답 여부로 보기마다 상태를 정합니다(앱 MultipleChoiceTile.tileCondition). */
     const render = () => {
       questions.forEach((question, at) => question.toggleAttribute(CURRENT_ATTRIBUTE, at === index));
+      paws.forEach((paw) => bindPaw(paw, questions[index]!.dataset.choiceQuestion!));
       groups.forEach((group, at) => group.toggleAttribute(CURRENT_ATTRIBUTE, at === index));
       previous.disabled = index === 0;
       const group = groups[index]!;
@@ -153,6 +166,7 @@ const choicesOf = (answer: number): number[] => {
           }
           if (tile.hasAttribute(SELECTED_ATTRIBUTE)) return;
           tile.setAttribute(SELECTED_ATTRIBUTE, '');
+          playSound(tile.hasAttribute('data-choice-answer') ? SoundEffect.Correct : SoundEffect.Wrong);
           render();
           if (isDone(group)) autoNextTimer = window.setTimeout(() => go(index + 1), appTimings.autoNext);
         }),
@@ -160,6 +174,9 @@ const choicesOf = (answer: number): number[] => {
     );
     previous.addEventListener('click', () => go(index - 1));
     next.addEventListener('click', () => go(index + 1));
+    screen
+      .querySelector('[data-choice-speak]')
+      ?.addEventListener('click', () => void speak(questions[index]!.querySelector<HTMLElement>('[data-word]')!));
   });
 </script>
 
@@ -257,7 +274,7 @@ const choicesOf = (answer: number): number[] => {
     display: flex;
     align-items: center;
     overflow: hidden;
-    border: var(--pt) solid var(--tile-paint, var(--tile-color));
+    border: var(--app-border-normal) solid var(--tile-paint, var(--tile-color));
     border-radius: var(--app-button-radius);
     background: var(--app-color-primary);
     color: var(--tile-paint, var(--tile-color));

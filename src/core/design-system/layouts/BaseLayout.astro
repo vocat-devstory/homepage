@@ -1,5 +1,9 @@
 ---
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+// Pretendard로 못 그리는 언어의 글꼴(typography.ts localeFontFamilies). 글자가 쓰일 때만 파일을 받습니다.
+import '@fontsource-variable/noto-sans-sc/wght.css';
+import '@fontsource-variable/noto-sans-tc/wght.css';
+import '@fontsource-variable/noto-sans-thai/wght.css';
 import '../styles/global.css';
 import { buildDesignTokensCss } from '../tokens/css-variables';
 import { ThemeMode } from '../tokens/theme';

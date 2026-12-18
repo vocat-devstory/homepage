@@ -83,12 +83,16 @@ const panelAttributes = (mode: QuizMode) => ({
         other.setAttribute('aria-selected', String(selected));
         other.tabIndex = selected ? 0 : -1;
       });
-      panels.forEach((panel) => {
-        const active = panel.dataset.quizPanel === tab.dataset.quizTab;
-        if (panel.hasAttribute(ACTIVE_SCREEN_ATTRIBUTE) === active) return;
-        panel.toggleAttribute(ACTIVE_SCREEN_ATTRIBUTE, active);
-        panel.dispatchEvent(new CustomEvent(SCREEN_VISIBILITY_EVENT, { detail: active }));
-      });
+      const isSelected = (panel: HTMLElement) => panel.dataset.quizPanel === tab.dataset.quizTab;
+      // 가려지는 화면에 먼저 알려서, 그 화면이 멈추는 소리가 새로 보이는 화면의 소리를 끊지 않게 합니다.
+      panels
+        .filter((panel) => panel.hasAttribute(ACTIVE_SCREEN_ATTRIBUTE) !== isSelected(panel))
+        .sort((a, b) => Number(isSelected(a)) - Number(isSelected(b)))
+        .forEach((panel) => {
+          const active = isSelected(panel);
+          panel.toggleAttribute(ACTIVE_SCREEN_ATTRIBUTE, active);
+          panel.dispatchEvent(new CustomEvent(SCREEN_VISIBILITY_EVENT, { detail: active }));
+        });
     };
 
     tabs.forEach((tab, index) => {

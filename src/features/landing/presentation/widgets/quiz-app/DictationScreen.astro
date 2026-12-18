@@ -2,13 +2,15 @@
 /**
  * 받아쓰기 화면(앱 DictationStarted, 광고 없는 배치). 뜻을 보고 단어를 써서 제출하면 맞음·틀림이 나오고 답이 다 보이며,
  * 잠시 뒤 다음 문제로 넘어갑니다. 다시하기 버튼을 누르면 쓴 답을 고칠 수 있습니다. 마지막 문제 다음은 처음부터 다시 풉니다.
+ * 제출하면 정답·오답 효과음이 나고, 스피커 버튼은 지금 문제의 단어를 읽습니다.
  */
 import type { HTMLAttributes } from 'astro/types';
+import { QuizMode } from '../../../domain/quiz-mode';
 import type { LandingMessages } from '../../../i18n';
 import AppButton from './AppButton.astro';
 import AppScaffold from './AppScaffold.astro';
 import { AnswerResult } from './app-behavior';
-import { AppColor, appColorVar, AppDimen, appDimens, AppIcon } from './app-ui';
+import { AppDimen, appDimens, AppIcon } from './app-ui';
 import PawButton from './PawButton.astro';
 import QuizContent from './QuizContent.astro';
 import ResultLabel from './ResultLabel.astro';
@@ -26,7 +28,13 @@ const resultTexts: Record<AnswerResult, string> = {
 };
 ---
 
-<AppScaffold title={messages.vocabulary} data-dictation {...rest}>
+<AppScaffold
+  title={messages.vocabulary}
+  guide={messages.guides[QuizMode.Dictation]}
+  neroLabel={messages.nero}
+  data-dictation
+  {...rest}
+>
   <div class="layout" data-dictation-layout>
     <div class="quiz-area">
       {
@@ -36,13 +44,13 @@ const resultTexts: Record<AnswerResult, string> = {
               {index + 1}/{words.length}
             </span>
             <div class="content">
-              <QuizContent word={word} />
+              <QuizContent word={word} languages={messages.languages} />
             </div>
           </div>
         ))
       }
       <span class="mark">
-        <PawButton size={appDimens[AppDimen.IconSuper]} />
+        <PawButton size={appDimens[AppDimen.IconSuper]} word={words[0]!.word} messages={messages} data-dictation-paw />
       </span>
     </div>
 
@@ -70,7 +78,7 @@ const resultTexts: Record<AnswerResult, string> = {
       />
     </form>
 
-    <div class="result" data-dictation-result aria-live="polite">
+    <div class="result" tabindex="-1" data-dictation-result aria-live="polite">
       <div class="retry">
         <AppButton icon={AppIcon.Refresh} label={buttons.retry} bordered={false} data-dictation-retry />
       </div>
@@ -89,15 +97,18 @@ const resultTexts: Record<AnswerResult, string> = {
     <div class="buttons">
       <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} disabled data-dictation-previous />
       <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} data-dictation-next />
-      <PawButton size={appDimens[AppDimen.ButtonHeight]} borderColor={appColorVar(AppColor.Unmark)} />
+      <PawButton size={appDimens[AppDimen.ButtonHeight]} word={words[0]!.word} messages={messages} bordered data-dictation-paw />
       <AppButton icon={AppIcon.EyeOn} radius={radius} />
-      <AppButton icon={AppIcon.Speak} radius={radius} />
+      <AppButton icon={AppIcon.Speak} label={buttons.speak} radius={radius} data-dictation-speak />
     </div>
   </div>
 </AppScaffold>
 
 <script>
   import { ANSWER_SHOWN_ATTRIBUTE, AnswerResult, appTimings, CURRENT_ATTRIBUTE } from './app-behavior';
+  import { bindPaw } from './app-familiar';
+  import { playSound, SoundEffect } from './app-sound';
+  import { speak } from './app-speech';
 
   const SUBMITTED_ATTRIBUTE = 'data-submitted';
 
@@ -115,6 +126,7 @@ const resultTexts: Record<AnswerResult, string> = {
     const retry = screen.querySelector<HTMLButtonElement>('[data-dictation-retry]')!;
     const previous = screen.querySelector<HTMLButtonElement>('[data-dictation-previous]')!;
     const next = screen.querySelector<HTMLButtonElement>('[data-dictation-next]')!;
+    const paws = [...screen.querySelectorAll<HTMLElement>('[data-dictation-paw]')];
     /** 문제마다 쓴 답과 채점 결과. 결과가 없으면 아직 제출하지 않은 문제입니다. */
     const typed = questions.map(() => '');
     const results: (AnswerResult | undefined)[] = questions.map(() => undefined);
@@ -131,6 +143,7 @@ const resultTexts: Record<AnswerResult, string> = {
         if (results[at]) word.dataset.result = results[at];
         else delete word.dataset.result;
       });
+      paws.forEach((paw) => bindPaw(paw, questions[index]!.dataset.dictationQuestion!));
       layout.toggleAttribute(SUBMITTED_ATTRIBUTE, current !== undefined);
       if (current) result.dataset.result = current;
       answer.textContent = current ? typed[index]! : '';
@@ -158,12 +171,13 @@ const resultTexts: Record<AnswerResult, string> = {
       const text = input.value.trim();
       if (!text) return;
       const isRight = normalize(text) === normalize(questions[index]!.dataset.dictationQuestion ?? '');
-      // 입력 칸이 사라지므로 키보드로 풀던 사람은 다시하기 버튼으로 옮겨 갑니다.
+      // 입력 칸이 사라지므로 키보드로 풀던 사람은 채점 결과로 옮겨 갑니다. 다음 문제로 넘어가면 다시 입력 칸으로 돌아갑니다.
       const hadFocus = form.contains(document.activeElement);
       typed[index] = text;
       results[index] = isRight ? AnswerResult.Right : AnswerResult.Wrong;
+      playSound(isRight ? SoundEffect.Correct : SoundEffect.Wrong);
       render();
-      if (hadFocus) retry.focus({ preventScroll: true });
+      if (hadFocus) result.focus({ preventScroll: true });
       autoNextTimer = window.setTimeout(() => go(index + 1), appTimings.autoNext);
     });
     input.addEventListener('input', () => (typed[index] = input.value));
@@ -180,6 +194,9 @@ const resultTexts: Record<AnswerResult, string> = {
     });
     previous.addEventListener('click', () => go(index - 1));
     next.addEventListener('click', () => go(index + 1));
+    screen
+      .querySelector('[data-dictation-speak]')
+      ?.addEventListener('click', () => void speak(questions[index]!.querySelector<HTMLElement>('[data-word]')!));
   });
 </script>
 
@@ -254,7 +271,7 @@ const resultTexts: Record<AnswerResult, string> = {
     min-width: 0;
     margin: 0;
     padding: var(--app-side-padding) calc(12 * var(--pt));
-    border: var(--pt) solid var(--app-color-divider);
+    border: var(--app-border-normal) solid var(--app-color-divider);
     border-radius: var(--app-text-field-radius);
     outline: none;
     background: var(--app-color-primary);
@@ -303,6 +320,8 @@ const resultTexts: Record<AnswerResult, string> = {
   .result {
     --result-color: var(--app-color-success);
     flex: none;
+    /* 제출하면 키보드 초점만 잠시 맡아 두는 칸이라 초점 테두리를 그리지 않습니다. */
+    outline: none;
   }
 
   .result[data-result='wrong'] {
@@ -324,7 +343,7 @@ const resultTexts: Record<AnswerResult, string> = {
     margin-inline: var(--app-side-padding);
     padding: calc(15 * var(--pt));
     overflow: hidden;
-    border: var(--pt) solid var(--result-color);
+    border: var(--app-border-normal) solid var(--result-color);
     border-radius: var(--app-text-field-radius);
     background: var(--app-color-primary);
     color: var(--result-color);

@@ -1,7 +1,7 @@
 import type { Store } from '@core/config/external-links';
 import type { FeatureScreen, GlanceScreen } from '../domain/app-screen';
 import type { OwnershipPoint } from '../domain/ownership-point';
-import type { QuizMode, QuizWord } from '../domain/quiz-mode';
+import type { Familiar, QuizMode, QuizWord } from '../domain/quiz-mode';
 
 /**
  * 랜딩 페이지의 모든 문구. 언어마다 이 타입을 채운 파일이 하나씩 있습니다.
@@ -66,8 +66,14 @@ export interface LandingMessages {
       /** 앱 바 제목에 나오는 단어장 이름 */
       vocabulary: string;
       words: QuizWord[];
-      /** 플래시카드가 묻는 항목 이름(앱 word) */
-      target: string;
+      /** 소리 내어 읽을 때 쓰는 단어와 뜻의 언어(BCP 47) */
+      languages: { word: string; meaning: string };
+      /** 앱 바 고양이 이름(앱 nero). 고양이 버튼 이름으로 읽힙니다. */
+      nero: string;
+      /** 고양이를 누르면 나오는 퀴즈 안내 말풍선(앱 quizView…Bubble, 한국어는 Nero 말투) */
+      guides: Record<QuizMode, string>;
+      /** 발바닥 버튼 이름(앱 familiar…)과 누른 뒤 뜨는 토스트(앱 markButtonTo…). 바뀐 뒤 표시 기준입니다. */
+      familiar: Record<Familiar, { label: string; toast: string }>;
       /** 받아쓰기 입력 칸 안내(앱 quizViewDictationAnswerTextFormHint) */
       dictationHint: string;
       /** 맞음·틀림 표시(앱 rightAnswer, wrongAnswer) */
@@ -82,7 +88,7 @@ export interface LandingMessages {
         next: string;
         submit: string;
         retry: string;
-        restart: string;
+        speak: string;
         showAnswer: string;
         play: string;
         pause: string;

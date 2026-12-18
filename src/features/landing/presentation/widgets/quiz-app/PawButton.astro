@@ -1,47 +1,73 @@
 ---
 /**
- * 단어 표시 버튼(앱 FamiliarMarkButton). 아직 표시하지 않은 단어의 발바닥입니다. 데모에서는 누를 수 없는 그림입니다.
+ * 단어 표시 버튼(앱 FamiliarMarkButton). 누르면 그 단어의 표시가 바뀌고 발바닥 색이 따라 바뀝니다(app-familiar).
  * 앱처럼 안쪽 여백과 테두리를 뺀 칸을 아이콘이 채웁니다.
+ * 처음에는 표시하지 않은 단어입니다. 보이는 문제가 바뀌면 화면 스크립트가 bindPaw로 단어를 바꿉니다.
  */
-import { AppIcon, BUTTON_BORDER_WIDTH, pt } from './app-ui';
+import type { HTMLAttributes } from 'astro/types';
+import { Familiar } from '../../../domain/quiz-mode';
+import type { LandingMessages } from '../../../i18n';
+import { FAMILIAR_ATTRIBUTE, PAW_WORD_ATTRIBUTE } from './app-behavior';
+import { AppIcon, borderWidth as cssBorderWidth, BUTTON_BORDER_WIDTH, pt } from './app-ui';
 import Icon from './Icon.astro';
 
-interface Props {
+interface Props extends HTMLAttributes<'button'> {
   /** pt */
   size: number;
-  /** 테두리 색(CSS 값). 주지 않으면 테두리가 없습니다. */
-  borderColor?: string;
+  word: string;
+  messages: LandingMessages['quiz']['app'];
+  /** 발바닥 색 테두리를 두를지 */
+  bordered?: boolean;
 }
 
 /** 앱 FamiliarMarkButton의 기본 안쪽 여백(pt) */
 const PADDING = 4;
 
-const { size, borderColor } = Astro.props;
-const borderWidth = borderColor ? BUTTON_BORDER_WIDTH : 0;
+const { size, word, messages, bordered = false, ...rest } = Astro.props;
+const borderWidth = bordered ? BUTTON_BORDER_WIDTH : 0;
+const label = messages.familiar[Familiar.Unmarked].label;
 ---
 
-<span
+<button
+  type="button"
   class="paw"
   style={{
     '--paw-size': pt(size),
-    '--paw-border': borderColor ? `${pt(borderWidth)} solid ${borderColor}` : undefined,
+    '--paw-border-width': borderWidth === 0 ? '0' : cssBorderWidth(borderWidth),
     '--icon-size': pt(size - (PADDING + borderWidth) * 2),
   }}
-  aria-hidden="true"
+  aria-label={label}
+  title={label}
+  {...{ [PAW_WORD_ATTRIBUTE]: word, [FAMILIAR_ATTRIBUTE]: Familiar.Unmarked }}
+  {...rest}
 >
   <Icon icon={AppIcon.PawFill} />
-</span>
+</button>
 
 <style>
+  /* 발바닥 색(앱 Familiar.color). 테두리도 같은 색입니다. */
   .paw {
+    --paw-color: var(--app-color-unmark);
     display: flex;
     flex: none;
     align-items: center;
     justify-content: center;
     width: var(--paw-size);
     height: var(--paw-size);
-    border: var(--paw-border, none);
+    padding: 0;
+    border: var(--paw-border-width) solid var(--paw-color);
     border-radius: var(--app-quiz-button-radius);
-    color: var(--app-color-unmark);
+    background: none;
+    color: var(--paw-color);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .paw[data-familiar='familiar'] {
+    --paw-color: var(--app-color-success);
+  }
+
+  .paw[data-familiar='unfamiliar'] {
+    --paw-color: var(--app-color-accent);
   }
 </style>

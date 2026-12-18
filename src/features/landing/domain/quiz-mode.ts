@@ -15,3 +15,17 @@ export interface QuizWord {
   pos: string;
   meanings: string[];
 }
+
+/** 단어 표시(앱 Familiar). 발바닥 버튼을 누를 때마다 바뀝니다. */
+export enum Familiar {
+  Unmarked = 'unmarked',
+  Familiar = 'familiar',
+  Unfamiliar = 'unfamiliar',
+}
+
+/** 발바닥을 눌렀을 때 다음 표시. 앱 기본 설정(외운 단어 먼저)의 순서입니다. */
+export const nextFamiliar: Record<Familiar, Familiar> = {
+  [Familiar.Unmarked]: Familiar.Familiar,
+  [Familiar.Familiar]: Familiar.Unfamiliar,
+  [Familiar.Unfamiliar]: Familiar.Unmarked,
+};
