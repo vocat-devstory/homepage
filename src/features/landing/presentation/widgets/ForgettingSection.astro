@@ -27,8 +27,8 @@ const intervals = reviewIntervals(REVIEW_COUNT);
 
 <Container as="section" class="forgetting">
   <div class="copy">
-    <h2 class={textClass(TextStyle.H1)}><Clauses text={messages.title} /></h2>
-    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+    <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.body}</p>
   </div>
 
   <ol class="timeline" {...revealAttrs()}>

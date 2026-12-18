@@ -1,0 +1,79 @@
+---
+/**
+ * 오른쪽 아래에 떠 있는 맨 위로 버튼. 첫 화면을 지나면 아래에서 떠오르며 나타나고, 다시 올라가면 가라앉으며 사라집니다.
+ * 동작 줄이기를 켜면 부드럽게 굴리지 않고 바로 맨 위로 갑니다.
+ */
+interface Props {
+  /** 화면 읽기 프로그램이 읽는 이름. 페이지 언어로 넘깁니다. */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<button type="button" class="scroll-top" aria-label={label} data-scroll-top>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"></path>
+  </svg>
+</button>
+
+<script>
+  import { isPastHero, onScroll } from '../scroll';
+
+  /** 나타나 있을 때 붙는 속성 */
+  const SHOWN_ATTRIBUTE = 'data-shown';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-scroll-top]').forEach((button) => {
+    onScroll(() => button.toggleAttribute(SHOWN_ATTRIBUTE, isPastHero()));
+    button.addEventListener('click', () => scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' }));
+  });
+</script>
+
+<style>
+  .scroll-top {
+    position: fixed;
+    right: var(--layout-gutter);
+    bottom: calc(var(--layout-gutter) + env(safe-area-inset-bottom));
+    z-index: 10;
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: var(--border-width) solid var(--color-divider);
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    box-shadow: var(--shadow-down);
+    cursor: pointer;
+    /* 숨어 있을 때. 사라질 때는 가라앉는 움직임이 끝난 뒤에 visibility를 꺼서 포커스와 클릭을 막습니다. */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(var(--space-4));
+    transition:
+      color var(--motion-duration-base) var(--motion-easing-standard),
+      background-color var(--motion-duration-base) var(--motion-easing-standard),
+      border-color var(--motion-duration-base) var(--motion-easing-standard),
+      opacity var(--motion-duration-base) var(--motion-easing-standard),
+      transform var(--motion-duration-base) var(--motion-easing-standard),
+      visibility 0s linear var(--motion-duration-base);
+  }
+
+  .scroll-top[data-shown] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

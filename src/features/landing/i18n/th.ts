@@ -15,6 +15,7 @@ export const th: LandingMessages = {
     languageMenu: 'ภาษา',
     download: 'ดาวน์โหลดแอป',
   },
+  backToTop: 'กลับขึ้นด้านบน',
   stores: {
     [Store.AppStore]: { action: 'ดาวน์โหลดบน', name: 'App Store' },
     [Store.GooglePlay]: { action: 'ดาวน์โหลดจาก', name: 'Google Play' },

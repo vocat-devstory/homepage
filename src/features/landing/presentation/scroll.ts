@@ -28,3 +28,8 @@ export function onScroll(listener: Listener): void {
   listeners.add(listener);
   schedule();
 }
+
+/** 첫 화면을 지났다고 보는 스크롤 위치(화면 높이 대비). 헤더의 다운로드 링크와 맨 위로 버튼이 이때부터 나옵니다. */
+const PAST_HERO_RATIO = 0.7;
+
+export const isPastHero = (): boolean => scrollY > innerHeight * PAST_HERO_RATIO;

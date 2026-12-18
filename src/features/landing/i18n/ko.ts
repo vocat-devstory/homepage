@@ -15,6 +15,7 @@ export const ko: LandingMessages = {
     languageMenu: '언어',
     download: '앱 받기',
   },
+  backToTop: '맨 위로',
   stores: {
     [Store.AppStore]: { action: '다운로드', name: 'App Store' },
     [Store.GooglePlay]: { action: '다운로드', name: 'Google Play' },

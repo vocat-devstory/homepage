@@ -15,6 +15,7 @@ export const zhHant: LandingMessages = {
     languageMenu: '語言',
     download: '下載 App',
   },
+  backToTop: '回到頂端',
   stores: {
     [Store.AppStore]: { action: '下載', name: 'App Store' },
     [Store.GooglePlay]: { action: '下載', name: 'Google Play' },

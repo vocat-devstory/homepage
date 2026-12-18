@@ -6,6 +6,7 @@
 import { Clauses, Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
 
 interface Props {
   messages: LandingMessages['capture'];
@@ -15,8 +16,8 @@ const { messages } = Astro.props;
 ---
 
 <Container as="section" class="capture">
-  <h2 class:list={['title', textClass(TextStyle.Display)]}><Clauses text={messages.title} /></h2>
-  <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+  <h2 class:list={['title', textClass(TextStyle.Display)]} {...revealAttrs()}><Clauses text={messages.title} /></h2>
+  <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.body}</p>
 </Container>
 
 <style>

@@ -10,6 +10,7 @@ import { Image } from 'astro:assets';
 import { appScreens } from '../../data/app-screens';
 import { WORD_REPORT_SCREEN } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
 import PhoneFrame from './PhoneFrame.astro';
 
 interface Props {
@@ -22,10 +23,10 @@ const { locale, messages } = Astro.props;
 
 <Container as="section" class="word-report">
   <div class="copy">
-    <h2 class={textClass(TextStyle.H1)}><Clauses text={messages.title} /></h2>
-    <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+    <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
+    <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.body}</p>
   </div>
-  <div class="device">
+  <div class="device" {...revealAttrs()}>
     <PhoneFrame>
       <Image
         src={appScreens[locale][WORD_REPORT_SCREEN]}

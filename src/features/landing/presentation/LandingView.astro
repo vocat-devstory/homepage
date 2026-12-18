@@ -12,6 +12,7 @@ import HeroSection from './widgets/HeroSection.astro';
 import OwnershipSection from './widgets/OwnershipSection.astro';
 import QuizSection from './widgets/QuizSection.astro';
 import ReviewWall from './widgets/ReviewWall.astro';
+import ScrollTopButton from './widgets/ScrollTopButton.astro';
 import SiteFooter from './widgets/SiteFooter.astro';
 import SiteHeader from './widgets/SiteHeader.astro';
 import WordReportSection from './widgets/WordReportSection.astro';
@@ -27,7 +28,7 @@ const messages = landingMessages[locale];
 <BaseLayout title={messages.meta.title} description={messages.meta.description} lang={localeTags[locale]}>
   <Fragment slot="head">
     {locales.map((other) => <link rel="alternate" hreflang={localeTags[other]} href={localePath(other)} />)}
-    <!-- 스크립트가 돌 때만 스크립트가 보여 줄 요소를 숨겨 둡니다(타임라인 그리기, 기능 소개 화면 전환). -->
+    <!-- 스크립트가 돌 때만 스크립트가 보여 줄 요소를 숨겨 둡니다(요소 등장, 타임라인 그리기, 기능 소개 화면 전환). -->
     <script is:inline define:vars={{ attribute: REVEAL_READY_ATTRIBUTE }}>
       document.documentElement.setAttribute(attribute, '');
     </script>
@@ -46,6 +47,7 @@ const messages = landingMessages[locale];
     <ClosingSection messages={messages} />
   </main>
   <SiteFooter locale={locale} messages={messages} />
+  <ScrollTopButton label={messages.backToTop} />
 </BaseLayout>
 
 <script>
@@ -53,3 +55,25 @@ const messages = landingMessages[locale];
 
   observeReveals();
 </script>
+
+<style is:global>
+  /*
+   * 화면에 들어오는 요소는 아래에서 위로 떠오르며 나타납니다(reveal.ts).
+   * 처음 프레임에 멈춰 둔 애니메이션을 들어오는 순간 재생합니다. 투명도 값을 직접 바꾸지 않아서 전역 transition과 겹치지 않고,
+   * 끝난 뒤에는 아무 값도 남기지 않아서 요소 자신의 투명도 변화(기능 소개 화면 전환 등)를 막지 않습니다.
+   */
+  :root[data-reveal-ready] [data-reveal] {
+    animation: reveal-rise var(--motion-duration-slow) var(--motion-easing-standard) backwards paused;
+  }
+
+  :root[data-reveal-ready] [data-reveal].is-revealed {
+    animation-play-state: running;
+  }
+
+  @keyframes reveal-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-6));
+    }
+  }
+</style>

@@ -18,6 +18,8 @@ export interface LandingMessages {
     /** 첫 화면을 지나면 헤더에 나오는 다운로드 링크 */
     download: string;
   };
+  /** 첫 화면을 지나면 오른쪽 아래에 나오는 맨 위로 버튼의 이름. 아이콘만 보이고 화면 읽기 프로그램이 읽습니다. */
+  backToTop: string;
   /** 스토어 버튼에 쓰는 문구 */
   stores: Record<Store, { action: string; name: string }>;
   hero: {

@@ -15,6 +15,7 @@ export const en: LandingMessages = {
     languageMenu: 'Language',
     download: 'Get the app',
   },
+  backToTop: 'Back to top',
   stores: {
     [Store.AppStore]: { action: 'Download on the', name: 'App Store' },
     [Store.GooglePlay]: { action: 'Get it on', name: 'Google Play' },

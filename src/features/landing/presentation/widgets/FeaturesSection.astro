@@ -11,6 +11,7 @@ import { Image } from 'astro:assets';
 import { appScreens } from '../../data/app-screens';
 import { featureScreens } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
 import { PHONE_ASPECT } from '../phone';
 import PhoneFrame from './PhoneFrame.astro';
 
@@ -24,24 +25,27 @@ const { locale, messages } = Astro.props;
 
 <section class="features" style={{ '--phone-aspect': PHONE_ASPECT, '--step-count': featureScreens.length }}>
   <Container>
-    <h2 class:list={['title', textClass(TextStyle.H1)]}><Clauses text={messages.title} /></h2>
+    <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}><Clauses text={messages.title} /></h2>
     <ol class="steps" data-feature-steps>
       {
         featureScreens.map((screen, index) => (
           <li class:list={['step', { 'is-active': index === 0 }]} data-feature-step>
             <div class="copy" data-feature-copy>
-              <h3 class={textClass(TextStyle.H2)}><Clauses text={messages.items[screen].title} /></h3>
-              <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.items[screen].body}</p>
+              <h3 class={textClass(TextStyle.H2)} {...revealAttrs()}><Clauses text={messages.items[screen].title} /></h3>
+              <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.items[screen].body}</p>
             </div>
             <div class="device">
-              <PhoneFrame>
-                <Image
-                  src={appScreens[locale][screen]}
-                  alt={messages.items[screen].screenAlt}
-                  widths={[320, 480, 720]}
-                  sizes="(max-width: 880px) 64vw, 320px"
-                />
-              </PhoneFrame>
+              {/* 넓은 화면에서 .device는 지금 기능일 때만 보이도록 투명도가 바뀌므로, 등장은 안쪽 상자가 맡습니다. */}
+              <div {...revealAttrs()}>
+                <PhoneFrame>
+                  <Image
+                    src={appScreens[locale][screen]}
+                    alt={messages.items[screen].screenAlt}
+                    widths={[320, 480, 720]}
+                    sizes="(max-width: 880px) 64vw, 320px"
+                  />
+                </PhoneFrame>
+              </div>
             </div>
           </li>
         ))

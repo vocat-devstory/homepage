@@ -15,6 +15,7 @@ export const tr: LandingMessages = {
     languageMenu: 'Dil',
     download: 'Uygulamayı indir',
   },
+  backToTop: 'Başa dön',
   stores: {
     [Store.AppStore]: { action: 'İndirin', name: 'App Store' },
     [Store.GooglePlay]: { action: 'Alın', name: 'Google Play' },

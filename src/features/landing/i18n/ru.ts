@@ -15,6 +15,7 @@ export const ru: LandingMessages = {
     languageMenu: 'Язык',
     download: 'Скачать',
   },
+  backToTop: 'Наверх',
   stores: {
     [Store.AppStore]: { action: 'Загрузите в', name: 'App Store' },
     [Store.GooglePlay]: { action: 'Доступно в', name: 'Google Play' },

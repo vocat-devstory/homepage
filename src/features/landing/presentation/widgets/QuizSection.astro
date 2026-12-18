@@ -9,6 +9,7 @@ import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import type { Locale } from '@core/i18n/locale';
 import { QuizMode, quizModes } from '../../domain/quiz-mode';
 import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
 import { PHONE_ASPECT } from '../phone';
 import PhoneFrame from './PhoneFrame.astro';
 import { ACTIVE_SCREEN_ATTRIBUTE } from './quiz-app/app-behavior';
@@ -35,12 +36,12 @@ const panelAttributes = (mode: QuizMode) => ({
 <section class="quiz">
   <Container>
     <div class="copy">
-      <h2 class={textClass(TextStyle.H1)}><Clauses text={messages.title} /></h2>
-      <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+      <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
+      <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.body}</p>
     </div>
 
     <div class="layout" style={{ '--phone-aspect': PHONE_ASPECT }} data-quiz>
-      <div class="tabs" role="tablist" aria-orientation="vertical">
+      <div class="tabs" role="tablist" aria-orientation="vertical" {...revealAttrs()}>
         {
           quizModes.map((mode, index) => (
             <button
@@ -60,7 +61,7 @@ const panelAttributes = (mode: QuizMode) => ({
         }
       </div>
 
-      <div class="device">
+      <div class="device" {...revealAttrs()}>
         <PhoneFrame>
           <QuizApp locale={locale} messages={messages.app} panelAttributes={panelAttributes} />
         </PhoneFrame>

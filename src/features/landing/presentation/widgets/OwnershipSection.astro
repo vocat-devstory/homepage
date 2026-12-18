@@ -5,6 +5,7 @@ import { formatMessage } from '@core/i18n/locale';
 import { WORD_LANGUAGE_COUNT } from '../../data/app-facts';
 import { ownershipPoints } from '../../domain/ownership-point';
 import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
 
 interface Props {
   messages: LandingMessages['ownership'];
@@ -15,12 +16,12 @@ const values = { count: WORD_LANGUAGE_COUNT };
 ---
 
 <Container as="section" class="ownership">
-  <h2 class:list={['title', textClass(TextStyle.H1)]}><Clauses text={messages.title} /></h2>
+  <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}><Clauses text={messages.title} /></h2>
   <div class="points-wrap">
     <dl class="points">
       {
         ownershipPoints.map((point) => (
-          <div class="point">
+          <div class="point" {...revealAttrs()}>
             <dt class={textClass(TextStyle.H4)}>{formatMessage(messages.points[point].title, values)}</dt>
             <dd class:list={['point-body', textClass(TextStyle.Body)]}>{formatMessage(messages.points[point].body, values)}</dd>
           </div>

@@ -15,6 +15,7 @@ export const vi: LandingMessages = {
     languageMenu: 'Ngôn ngữ',
     download: 'Tải ứng dụng',
   },
+  backToTop: 'Lên đầu trang',
   stores: {
     [Store.AppStore]: { action: 'Tải về trên', name: 'App Store' },
     [Store.GooglePlay]: { action: 'Tải nội dung trên', name: 'Google Play' },

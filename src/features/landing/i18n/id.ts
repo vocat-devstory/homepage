@@ -15,6 +15,7 @@ export const id: LandingMessages = {
     languageMenu: 'Bahasa',
     download: 'Unduh aplikasi',
   },
+  backToTop: 'Kembali ke atas',
   stores: {
     [Store.AppStore]: { action: 'Download di', name: 'App Store' },
     [Store.GooglePlay]: { action: 'Dapatkan di', name: 'Google Play' },

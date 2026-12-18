@@ -24,23 +24,20 @@ const { locale, messages } = Astro.props;
       <span class="name">{APP_NAME}</span>
     </a>
     <div class="actions">
+      <a class="download" href={`#${DOWNLOAD_ANCHOR}`} data-header-download>{messages.download}</a>
       <LanguageMenu current={locale} label={messages.languageMenu} />
       <ThemeToggle label={messages.themeToggle} />
-      <a class="download" href={`#${DOWNLOAD_ANCHOR}`} data-header-download>{messages.download}</a>
     </div>
   </Container>
 </header>
 
 <script>
-  import { onScroll } from '../scroll';
-
-  /** 이만큼(화면 높이 대비) 내려가면 헤더에 선과 다운로드 링크가 나옵니다. */
-  const SHOW_DOWNLOAD_AT = 0.7;
+  import { isPastHero, onScroll } from '../scroll';
 
   document.querySelectorAll<HTMLElement>('[data-site-header]').forEach((header) => {
     onScroll(() => {
       header.classList.toggle('is-scrolled', scrollY > 8);
-      header.classList.toggle('is-past-hero', scrollY > innerHeight * SHOW_DOWNLOAD_AT);
+      header.classList.toggle('is-past-hero', isPastHero());
     });
   });
 </script>
@@ -87,37 +84,37 @@ const { locale, messages } = Astro.props;
   .actions {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-2);
   }
 
-  /* 첫 화면을 지나야 나타납니다. 그 전에는 자리도 차지하지 않습니다. */
+  /*
+   * 첫 화면을 지나야 나타납니다. 숨어 있을 때도 자리는 차지해서, 나타나고 사라질 때 아이콘이 밀리지 않습니다.
+   * 사라질 때는 페이드가 끝난 뒤에 visibility를 꺼서 포커스와 클릭을 막습니다.
+   */
   .download {
-    display: none;
+    display: inline-flex;
     align-items: center;
-    height: 36px;
+    height: 42px;
     padding-inline: var(--space-4);
     border-radius: var(--radius-full);
     background: var(--color-highlight);
     color: var(--color-on-highlight);
     font-weight: 700;
     text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(var(--space-2));
+    transition:
+      background-color var(--motion-duration-base) var(--motion-easing-standard),
+      opacity var(--motion-duration-base) var(--motion-easing-standard),
+      transform var(--motion-duration-base) var(--motion-easing-standard),
+      visibility 0s linear var(--motion-duration-base);
   }
 
   .site-header.is-past-hero .download {
-    display: inline-flex;
-    animation: download-in var(--motion-duration-base) var(--motion-easing-standard);
-  }
-
-  @keyframes download-in {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-  }
-
-  @media (max-width: 560px) {
-    .actions {
-      gap: var(--space-3);
-    }
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
   }
 </style>

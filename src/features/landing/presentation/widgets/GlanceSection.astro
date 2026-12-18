@@ -10,6 +10,7 @@ import { Image } from 'astro:assets';
 import { appScreens } from '../../data/app-screens';
 import { glanceScreens } from '../../domain/app-screen';
 import type { LandingMessages } from '../../i18n';
+import { revealAttrs } from '../reveal';
 import PhoneFrame from './PhoneFrame.astro';
 
 interface Props {
@@ -23,13 +24,13 @@ const { locale, messages } = Astro.props;
 <section class="glance">
   <Container class="inner">
     <div class="copy">
-      <h2 class={textClass(TextStyle.H1)}><Clauses text={messages.title} /></h2>
-      <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
+      <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
+      <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.body}</p>
     </div>
     <ul class="items">
       {
         glanceScreens.map((screen) => (
-          <li class="item">
+          <li class="item" {...revealAttrs()}>
             <PhoneFrame class="device">
               <Image
                 src={appScreens[locale][screen]}

@@ -15,6 +15,7 @@ export const uk: LandingMessages = {
     languageMenu: 'Мова',
     download: 'Завантажити',
   },
+  backToTop: 'Нагору',
   stores: {
     [Store.AppStore]: { action: 'Завантажте в', name: 'App Store' },
     [Store.GooglePlay]: { action: 'Завантажте з', name: 'Google Play' },
