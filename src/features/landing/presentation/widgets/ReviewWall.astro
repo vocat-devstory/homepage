@@ -64,10 +64,21 @@ const rows = splitRows(reviewsByLocale[locale]);
   }
 
   .rows {
-    --edge-fade: min(12vw, 160px);
     display: grid;
     gap: var(--space-5);
     margin-top: var(--space-16);
+  }
+
+  /*
+   * 화면 밖에 있는 줄은 브라우저가 그리지 않습니다. 리뷰가 많아도 테마를 바꿀 때 보이는 줄만 다시 그립니다.
+   * 마스크도 줄마다 따로 걸어서, 리뷰 벽 전체 높이의 마스크를 다시 합성하지 않게 합니다.
+   */
+  .marquee {
+    --edge-fade: min(12vw, 160px);
+    /* 아직 그려 본 적 없는 줄의 높이 어림값. 한 번 그리고 나면 실제 높이를 기억합니다. */
+    --row-height-estimate: 280px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--row-height-estimate);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent);
     mask-image: linear-gradient(90deg, transparent, #000 var(--edge-fade), #000 calc(100% - var(--edge-fade)), transparent);
   }
