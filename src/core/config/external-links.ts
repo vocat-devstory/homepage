@@ -28,7 +28,7 @@ export const storeOrder: readonly Store[] = [Store.AppStore, Store.GooglePlay];
 const GTM_CONTAINER_ID = 'GTM-WS7RLJ87';
 export const gtmScriptUrl = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
 
-export const contactEmail = 'devstory.co.kr@gmail.com';
+export const contactEmail = 'contact@devstory.co.kr';
 
 /** 저작권 표기에 쓰는 개발사 이름 */
 export const publisherName = 'devstory';
