@@ -55,6 +55,22 @@ export const localeTags: Record<Locale, string> = {
   [Locale.Th]: 'th',
 };
 
+/** 공유 미리보기(og:locale)에 쓰는 언어_지역 태그. 지역은 그 언어 문구를 맞춘 곳입니다. */
+export const ogLocales: Record<Locale, string> = {
+  [Locale.Ko]: 'ko_KR',
+  [Locale.En]: 'en_US',
+  [Locale.Ru]: 'ru_RU',
+  [Locale.Vi]: 'vi_VN',
+  [Locale.Es]: 'es_ES',
+  [Locale.ZhHant]: 'zh_TW',
+  [Locale.Uk]: 'uk_UA',
+  [Locale.Id]: 'id_ID',
+  [Locale.Tr]: 'tr_TR',
+  [Locale.Pt]: 'pt_BR',
+  [Locale.ZhHans]: 'zh_CN',
+  [Locale.Th]: 'th_TH',
+};
+
 export const isLocale = (value: string): value is Locale => (locales as readonly string[]).includes(value);
 
 /** 번체를 쓰는 중국어 지역. 그 밖의 중국어는 간체로 봅니다. */

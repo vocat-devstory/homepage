@@ -1,0 +1,45 @@
+---
+/**
+ * 검색 엔진이 읽는 앱·사이트 정보(JSON-LD). 평점과 리뷰 수는 넣지 않습니다.
+ */
+import { APP_NAME } from '@core/brand/brand';
+import { AppIconSize } from '@core/brand/brand-image-sizes';
+import { contactEmail, publisherName, Store, storeLinks, storeOrder } from '@core/config/external-links';
+import { type Locale, localePath, localeTags } from '@core/i18n/locale';
+import { absoluteUrl, appIconPath, ROOT_PATH } from './site';
+
+interface Props {
+  locale: Locale;
+  description: string;
+}
+
+const { locale, description } = Astro.props;
+const language = localeTags[locale];
+const storeUrls = storeOrder.map((store: Store) => storeLinks[store]);
+const publisher = { '@type': 'Organization', name: publisherName, email: contactEmail };
+
+const data = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: APP_NAME, url: absoluteUrl(ROOT_PATH), inLanguage: language, publisher },
+    {
+      '@type': 'MobileApplication',
+      name: APP_NAME,
+      description,
+      url: absoluteUrl(localePath(locale)),
+      image: absoluteUrl(appIconPath(AppIconSize.ManifestLarge)),
+      inLanguage: language,
+      operatingSystem: 'iOS, Android',
+      applicationCategory: 'EducationalApplication',
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      downloadUrl: storeUrls,
+      sameAs: storeUrls,
+      publisher,
+    },
+  ],
+};
+// </script>가 글 안에 들어가도 태그가 끝나지 않게 '<'를 이스케이프합니다.
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" set:html={json} />

@@ -37,11 +37,6 @@ export interface LandingMessages {
       taglineLines: string[];
     };
   };
-  /** 적어 두고 다시 안 보는 문제를 짚는 섹션 */
-  capture: {
-    title: string;
-    body: string;
-  };
   /** 복습 간격이 점점 길어지는 타임라인 섹션 */
   forgetting: {
     title: string;

@@ -5,17 +5,17 @@ import '@fontsource-variable/noto-sans-sc/wght.css';
 import '@fontsource-variable/noto-sans-tc/wght.css';
 import '@fontsource-variable/noto-sans-thai/wght.css';
 import '../styles/global.css';
+import SeoHead from '@core/seo/SeoHead.astro';
+import type { ComponentProps } from 'astro/types';
 import { buildDesignTokensCss } from '../tokens/css-variables';
 import { ThemeMode } from '../tokens/theme';
 import { THEME_ATTRIBUTE, THEME_STORAGE_KEY } from '../theme/theme-preference';
 
-interface Props {
-  title: string;
-  description?: string;
+type Props = ComponentProps<typeof SeoHead> & {
   lang?: string;
-}
+};
 
-const { title, description, lang = 'ko' } = Astro.props;
+const { lang = 'ko', ...seo } = Astro.props;
 const tokensCss = `<style>${buildDesignTokensCss()}</style>`;
 ---
 
@@ -24,8 +24,7 @@ const tokensCss = `<style>${buildDesignTokensCss()}</style>`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <SeoHead {...seo} />
     <slot name="head" />
     <Fragment set:html={tokensCss} />
     <!-- 첫 페인트 전에 테마를 정해 깜빡임을 막습니다. -->

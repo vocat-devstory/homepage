@@ -30,10 +30,6 @@ export const zhHans: LandingMessages = {
       taglineLines: ['快忘的时候，', '再给你看一次'],
     },
   },
-  capture: {
-    title: '记进单词本，就再也没打开过。',
-    body: '把单词记下来很容易，难的是回头再看。VoCat 会主动把你记下的单词再拿给你看。整理在 Excel 或 Google 表格里的单词，也能一次导入。',
-  },
   forgetting: {
     title: '快忘的时候，再问你一次。',
     body: 'VoCat 用间隔重复算法 FSRS 计算你什么时候会忘记每个单词，并在那之前再考你一次。记得越牢，下次复习就越往后推。不用再把时间花在已经会的单词上。',
@@ -43,7 +39,7 @@ export const zhHans: LandingMessages = {
   },
   wordReport: {
     title: '不用全部重来。',
-    body: 'VoCat 会把单词、词义、词性和例句分开记录，只再考你没把握的部分。记得意思却想不起拼写？那就只考拼写。',
+    body: 'VoCat 会把单词、词义、词性和例句分开记录，只再考你没把握的部分。每一项都有自己的记忆率和下次复习时间，单词记牢了但意思还模糊的话，意思会更早回来复习。',
     screenAlt: 'allocate 的 FSRS 学习记录：单词、词义、词性、例句各有自己的记忆率和下次复习日期，展开的词义一栏显示遗忘曲线，下次复习在 12 月 21 日',
   },
   quiz: {
@@ -114,8 +110,9 @@ export const zhHans: LandingMessages = {
     title: '没有限制，无需网络，任何语言都行。',
     points: {
       [OwnershipPoint.Unlimited]: { title: '单词数量不限', body: '单词本和单词想建多少就建多少。' },
-      [OwnershipPoint.Offline]: { title: '离线使用', body: '没有网络也能照常使用。' },
-      [OwnershipPoint.Languages]: { title: '{count} 种语言', body: '英语、日语、中文等等都支持。不管在哪种语言里遇到的单词，都能记下来。' },
+      [OwnershipPoint.Import]: { title: '从 Excel、Google 表格、CSV 导入', body: '整理在 Excel、Google 表格或 CSV 文件里的单词，可以一次添加进来。' },
+      [OwnershipPoint.Offline]: { title: '支持离线使用', body: '没有网络也能照常使用。' },
+      [OwnershipPoint.Languages]: { title: '支持 {count} 种语言', body: '英语、日语、中文等等都支持。不管在哪种语言里遇到的单词，都能记下来。' },
       [OwnershipPoint.Backup]: {
         title: 'Google 云端硬盘备份与同步',
         body: '一键备份，手机和平板上的单词本保持一致。',

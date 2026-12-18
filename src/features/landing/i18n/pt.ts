@@ -30,10 +30,6 @@ export const pt: LandingMessages = {
       taglineLines: ['Mostramos de novo quando', 'você estiver esquecendo'],
     },
   },
-  capture: {
-    title: 'Você anota e nunca mais olha.',
-    body: 'Anotar uma palavra é fácil; difícil é voltar nela. O VoCat mostra de novo, sozinho, as palavras que você anotou. Tem uma lista no Excel ou no Google Planilhas? Importe tudo de uma vez.',
-  },
   forgetting: {
     title: 'Pergunta de novo quando você está esquecendo.',
     body: 'O VoCat usa o FSRS, um algoritmo de repetição espaçada, para calcular quando você vai esquecer cada palavra, e pergunta logo antes disso. Quanto melhor você lembra, mais longe fica a próxima revisão. Nada de perder tempo com o que você já sabe.',
@@ -43,7 +39,7 @@ export const pt: LandingMessages = {
   },
   wordReport: {
     title: 'Não precisa revisar tudo de novo.',
-    body: 'O VoCat lembra separadamente a palavra, o significado, a classe gramatical e o exemplo, e só pergunta o que você ainda não domina. Sabe o significado, mas não a grafia? Só a grafia vai cair.',
+    body: 'O VoCat lembra separadamente a palavra, o significado, a classe gramatical e o exemplo, e só pergunta o que você ainda não domina. Cada um tem sua própria taxa de memorização e próxima revisão: se você domina a palavra mas o significado está vago, o significado volta para revisão mais cedo.',
     screenAlt: 'Histórico de estudo FSRS de allocate: palavra, significado, classe gramatical e exemplo têm cada um sua taxa de lembrança e próxima revisão, e a linha do significado, aberta, mostra uma curva do esquecimento e a próxima revisão em 21 de dezembro',
   },
   quiz: {
@@ -114,8 +110,9 @@ export const pt: LandingMessages = {
     title: 'Sem limites. Sem internet. Em qualquer idioma.',
     points: {
       [OwnershipPoint.Unlimited]: { title: 'Palavras ilimitadas', body: 'Crie quantas listas e palavras quiser.' },
-      [OwnershipPoint.Offline]: { title: 'Offline', body: 'Use o app mesmo sem internet.' },
-      [OwnershipPoint.Languages]: { title: '{count} idiomas', body: 'Inglês, japonês, chinês e muitos outros. Seja qual for o idioma em que você encontrou a palavra, dá para guardar.' },
+      [OwnershipPoint.Import]: { title: 'Importe do Excel, Google Planilhas ou CSV', body: 'Adicione de uma vez as palavras que você já tem no Excel, no Google Planilhas ou em um arquivo CSV.' },
+      [OwnershipPoint.Offline]: { title: 'Funciona offline', body: 'Use o app mesmo sem internet.' },
+      [OwnershipPoint.Languages]: { title: 'Suporte a {count} idiomas', body: 'Inglês, japonês, chinês e muitos outros. Seja qual for o idioma em que você encontrou a palavra, dá para guardar.' },
       [OwnershipPoint.Backup]: {
         title: 'Backup e sincronização no Google Drive',
         body: 'Faça backup com um toque e mantenha o celular e o tablet sincronizados.',

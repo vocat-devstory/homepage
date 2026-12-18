@@ -1,0 +1,62 @@
+---
+/**
+ * 모든 페이지의 <head> 메타 정보: 제목, 설명, canonical, hreflang, 공유 미리보기, 아이콘, 앱 설치 배너.
+ * 검색에 내보내는 페이지는 언어별 랜딩 묶음(localeAlternates)에 들고, 나머지는 noindex로 둡니다.
+ */
+import { APP_NAME } from '@core/brand/brand';
+import { AppIconSize, OG_IMAGE_SIZE } from '@core/brand/brand-image-sizes';
+import { APP_STORE_ID } from '@core/config/external-links';
+import { ColorRole, colorScheme, ThemeMode } from '@core/design-system/tokens/theme';
+import { FALLBACK_LOCALE, type Locale, locales, ogLocales } from '@core/i18n/locale';
+import { absoluteUrl, appIconPath, localeAlternates, ogImagePath, sitePaths } from './site';
+
+type Props = {
+  title: string;
+  description?: string;
+  /** 페이지 문구의 언어. 없으면 FALLBACK_LOCALE입니다. */
+  locale?: Locale;
+} & ({ /** 이 페이지의 경로. canonical과 og:url이 됩니다. */ path: string; noindex?: false } | { noindex: true });
+
+const { title, description, locale = FALLBACK_LOCALE } = Astro.props;
+const canonical = Astro.props.noindex ? undefined : absoluteUrl(Astro.props.path);
+const themeColors = [ThemeMode.Light, ThemeMode.Dark].map((mode) => ({ mode, color: colorScheme[mode][ColorRole.Primary] }));
+---
+
+<title>{title}</title>
+{description && <meta name="description" content={description} />}
+{
+  canonical ? (
+    <>
+      <link rel="canonical" href={canonical} />
+      {localeAlternates().map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
+    </>
+  ) : (
+    <meta name="robots" content="noindex" />
+  )
+}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={APP_NAME} />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={absoluteUrl(ogImagePath(locale))} />
+<meta property="og:image:width" content={String(OG_IMAGE_SIZE.width)} />
+<meta property="og:image:height" content={String(OG_IMAGE_SIZE.height)} />
+<meta property="og:image:alt" content={APP_NAME} />
+{
+  canonical && (
+    <>
+      <meta property="og:locale" content={ogLocales[locale]} />
+      {locales.filter((other) => other !== locale).map((other) => <meta property="og:locale:alternate" content={ogLocales[other]} />)}
+    </>
+  )
+}
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href={sitePaths.favicon} type="image/svg+xml" />
+<link rel="apple-touch-icon" href={appIconPath(AppIconSize.AppleTouch)} />
+<link rel="manifest" href={sitePaths.manifest} />
+{themeColors.map(({ mode, color }) => <meta name="theme-color" media={`(prefers-color-scheme: ${mode})`} content={color} />)}
+<!-- iPhone Safari 위쪽에 App Store 설치 배너를 띄웁니다. -->
+<meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />

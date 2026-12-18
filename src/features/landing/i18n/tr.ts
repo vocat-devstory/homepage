@@ -30,10 +30,6 @@ export const tr: LandingMessages = {
       taglineLines: ['Unutmak üzereyken', 'yeniden gösteririz'],
     },
   },
-  capture: {
-    title: 'Deftere yazıyorsun, sonra bir daha bakmıyorsun.',
-    body: 'Kelimeyi yazmak kolay, dönüp bakmak zor. VoCat yazdığın kelimeleri kendiliğinden yeniden önüne getirir. Excel’de ya da Google E-Tablolar’da topladığın kelimeleri de tek seferde aktarabilirsin.',
-  },
   forgetting: {
     title: 'Unutmak üzereyken yeniden sorar.',
     body: 'VoCat, aralıklı tekrar algoritması FSRS ile her kelimeyi ne zaman unutacağını hesaplar ve tam öncesinde sana yeniden sorar. Bir kelimeyi ne kadar iyi hatırlarsan bir sonraki tekrar o kadar ileri kayar. Zaten bildiğin kelimelere vakit harcamazsın.',
@@ -43,7 +39,7 @@ export const tr: LandingMessages = {
   },
   wordReport: {
     title: 'Her şeyi baştan tekrar etmene gerek yok.',
-    body: 'VoCat kelimeyi, anlamını, kelime türünü ve örneği ayrı ayrı hatırlar ve yalnızca emin olmadığın kısmı sorar. Anlamını biliyor ama yazılışını hatırlamıyor musun? Sadece yazılışı sorulur.',
+    body: 'VoCat kelimeyi, anlamını, kelime türünü ve örneği ayrı ayrı hatırlar ve yalnızca emin olmadığın kısmı sorar. Her birinin kendi hatırlama oranı ve sonraki tekrar tarihi var; kelimeyi iyi biliyor ama anlamı bulanıksa, anlamın tekrarı daha erken gelir.',
     screenAlt: 'allocate kelimesinin FSRS çalışma geçmişi: kelime, anlam, kelime türü ve örneğin her birinin kendi hatırlama oranı ve sonraki tekrar tarihi var; açık olan anlam satırında unutma eğrisi ve 21 Aralık’taki sonraki tekrar görünüyor',
   },
   quiz: {
@@ -115,8 +111,9 @@ export const tr: LandingMessages = {
     title: 'Sınır yok. İnternet gerekmez. Her dilde.',
     points: {
       [OwnershipPoint.Unlimited]: { title: 'Sınırsız kelime', body: 'İstediğin kadar defter ve kelime oluştur.' },
-      [OwnershipPoint.Offline]: { title: 'Çevrimdışı', body: 'İnternet olmadan da uygulamayı kullan.' },
-      [OwnershipPoint.Languages]: { title: '{count} dil', body: 'İngilizce, Japonca, Çince ve daha fazlası. Hangi dilde gördüğün kelime olursa olsun kaydedebilirsin.' },
+      [OwnershipPoint.Import]: { title: 'Excel, Google E-Tablolar ve CSV’den aktar', body: 'Excel’de, Google E-Tablolar’da ya da CSV dosyasında topladığın kelimeleri tek seferde ekle.' },
+      [OwnershipPoint.Offline]: { title: 'Çevrimdışı çalışır', body: 'İnternet olmadan da uygulamayı kullan.' },
+      [OwnershipPoint.Languages]: { title: '{count} dil desteği', body: 'İngilizce, Japonca, Çince ve daha fazlası. Hangi dilde gördüğün kelime olursa olsun kaydedebilirsin.' },
       [OwnershipPoint.Backup]: {
         title: 'Google Drive yedekleme ve eşitleme',
         body: 'Tek dokunuşla yedekle, telefonundaki ve tabletindeki defterler hep aynı kalsın.',

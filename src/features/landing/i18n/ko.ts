@@ -13,7 +13,7 @@ export const ko: LandingMessages = {
   header: {
     themeToggle: '라이트/다크 모드 전환',
     languageMenu: '언어',
-    download: '앱 받기',
+    download: '앱 다운로드',
   },
   backToTop: '맨 위로',
   stores: {
@@ -30,10 +30,6 @@ export const ko: LandingMessages = {
       taglineLines: ['까먹을 때쯤', '다시 보여줄게요'],
     },
   },
-  capture: {
-    title: '단어장에 적어 놓고, 다시 안 보잖아요.',
-    body: '적어 두는 건 쉬운데, 다시 펴 보는 게 어렵죠. VoCat은 적어 둔 단어를 알아서 다시 보여 줘요. 엑셀이나 구글 시트에 모아 둔 단어도 한 번에 넣을 수 있어요.',
-  },
   forgetting: {
     title: '까먹을 때쯤 다시 물어봐요.',
     body: 'VoCat은 FSRS라는 복습 알고리즘으로 단어마다 언제 까먹을지 계산해요. 까먹기 직전에 다시 물어보고, 잘 기억할수록 다음 복습은 점점 뒤로 미뤄져요. 이미 아는 단어에 시간을 쓰지 않아도 돼요.',
@@ -43,7 +39,7 @@ export const ko: LandingMessages = {
   },
   wordReport: {
     title: '전부 다시 볼 필요 없어요.',
-    body: '단어, 뜻, 품사, 예문을 따로 기억해서 헷갈리는 것만 다시 물어봐요. 뜻은 아는데 철자가 안 떠오르면, 철자만 다시 나와요.',
+    body: '단어, 뜻, 품사, 예문을 따로 기억해서 헷갈리는 것만 다시 물어봐요. 항목마다 기억률과 다음 복습일이 따로 있어서, 단어는 확실히 외웠어도 뜻이 흐릿하면 뜻 복습이 더 빨리 돌아와요.',
     screenAlt: 'allocate의 FSRS 학습 기록. 단어 기억률 99%, 뜻 93%, 품사 91%, 예문 89%처럼 항목마다 기억률과 다음 복습일이 있고, 펼친 뜻 항목에 망각 곡선과 다음 복습일 12월 20일이 보이는 화면',
   },
   quiz: {
@@ -114,8 +110,9 @@ export const ko: LandingMessages = {
     title: '제한 없이, 인터넷 없이, 어떤 언어든.',
     points: {
       [OwnershipPoint.Unlimited]: { title: '단어 수 제한 없음', body: '단어장과 단어를 원하는 만큼 만들어요.' },
-      [OwnershipPoint.Offline]: { title: '오프라인', body: '인터넷이 없어도 앱을 그대로 쓸 수 있어요.' },
-      [OwnershipPoint.Languages]: { title: '{count}개 언어', body: '영어, 일본어, 중국어는 물론이고, 어떤 언어로 본 단어든 적어 둘 수 있어요.' },
+      [OwnershipPoint.Import]: { title: '엑셀, 구글 시트, CSV로 추가', body: '엑셀이나 구글 시트, CSV 파일에 모아 둔 단어를 한 번에 손쉽게 넣어요.' },
+      [OwnershipPoint.Offline]: { title: '오프라인 지원', body: '인터넷이 없어도 앱을 그대로 쓸 수 있어요.' },
+      [OwnershipPoint.Languages]: { title: '{count}개 언어 지원', body: '영어, 일본어, 중국어는 물론이고, 어떤 언어로 본 단어든 적어 둘 수 있어요.' },
       [OwnershipPoint.Backup]: {
         title: '구글 드라이브 백업과 동기화',
         body: '버튼 한 번으로 백업하고, 휴대폰과 태블릿의 단어장을 맞춰요.',

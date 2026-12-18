@@ -7,7 +7,6 @@
  * 탭에서 고른 화면(ACTIVE_SCREEN_ATTRIBUTE)만 보입니다. 나머지 속성은 맨 바깥 요소에 그대로 붙습니다.
  */
 import { characterImages, CharacterPose } from '@core/brand/character';
-import { ThemeMode } from '@core/design-system/tokens/theme';
 import type { HTMLAttributes } from 'astro/types';
 import { NERO_TRIGGER_ATTRIBUTE } from './app-behavior';
 import { AppIcon } from './app-ui';
@@ -23,7 +22,7 @@ interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
 
 const { title, guide, neroLabel, ...rest } = Astro.props;
 const hasActions = Astro.slots.has('actions');
-const nero = characterImages[ThemeMode.Light][CharacterPose.Hanging];
+const nero = characterImages[CharacterPose.Hanging];
 ---
 
 <section class="screen" data-app-screen {...rest}>

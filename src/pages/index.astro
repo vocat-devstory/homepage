@@ -3,18 +3,23 @@
  * 첫 주소(/). 고른 적 있는 언어, 없으면 브라우저 언어로 보냅니다.
  * 지원하지 않는 언어면 FALLBACK_LOCALE로 갑니다. JS가 꺼져 있으면 언어 링크를 보여줍니다.
  */
-import { APP_NAME } from '@core/brand/brand';
 import { FALLBACK_LOCALE, localeNames, localePath, locales, localeTags } from '@core/i18n/locale';
+import AppStructuredData from '@core/seo/AppStructuredData.astro';
+import SeoHead from '@core/seo/SeoHead.astro';
+import { ROOT_PATH } from '@core/seo/site';
+import { landingMessages } from '@features/landing/i18n';
+
+// 검색 결과와 공유 미리보기에는 FALLBACK_LOCALE 랜딩의 문구를 씁니다.
+const { meta } = landingMessages[FALLBACK_LOCALE];
 ---
 
 <!doctype html>
-<html>
+<html lang={localeTags[FALLBACK_LOCALE]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{APP_NAME}</title>
-    {locales.map((locale) => <link rel="alternate" hreflang={localeTags[locale]} href={localePath(locale)} />)}
-    <link rel="alternate" hreflang="x-default" href={localePath(FALLBACK_LOCALE)} />
+    <SeoHead title={meta.title} description={meta.description} path={ROOT_PATH} />
+    <AppStructuredData locale={FALLBACK_LOCALE} description={meta.description} />
     <script>
       import { FALLBACK_LOCALE, isLocale, LOCALE_STORAGE_KEY, localePath, matchLocale } from '@core/i18n/locale';
 

@@ -3,13 +3,17 @@
  * 화면 파일에는 이 값을 직접 적지 않고 가져다 씁니다.
  */
 
+/** 이 사이트가 올라가는 주소. canonical, sitemap, 공유 미리보기 같은 절대 주소를 여기서 만듭니다. */
+export const SITE_URL = 'https://vocat.devstory.co.kr';
+
 /** 앱을 내려받는 스토어 */
 export enum Store {
   AppStore = 'app-store',
   GooglePlay = 'google-play',
 }
 
-const APP_STORE_ID = '1538546706';
+/** iOS Safari 앱 설치 배너(apple-itunes-app)에도 씁니다. */
+export const APP_STORE_ID = '1538546706';
 const ANDROID_PACKAGE = 'kr.co.devstory.vocat';
 
 export const storeLinks: Record<Store, string> = {

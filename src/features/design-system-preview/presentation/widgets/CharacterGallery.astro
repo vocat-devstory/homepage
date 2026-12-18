@@ -12,7 +12,7 @@ import { Image } from 'astro:assets';
       <div class="panel" {...{ [THEME_ATTRIBUTE]: mode }}>
         {Object.values(CharacterPose).map((pose) => (
           <figure class="item">
-            <Image src={characterImages[mode][pose]} alt={`Nero ${pose}`} height={120} />
+            <Image src={characterImages[pose]} alt={`Nero ${pose}`} height={120} />
             <figcaption class={textClass(TextStyle.Caption)}>
               {mode} / {pose}
             </figcaption>

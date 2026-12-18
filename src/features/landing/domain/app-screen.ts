@@ -17,6 +17,9 @@ export enum AppScreen {
   LockScreen = 'lock-screen',
 }
 
+/** 공유 미리보기 이미지의 폰에 띄우는 화면 */
+export const SHARE_PREVIEW_SCREEN = AppScreen.Calendar;
+
 /** 단어별 학습 기록 섹션의 폰에 띄우는 화면 */
 export const WORD_REPORT_SCREEN = AppScreen.WordReport;
 

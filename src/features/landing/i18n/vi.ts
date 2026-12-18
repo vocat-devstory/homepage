@@ -30,10 +30,6 @@ export const vi: LandingMessages = {
       taglineLines: ['Sắp quên thì', 'mình cho xem lại'],
     },
   },
-  capture: {
-    title: 'Ghi vào sổ rồi chẳng bao giờ mở lại.',
-    body: 'Ghi từ thì dễ, mở ra xem lại mới khó. VoCat tự đưa những từ bạn đã ghi quay lại trước mắt bạn. Từ đã gom sẵn trong Excel hay Google Sheets cũng nhập được một lần là xong.',
-  },
   forgetting: {
     title: 'Sắp quên là được hỏi lại.',
     body: 'VoCat dùng thuật toán lặp lại ngắt quãng FSRS để tính khi nào bạn sẽ quên từng từ, và hỏi lại ngay trước lúc đó. Từ nào bạn càng nhớ chắc, lần ôn sau càng lùi xa. Không phải tốn thời gian cho từ đã thuộc.',
@@ -43,7 +39,7 @@ export const vi: LandingMessages = {
   },
   wordReport: {
     title: 'Không cần ôn lại tất cả.',
-    body: 'VoCat ghi nhớ riêng từ vựng, nghĩa, loại từ và ví dụ, rồi chỉ hỏi lại phần bạn còn lơ mơ. Nhớ nghĩa mà quên cách viết? Bạn sẽ chỉ được hỏi cách viết.',
+    body: 'VoCat ghi nhớ riêng từ vựng, nghĩa, loại từ và ví dụ, rồi chỉ hỏi lại phần bạn còn lơ mơ. Mỗi phần có tỉ lệ ghi nhớ và lịch ôn riêng, nên nếu bạn đã thuộc từ mà nghĩa còn mơ hồ, phần nghĩa sẽ được ôn lại sớm hơn.',
     screenAlt: 'Lịch sử học FSRS của từ allocate: từ vựng, nghĩa, loại từ và ví dụ đều có tỉ lệ ghi nhớ và ngày ôn tiếp theo riêng, mục nghĩa đang mở hiện đường cong quên và lần ôn tiếp theo vào ngày 21 tháng 12',
   },
   quiz: {
@@ -114,8 +110,9 @@ export const vi: LandingMessages = {
     title: 'Không giới hạn. Không cần mạng. Ngôn ngữ nào cũng được.',
     points: {
       [OwnershipPoint.Unlimited]: { title: 'Không giới hạn số từ', body: 'Tạo bao nhiêu sổ và từ tùy thích.' },
-      [OwnershipPoint.Offline]: { title: 'Ngoại tuyến', body: 'Dùng ứng dụng bình thường khi không có mạng.' },
-      [OwnershipPoint.Languages]: { title: '{count} ngôn ngữ', body: 'Tiếng Anh, tiếng Nhật, tiếng Trung và nhiều thứ tiếng khác. Gặp từ bằng ngôn ngữ nào cũng ghi lại được.' },
+      [OwnershipPoint.Import]: { title: 'Nhập từ Excel, Google Sheets, CSV', body: 'Từ đã gom sẵn trong Excel, Google Sheets hay tệp CSV cũng thêm được một lần là xong.' },
+      [OwnershipPoint.Offline]: { title: 'Hỗ trợ ngoại tuyến', body: 'Dùng ứng dụng bình thường khi không có mạng.' },
+      [OwnershipPoint.Languages]: { title: 'Hỗ trợ {count} ngôn ngữ', body: 'Tiếng Anh, tiếng Nhật, tiếng Trung và nhiều thứ tiếng khác. Gặp từ bằng ngôn ngữ nào cũng ghi lại được.' },
       [OwnershipPoint.Backup]: {
         title: 'Sao lưu và đồng bộ Google Drive',
         body: 'Sao lưu chỉ với một chạm, sổ từ trên điện thoại và máy tính bảng luôn khớp nhau.',

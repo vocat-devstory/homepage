@@ -30,10 +30,6 @@ export const en: LandingMessages = {
       taglineLines: ['We’ll show it again', 'right before you forget'],
     },
   },
-  capture: {
-    title: 'You write words down, then never look again.',
-    body: 'Writing a word down is easy. Going back to it is the hard part. VoCat brings your saved words back to you on its own. Already have a list in Excel or Google Sheets? Bring it all in at once.',
-  },
   forgetting: {
     title: 'Asked again right before you forget.',
     body: 'VoCat uses FSRS, a spaced repetition algorithm, to work out when you’ll forget each word. It asks you just before then, and the better you know a word, the further out its next review goes. No time spent on words you already know.',
@@ -43,7 +39,7 @@ export const en: LandingMessages = {
   },
   wordReport: {
     title: 'No need to go over everything again.',
-    body: 'VoCat tracks the word, its meaning, part of speech and example separately, and asks only about what you’re shaky on. Know the meaning but not the spelling? You get asked the spelling.',
+    body: 'VoCat tracks the word, its meaning, part of speech and example separately, and asks only about what you’re shaky on. Each one gets its own recall and next review, so if you know the word well but the meaning is fuzzy, the meaning comes back for review sooner.',
     screenAlt: 'The FSRS study history of desayuno, with recall for the word at 99%, meaning 93%, part of speech 91% and example 89%, each with its own next review, and the meaning row open to show a forgetting curve and the next review on Dec 20',
   },
   quiz: {
@@ -115,8 +111,9 @@ export const en: LandingMessages = {
     title: 'No limits. No internet. Any language.',
     points: {
       [OwnershipPoint.Unlimited]: { title: 'No word limit', body: 'Make as many lists and words as you want.' },
-      [OwnershipPoint.Offline]: { title: 'Offline', body: 'Use the app without an internet connection.' },
-      [OwnershipPoint.Languages]: { title: '{count} languages', body: 'English, Japanese, Chinese and many more. Whatever language you find a word in, you can save it.' },
+      [OwnershipPoint.Import]: { title: 'Import from Excel, Google Sheets, CSV', body: 'Bring in a whole list from Excel, Google Sheets, or a CSV file at once.' },
+      [OwnershipPoint.Offline]: { title: 'Works offline', body: 'Use the app without an internet connection.' },
+      [OwnershipPoint.Languages]: { title: '{count} languages supported', body: 'English, Japanese, Chinese and many more. Whatever language you find a word in, you can save it.' },
       [OwnershipPoint.Backup]: {
         title: 'Google Drive backup and sync',
         body: 'Back up in one tap and keep your phone and tablet in sync.',

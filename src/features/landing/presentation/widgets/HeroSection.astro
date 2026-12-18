@@ -1,15 +1,13 @@
 ---
 /**
  * 첫 화면. 왼쪽에 제목과 스토어 버튼, 오른쪽에 소개 배너를 띄운 폰을 둡니다.
- * 폰 위 모서리의 가운데보다 살짝 오른쪽에 Nero가 턱과 앞발을 걸치고 매달려 있습니다. Nero는 페이지 테마를 따릅니다.
+ * 폰 위 모서리의 오른쪽에 Nero가 턱과 앞발을 걸치고 매달려 있습니다. Nero는 테마와 상관없이 흰 고양이입니다.
  * 폰은 위로 올라온 Nero까지 첫 화면 높이 안에 다 들어오게 화면 높이에 맞춰 크기를 줄입니다.
  * 좁은 화면에서는 제목, 버튼, 폰 순서로 쌓습니다.
  * 페이지를 열면 제목이 먼저, 소개와 폰이 함께 살짝 올라오며 흐릿하게 나타납니다.
  */
 import { CharacterPose, characterImages } from '@core/brand/character';
 import { Container } from '@core/design-system/components';
-import { THEME_ONLY_ATTRIBUTE } from '@core/design-system/theme/theme-preference';
-import { ThemeMode } from '@core/design-system/tokens/theme';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
 import { Image } from 'astro:assets';
 import type { LandingMessages } from '../../i18n';
@@ -27,13 +25,13 @@ const { messages } = Astro.props;
 /** 폰 너비 대비 Nero 너비 */
 const NERO_WIDTH = 0.12;
 /** Nero 가운데의 가로 위치. 폰 너비 대비 몫이고, 0.5가 폰 가운데입니다. */
-const NERO_CENTER = 0.65;
+const NERO_CENTER = 0.75;
 /**
  * Nero hanging 그림에서 폰 위 모서리가 지나는 높이(위에서부터 몫).
  * 턱 곡선이 가장 높은 곳(앞발 바로 옆)보다 위라서, 턱 끝과 앞발이 몸체에 겹치고 얼굴과 몸체 사이에 틈이 보이지 않습니다.
  */
 const NERO_EDGE = 0.8;
-const neroImage = characterImages[ThemeMode.Light][CharacterPose.Hanging];
+const neroImage = characterImages[CharacterPose.Hanging];
 /** 폰 너비 대비 Nero 높이 */
 const neroHeight = NERO_WIDTH * (neroImage.height / neroImage.width);
 ---
@@ -58,11 +56,7 @@ const neroHeight = NERO_WIDTH * (neroImage.height / neroImage.width);
         '--nero-overlap': `${neroHeight * (1 - NERO_EDGE) * 100}%`,
       }}
     >
-      {
-        Object.values(ThemeMode).map((mode) => (
-          <Image src={characterImages[mode][CharacterPose.Hanging]} alt="" loading="eager" {...{ [THEME_ONLY_ATTRIBUTE]: mode }} />
-        ))
-      }
+      <Image src={neroImage} alt="" loading="eager" />
     </div>
     <PhoneFrame>
       <HeroBanner messages={messages.hero.banner} label={messages.hero.screenAlt} />

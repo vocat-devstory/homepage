@@ -1,14 +1,9 @@
-import { ThemeMode } from '@core/design-system/tokens/theme';
 import type { ImageMetadata } from 'astro';
 import logo from './assets/logo.jpg';
-import darkHanging from './assets/characters/nero/dark-blue/hanging.png';
-import darkHead from './assets/characters/nero/dark-blue/head.png';
-import darkLie from './assets/characters/nero/dark-blue/lie.png';
-import darkSit from './assets/characters/nero/dark-blue/sit.png';
-import lightHanging from './assets/characters/nero/white/hanging.png';
-import lightHead from './assets/characters/nero/white/head.png';
-import lightLie from './assets/characters/nero/white/lie.png';
-import lightSit from './assets/characters/nero/white/sit.png';
+import hanging from './assets/characters/nero/white/hanging.png';
+import head from './assets/characters/nero/white/head.png';
+import lie from './assets/characters/nero/white/lie.png';
+import sit from './assets/characters/nero/white/sit.png';
 
 /** 앱 assets/themes/nero 에서 가져온 캐릭터 이미지 */
 export enum CharacterPose {
@@ -19,19 +14,12 @@ export enum CharacterPose {
   Hanging = 'hanging',
 }
 
-export const characterImages: Record<ThemeMode, Record<CharacterPose, ImageMetadata>> = {
-  [ThemeMode.Light]: {
-    [CharacterPose.Head]: lightHead,
-    [CharacterPose.Sit]: lightSit,
-    [CharacterPose.Lie]: lightLie,
-    [CharacterPose.Hanging]: lightHanging,
-  },
-  [ThemeMode.Dark]: {
-    [CharacterPose.Head]: darkHead,
-    [CharacterPose.Sit]: darkSit,
-    [CharacterPose.Lie]: darkLie,
-    [CharacterPose.Hanging]: darkHanging,
-  },
+/** Nero는 페이지 테마와 상관없이 늘 캐릭터 그대로의 흰 고양이로 씁니다. */
+export const characterImages: Record<CharacterPose, ImageMetadata> = {
+  [CharacterPose.Head]: head,
+  [CharacterPose.Sit]: sit,
+  [CharacterPose.Lie]: lie,
+  [CharacterPose.Hanging]: hanging,
 };
 
 export const logoImage: ImageMetadata = logo;

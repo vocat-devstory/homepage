@@ -30,10 +30,6 @@ export const id: LandingMessages = {
       taglineLines: ['Kami tunjukkan lagi', 'saat kamu mulai lupa'],
     },
   },
-  capture: {
-    title: 'Dicatat, lalu tidak pernah dibuka lagi.',
-    body: 'Mencatat kata itu gampang, membukanya lagi yang susah. VoCat sendiri yang menampilkan lagi kata-kata yang sudah kamu catat. Kata yang sudah dikumpulkan di Excel atau Google Sheets juga bisa dimasukkan sekaligus.',
-  },
   forgetting: {
     title: 'Ditanya lagi saat mulai lupa.',
     body: 'VoCat memakai FSRS, algoritma pengulangan berjarak, untuk menghitung kapan kamu akan lupa tiap kata, lalu menanyakannya tepat sebelum itu. Makin kamu ingat sebuah kata, makin jauh jadwal ulangan berikutnya. Tidak perlu buang waktu untuk kata yang sudah hafal.',
@@ -43,7 +39,7 @@ export const id: LandingMessages = {
   },
   wordReport: {
     title: 'Tidak perlu mengulang semuanya.',
-    body: 'VoCat mengingat kata, arti, kelas kata, dan contoh secara terpisah, lalu hanya menanyakan bagian yang masih kamu ragukan. Ingat artinya tapi lupa ejaannya? Yang ditanya cuma ejaannya.',
+    body: 'VoCat mengingat kata, arti, kelas kata, dan contoh secara terpisah, lalu hanya menanyakan bagian yang masih kamu ragukan. Tiap bagian punya tingkat ingatan dan jadwal ulang sendiri, jadi kalau katanya sudah hafal tapi artinya masih samar, artinya akan diulang lebih cepat.',
     screenAlt: 'Riwayat belajar FSRS untuk allocate: kata, arti, kelas kata, dan contoh masing-masing punya tingkat ingatan dan jadwal ulangan sendiri, dan baris arti yang dibuka menampilkan kurva lupa serta ulangan berikutnya pada 21 Desember',
   },
   quiz: {
@@ -114,8 +110,9 @@ export const id: LandingMessages = {
     title: 'Tanpa batas. Tanpa internet. Bahasa apa pun.',
     points: {
       [OwnershipPoint.Unlimited]: { title: 'Tanpa batas jumlah kata', body: 'Buat kamus dan kata sebanyak yang kamu mau.' },
-      [OwnershipPoint.Offline]: { title: 'Offline', body: 'Aplikasi tetap bisa dipakai tanpa internet.' },
-      [OwnershipPoint.Languages]: { title: '{count} bahasa', body: 'Inggris, Jepang, Mandarin, dan banyak lagi. Kata dari bahasa apa pun bisa kamu simpan.' },
+      [OwnershipPoint.Import]: { title: 'Impor dari Excel, Google Sheets, CSV', body: 'Kata yang sudah dikumpulkan di Excel, Google Sheets, atau file CSV bisa dimasukkan sekaligus.' },
+      [OwnershipPoint.Offline]: { title: 'Mendukung offline', body: 'Aplikasi tetap bisa dipakai tanpa internet.' },
+      [OwnershipPoint.Languages]: { title: 'Mendukung {count} bahasa', body: 'Inggris, Jepang, Mandarin, dan banyak lagi. Kata dari bahasa apa pun bisa kamu simpan.' },
       [OwnershipPoint.Backup]: {
         title: 'Cadangan dan sinkronisasi Google Drive',
         body: 'Cadangkan dengan sekali ketuk, dan kamus di ponsel serta tablet selalu sama.',

@@ -30,10 +30,6 @@ export const zhHant: LandingMessages = {
       taglineLines: ['快忘記的時候，', '再讓你看一次'],
     },
   },
-  capture: {
-    title: '寫進單字本，就再也沒打開過。',
-    body: '記下單字很簡單，難的是回頭複習。VoCat 會主動把你記下的單字拿出來給你看。整理在 Excel 或 Google 試算表裡的單字，也能一次匯入。',
-  },
   forgetting: {
     title: '快忘記的時候，再問你一次。',
     body: 'VoCat 用間隔重複演算法 FSRS 計算每個單字你什麼時候會忘，並在那之前再考你一次。記得越牢，下次複習就越往後延。不用再把時間花在已經會的單字上。',
@@ -43,7 +39,7 @@ export const zhHant: LandingMessages = {
   },
   wordReport: {
     title: '不必全部重來。',
-    body: 'VoCat 會把單字、意思、詞性和例句分開記錄，只再考你不熟的部分。意思記得但拼字想不起來？那就只考拼字。',
+    body: 'VoCat 會把單字、意思、詞性和例句分開記錄，只再考你不熟的部分。每一項都有自己的記憶率和下次複習時間，單字記熟了但意思還模糊的話，意思會更早回來複習。',
     screenAlt: 'allocate 的 FSRS 學習紀錄：單字、意思、詞性、例句各自有記憶率與下次複習日，展開的意思項目顯示遺忘曲線，下次複習在 12 月 21 日',
   },
   quiz: {
@@ -114,8 +110,9 @@ export const zhHant: LandingMessages = {
     title: '沒有限制，不需網路，任何語言都行。',
     points: {
       [OwnershipPoint.Unlimited]: { title: '單字數量無上限', body: '單字本和單字想建多少就建多少。' },
-      [OwnershipPoint.Offline]: { title: '離線使用', body: '沒有網路也能照常使用。' },
-      [OwnershipPoint.Languages]: { title: '{count} 種語言', body: '英文、日文、中文等等都支援。不管在哪種語言裡看到的單字，都能記下來。' },
+      [OwnershipPoint.Import]: { title: '從 Excel、Google 試算表、CSV 匯入', body: '整理在 Excel、Google 試算表或 CSV 檔案裡的單字，可以一次加進來。' },
+      [OwnershipPoint.Offline]: { title: '支援離線使用', body: '沒有網路也能照常使用。' },
+      [OwnershipPoint.Languages]: { title: '支援 {count} 種語言', body: '英文、日文、中文等等都支援。不管在哪種語言裡看到的單字，都能記下來。' },
       [OwnershipPoint.Backup]: {
         title: 'Google 雲端硬碟備份與同步',
         body: '按一下就能備份，手機和平板的單字本保持一致。',

@@ -5,15 +5,35 @@ const SYSTEM_FALLBACK = '-apple-system, BlinkMacSystemFont, system-ui, sans-seri
 
 export const fontFamily = `${PRETENDARD}, ${SYSTEM_FALLBACK}`;
 
+/** Pretendard로 못 그리는 언어의 글꼴(BaseLayout이 불러오는 @fontsource-variable 글꼴). 값은 CSS 글꼴 이름입니다. */
+export enum LocaleFont {
+  NotoSansSC = 'Noto Sans SC Variable',
+  NotoSansTC = 'Noto Sans TC Variable',
+  NotoSansThai = 'Noto Sans Thai Variable',
+}
+
+export interface LocaleFontSpec {
+  font: LocaleFont;
+  /** Pretendard보다 앞에 둘지. 뒤에 두면 Pretendard에 없는 글자만 채웁니다. */
+  beforePretendard: boolean;
+}
+
 /**
- * Pretendard로 못 그리는 언어의 글꼴(BaseLayout이 불러오는 @fontsource-variable 글꼴).
+ * 언어별로 더하는 글꼴. 웹 페이지와 빌드할 때 그리는 공유 미리보기 이미지가 함께 씁니다.
  * 중국어는 Pretendard의 한자가 한국 자형이라 중국어 글꼴을 앞에 두고, 태국어는 Pretendard에 없는 글자만 채웁니다.
  */
-export const localeFontFamilies: Partial<Record<Locale, string>> = {
-  [Locale.ZhHant]: `'Noto Sans TC Variable', ${fontFamily}`,
-  [Locale.ZhHans]: `'Noto Sans SC Variable', ${fontFamily}`,
-  [Locale.Th]: `${PRETENDARD}, 'Noto Sans Thai Variable', ${SYSTEM_FALLBACK}`,
+export const localeFonts: Partial<Record<Locale, LocaleFontSpec>> = {
+  [Locale.ZhHant]: { font: LocaleFont.NotoSansTC, beforePretendard: true },
+  [Locale.ZhHans]: { font: LocaleFont.NotoSansSC, beforePretendard: true },
+  [Locale.Th]: { font: LocaleFont.NotoSansThai, beforePretendard: false },
 };
+
+export const localeFontFamilies = Object.fromEntries(
+  Object.entries(localeFonts).map(([locale, { font, beforePretendard }]) => [
+    locale,
+    beforePretendard ? `'${font}', ${fontFamily}` : `${PRETENDARD}, '${font}', ${SYSTEM_FALLBACK}`,
+  ]),
+) as Partial<Record<Locale, string>>;
 
 export enum FontWeight {
   Regular = 400,

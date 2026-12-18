@@ -1,4 +1,4 @@
-import { THEME_ATTRIBUTE, THEME_ONLY_ATTRIBUTE } from '../theme/theme-preference';
+import { THEME_ATTRIBUTE } from '../theme/theme-preference';
 import { borderWidth } from './border';
 import { layout } from './layout';
 import { durations, easings } from './motion';
@@ -58,23 +58,6 @@ function staticDeclarations(): Declarations {
   };
 }
 
-/** `data-theme-only` 요소를 지금 테마가 아닐 때 숨깁니다. 테마는 가장 가까운 `data-theme` 조상이 아니라 문서 기준입니다. */
-function themeOnlyRules(): string {
-  const modes = Object.values(ThemeMode);
-  const only = (mode: ThemeMode): string => `[${THEME_ONLY_ATTRIBUTE}="${mode}"]`;
-  const hidden = { display: 'none' };
-  const byAttribute = modes.flatMap((current) =>
-    modes.filter((other) => other !== current).map((other) => block(`:root${themeSelector(current)} ${only(other)}`, hidden)),
-  );
-  // JS가 꺼져 있어 data-theme가 없을 때는 시스템 설정을 따릅니다.
-  const noAttribute = `:root:not([${THEME_ATTRIBUTE}])`;
-  return [
-    ...byAttribute,
-    `@media not (prefers-color-scheme: dark) {\n${block(`${noAttribute} ${only(ThemeMode.Dark)}`, hidden)}\n}`,
-    `@media (prefers-color-scheme: dark) {\n${block(`${noAttribute} ${only(ThemeMode.Light)}`, hidden)}\n}`,
-  ].join('\n');
-}
-
 function textClasses(): string {
   return (Object.keys(textStyles) as TextStyle[])
     .map((style) =>
@@ -104,7 +87,6 @@ export function buildDesignTokensCss(): string {
     // JS가 꺼져 있어 data-theme가 없을 때는 시스템 설정을 따릅니다.
     `@media (prefers-color-scheme: dark) {\n${block(`:root:not([${THEME_ATTRIBUTE}])`, themeDeclarations(ThemeMode.Dark))}\n}`,
     `@media (prefers-reduced-motion: reduce) {\n${block(':root', Object.fromEntries(Object.keys(durations).map((key) => [`--motion-duration-${key}`, '0ms'])))}\n}`,
-    themeOnlyRules(),
     localeFontRules(),
     textClasses(),
   ].join('\n\n');
