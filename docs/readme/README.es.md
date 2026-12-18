@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://vocat.devstory.co.kr/es/"><img src=".github/readme/og/es.png" alt="VoCat - Tu propio vocabulario" width="100%"></a>
+  <a href="https://vocat.devstory.co.kr/es/"><img src="../../.github/readme/og/es.png" alt="VoCat - Tu propio vocabulario" width="100%"></a>
 </p>
 
 <p align="center">
@@ -7,7 +7,7 @@
   <a href="https://play.google.com/store/apps/details?id=kr.co.devstory.vocat"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/es_badge_web_generic.png" alt="Disponible en Google Play" height="71" align="middle"></a>
 </p>
 
-<p align="center"><a href="README.ko.md">한국어</a> · <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a> · Español · <a href="README.zh-hant.md">繁體中文</a> · <a href="README.uk.md">Українська</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.pt.md">Português</a> · <a href="README.zh-hans.md">简体中文</a> · <a href="README.th.md">ไทย</a></p>
+<p align="center"><a href="README.ko.md">한국어</a> · <a href="../../README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a> · Español · <a href="README.zh-hant.md">繁體中文</a> · <a href="README.uk.md">Українська</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.pt.md">Português</a> · <a href="README.zh-hans.md">简体中文</a> · <a href="README.th.md">ไทย</a></p>
 
 # VoCat - Tu propio vocabulario
 

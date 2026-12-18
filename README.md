@@ -7,7 +7,7 @@
   <a href="https://play.google.com/store/apps/details?id=kr.co.devstory.vocat"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="71" align="middle"></a>
 </p>
 
-<p align="center"><a href="README.ko.md">한국어</a> · English · <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.es.md">Español</a> · <a href="README.zh-hant.md">繁體中文</a> · <a href="README.uk.md">Українська</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.pt.md">Português</a> · <a href="README.zh-hans.md">简体中文</a> · <a href="README.th.md">ไทย</a></p>
+<p align="center"><a href="docs/readme/README.ko.md">한국어</a> · English · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.vi.md">Tiếng Việt</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.zh-hant.md">繁體中文</a> · <a href="docs/readme/README.uk.md">Українська</a> · <a href="docs/readme/README.id.md">Bahasa Indonesia</a> · <a href="docs/readme/README.tr.md">Türkçe</a> · <a href="docs/readme/README.pt.md">Português</a> · <a href="docs/readme/README.zh-hans.md">简体中文</a> · <a href="docs/readme/README.th.md">ไทย</a></p>
 
 # VoCat - My Own Vocabulary
 
