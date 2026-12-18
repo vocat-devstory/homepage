@@ -1,7 +1,7 @@
 ---
 /** 리뷰 벽의 카드 한 장 */
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
-import type { Review } from '../../domain/review';
+import { maskAuthor, type Review } from '../../domain/review';
 
 interface Props {
   /** 리뷰를 쓴 언어의 BCP 47 태그 */
@@ -22,7 +22,7 @@ const { lang, review, copy = false } = Astro.props;
       <p class:list={['review-body', textClass(TextStyle.Body)]}>{review.body}</p>
     </blockquote>
     <figcaption class:list={['author', textClass(TextStyle.Caption)]}>
-      <span class="author-name">{review.author}</span>
+      <span class="author-name">{maskAuthor(review.author)}</span>
     </figcaption>
   </figure>
 </li>
