@@ -122,10 +122,9 @@ export const pt: LandingMessages = {
     },
   },
   features: {
-    title: 'Um pouco por dia, sem parar.',
     items: {
       [AppScreen.Calendar]: {
-        title: 'Cada palavra vai para um calendário.',
+        title: 'Um pouco por dia, e cada palavra vai para um calendário.',
         body: 'Toque em um dia para ver as palavras adicionadas nele ou fazer um teste só com elas.',
         screenAlt: 'Um calendário de dezembro com o número de palavras de cada dia e as palavras adicionadas no dia 13',
       },

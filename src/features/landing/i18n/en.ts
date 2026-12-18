@@ -123,10 +123,9 @@ export const en: LandingMessages = {
     },
   },
   features: {
-    title: 'A little every day, without falling off.',
     items: {
       [AppScreen.Calendar]: {
-        title: 'Every word lands on a calendar.',
+        title: 'A little every day, and every word lands on a calendar.',
         body: 'Tap a day to see the words you added then, or start a quiz with just those words.',
         screenAlt: 'A December calendar with word counts on each day and the words added on the 11th',
       },

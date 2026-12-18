@@ -122,10 +122,9 @@ export const zhHans: LandingMessages = {
     },
   },
   features: {
-    title: '每天一点点，不间断。',
     items: {
       [AppScreen.Calendar]: {
-        title: '学过的日子都记在日历上。',
+        title: '每天一点点，学过的日子都记在日历上。',
         body: '点一下日期就能看到当天添加的单词，也能只用那天的单词做测验。',
         screenAlt: '12 月的日历上标着每天添加的单词数，并列出 13 日添加的单词',
       },

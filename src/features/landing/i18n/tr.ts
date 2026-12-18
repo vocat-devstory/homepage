@@ -123,10 +123,9 @@ export const tr: LandingMessages = {
     },
   },
   features: {
-    title: 'Her gün biraz, ara vermeden.',
     items: {
       [AppScreen.Calendar]: {
-        title: 'Her kelime takvime işlenir.',
+        title: 'Her gün biraz, her kelime takvime işlenir.',
         body: 'Bir güne dokun, o gün eklediğin kelimeleri gör ya da sadece onlarla test çöz.',
         screenAlt: 'Her günde eklenen kelime sayısını ve 13’ünde eklenen kelimeleri gösteren bir aralık takvimi',
       },

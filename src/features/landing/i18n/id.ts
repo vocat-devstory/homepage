@@ -122,10 +122,9 @@ export const id: LandingMessages = {
     },
   },
   features: {
-    title: 'Sedikit tiap hari, tanpa putus.',
     items: {
       [AppScreen.Calendar]: {
-        title: 'Hari belajarmu tercatat di kalender.',
+        title: 'Sedikit tiap hari, dan hari belajarmu tercatat di kalender.',
         body: 'Ketuk tanggal untuk melihat kata yang ditambahkan hari itu, atau kerjakan kuis dengan kata-kata itu saja.',
         screenAlt: 'Kalender Desember dengan jumlah kata tiap hari dan daftar kata yang ditambahkan tanggal 13',
       },

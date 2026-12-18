@@ -122,10 +122,9 @@ export const es: LandingMessages = {
     },
   },
   features: {
-    title: 'Un poco cada día, sin cortar la racha.',
     items: {
       [AppScreen.Calendar]: {
-        title: 'Cada palabra queda en un calendario.',
+        title: 'Un poco cada día, y cada palabra queda en un calendario.',
         body: 'Toca un día para ver las palabras que añadiste o para hacer una prueba solo con ellas.',
         screenAlt: 'Un calendario de diciembre con el número de palabras de cada día y las palabras añadidas el día 13',
       },

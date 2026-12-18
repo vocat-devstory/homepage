@@ -28,13 +28,12 @@ const { locale, messages } = Astro.props;
   {...trackSectionAttrs(TrackSection.Features)}
 >
   <Container>
-    <h2 class:list={['title', textClass(TextStyle.H1)]} {...revealAttrs()}><Clauses text={messages.title} /></h2>
     <ol class="steps" data-feature-steps>
       {
         featureScreens.map((screen, index) => (
           <li class:list={['step', { 'is-active': index === 0 }]} data-feature-step>
             <div class="copy" data-feature-copy>
-              <h3 class={textClass(TextStyle.H2)} {...revealAttrs()}><Clauses text={messages.items[screen].title} /></h3>
+              <h2 class:list={['heading', textClass(TextStyle.H1)]} {...revealAttrs()}><Clauses text={messages.items[screen].title} /></h2>
               <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.items[screen].body}</p>
             </div>
             <div class="device">
@@ -92,14 +91,14 @@ const { locale, messages } = Astro.props;
     padding-block: var(--space-24);
   }
 
-  .title {
+  .heading {
     max-width: 16em;
   }
 
   .steps {
     display: grid;
     gap: var(--space-20);
-    margin: var(--space-16) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -131,7 +130,6 @@ const { locale, messages } = Astro.props;
       grid-template-columns: minmax(0, 1fr) var(--phone-width);
       column-gap: var(--space-16);
       row-gap: 0;
-      margin-top: var(--space-8);
     }
 
     :global(:root[data-reveal-ready]) .step {

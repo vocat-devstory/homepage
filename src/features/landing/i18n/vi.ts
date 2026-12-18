@@ -122,10 +122,9 @@ export const vi: LandingMessages = {
     },
   },
   features: {
-    title: 'Mỗi ngày một chút, không đứt quãng.',
     items: {
       [AppScreen.Calendar]: {
-        title: 'Ngày học được ghi lên lịch.',
+        title: 'Mỗi ngày một chút, ngày học được ghi lên lịch.',
         body: 'Chạm vào một ngày để xem từ đã thêm hôm đó, hoặc làm bài ôn chỉ với những từ ấy.',
         screenAlt: 'Lịch tháng 12 hiện số từ đã thêm mỗi ngày và danh sách từ thêm vào ngày 13',
       },

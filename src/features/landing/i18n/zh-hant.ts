@@ -122,10 +122,9 @@ export const zhHant: LandingMessages = {
     },
   },
   features: {
-    title: '每天一點點，不中斷。',
     items: {
       [AppScreen.Calendar]: {
-        title: '學過的日子都留在月曆上。',
+        title: '每天一點點，學過的日子都留在月曆上。',
         body: '點一下日期就能看到當天加入的單字，也能只用那天的單字做測驗。',
         screenAlt: '12 月的月曆上標示每天加入的單字數，並列出 13 日加入的單字',
       },

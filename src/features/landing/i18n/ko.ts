@@ -122,10 +122,9 @@ export const ko: LandingMessages = {
     },
   },
   features: {
-    title: '매일 조금씩, 끊기지 않게.',
     items: {
       [AppScreen.Calendar]: {
-        title: '외운 날이 달력에 쌓여요.',
+        title: '매일 조금씩, 외운 날이 달력에 쌓여요.',
         body: '날짜를 누르면 그날 넣은 단어가 나와요. 그날 단어만 골라 퀴즈를 풀 수도 있어요.',
         screenAlt: '12월 달력에 날마다 넣은 단어 수가 표시되고, 11일에 넣은 단어 목록이 보이는 화면',
       },

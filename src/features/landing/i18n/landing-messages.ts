@@ -107,7 +107,6 @@ export interface LandingMessages {
   };
   /** 앱 화면과 설명을 번갈아 놓는 기능 소개 */
   features: {
-    title: string;
     items: Record<FeatureScreen, { title: string; body: string; screenAlt: string }>;
   };
   reviews: {
