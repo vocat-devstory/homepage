@@ -45,6 +45,7 @@ export const zhHans: LandingMessages = {
   quiz: {
     title: '做各种测验，单词自然就记住了。',
     body: '翻卡片、从选项里挑、自己拼写，或者只是听都行。之后还能只重做答错的单词。',
+    tryHint: '点击亲自试一试。',
     modes: {
       [QuizMode.Flashcard]: { name: '闪卡', description: '一张张翻卡，把认识和不认识的单词分开。' },
       [QuizMode.MultipleChoice]: { name: '选择题', description: '从四个选项中选出正确的单词。' },

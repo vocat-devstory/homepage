@@ -45,6 +45,7 @@ export const zhHant: LandingMessages = {
   quiz: {
     title: '做各種測驗，單字自然就記住了。',
     body: '翻卡片、從選項中挑、自己拼出來，或者只用聽的都可以。之後還能只重做答錯的單字。',
+    tryHint: '點擊親自試試看。',
     modes: {
       [QuizMode.Flashcard]: { name: '單字卡', description: '一張張翻卡，分出會的和不會的單字。' },
       [QuizMode.MultipleChoice]: { name: '選擇題', description: '從四個選項中選出正確的單字。' },

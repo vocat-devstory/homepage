@@ -45,6 +45,7 @@ export const tr: LandingMessages = {
   quiz: {
     title: 'Farklı testler çözdükçe kelimeler akılda kalır.',
     body: 'Kart çevir, şıklardan seç, kendin yaz ya da sadece dinle. Sonra yalnızca yanlış yaptığın kelimeleri tekrar çöz.',
+    tryHint: 'Tıklayıp kendin dene.',
     modes: {
       [QuizMode.Flashcard]: { name: 'Hafıza kartları', description: 'Kartları çevir, bildiğin ve bilmediğin kelimeleri ayır.' },
       [QuizMode.MultipleChoice]: { name: 'Çoktan seçmeli', description: 'Dört şık arasından doğru kelimeyi seç.' },

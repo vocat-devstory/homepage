@@ -45,6 +45,7 @@ export const en: LandingMessages = {
   quiz: {
     title: 'Keep taking different quizzes, and the words stick.',
     body: 'Flip cards, pick from choices, spell it out, or just listen. Then retry only the words you missed.',
+    tryHint: 'Click to try it yourself.',
     modes: {
       [QuizMode.Flashcard]: { name: 'Flashcards', description: 'Flip through cards and sort what you know from what you don’t.' },
       [QuizMode.MultipleChoice]: { name: 'Multiple choice', description: 'Pick the right word from four options.' },

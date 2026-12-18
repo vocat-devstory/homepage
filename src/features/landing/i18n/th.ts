@@ -45,6 +45,7 @@ export const th: LandingMessages = {
   quiz: {
     title: 'ทำแบบทดสอบหลาย ๆ แบบ แล้วจะจำได้เอง',
     body: 'พลิกการ์ด เลือกคำตอบ เขียนเอง หรือแค่ฟังก็ได้ แล้วค่อยทำใหม่เฉพาะคำที่ผิด',
+    tryHint: 'คลิกเพื่อลองใช้ด้วยตัวเอง',
     modes: {
       [QuizMode.Flashcard]: { name: 'แฟลชการ์ด', description: 'พลิกการ์ดทีละใบ แยกคำที่รู้กับคำที่ไม่รู้' },
       [QuizMode.MultipleChoice]: { name: 'ปรนัย', description: 'เลือกคำที่ถูกจากสี่ตัวเลือก' },

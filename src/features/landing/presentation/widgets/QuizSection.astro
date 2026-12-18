@@ -58,12 +58,16 @@ const panelAttributes = (mode: QuizMode) => ({
             >
               <span class:list={['tab-name', textClass(TextStyle.H3)]}>{messages.modes[mode].name}</span>
               <span class:list={['tab-description', textClass(TextStyle.Body)]}>{messages.modes[mode].description}</span>
+              <svg class="tab-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 6 6 6-6 6"></path>
+              </svg>
             </button>
           ))
         }
       </div>
 
       <div class="device" {...revealAttrs()}>
+        <p class:list={['try-hint', textClass(TextStyle.Caption)]}>{messages.tryHint}</p>
         <PhoneFrame>
           <QuizApp locale={locale} messages={messages.app} panelAttributes={panelAttributes} />
         </PhoneFrame>
@@ -150,7 +154,10 @@ const panelAttributes = (mode: QuizMode) => ({
 
   .tab {
     display: grid;
-    gap: var(--space-1);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    align-items: center;
     padding: var(--space-4) 0;
     border: 0;
     border-bottom: var(--border-width) solid var(--color-divider);
@@ -184,11 +191,31 @@ const panelAttributes = (mode: QuizMode) => ({
   }
 
   .tab-description {
+    grid-column: 1;
     color: inherit;
+  }
+
+  /* 고를 수 있다는 표시. 이름과 설명 오른쪽 가운데에 둡니다. */
+  .tab-chevron {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .device {
     width: 100%;
+  }
+
+  .try-hint {
+    margin-bottom: var(--space-4);
+    color: var(--color-hint);
+    text-align: center;
   }
 
   @media (max-width: 880px) {

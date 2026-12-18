@@ -45,6 +45,7 @@ export const pt: LandingMessages = {
   quiz: {
     title: 'Faça testes variados e as palavras ficam.',
     body: 'Vire cartões, escolha entre alternativas, escreva você mesmo ou só escute. Depois refaça só as palavras que errou.',
+    tryHint: 'Clique para experimentar você mesmo.',
     modes: {
       [QuizMode.Flashcard]: { name: 'Flashcards', description: 'Vire os cartões e separe as palavras que você sabe das que não sabe.' },
       [QuizMode.MultipleChoice]: { name: 'Múltipla escolha', description: 'Escolha a palavra certa entre quatro alternativas.' },

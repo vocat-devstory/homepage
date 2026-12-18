@@ -45,6 +45,7 @@ export const ko: LandingMessages = {
   quiz: {
     title: '다양한 퀴즈를 풀다 보면 외워져요.',
     body: '카드를 넘기고, 보기에서 고르고, 직접 써 보고, 듣기만 해도 돼요. 틀린 단어만 모아 다시 풀 수 있어요.',
+    tryHint: '클릭하여 직접 사용해 보세요.',
     modes: {
       [QuizMode.Flashcard]: { name: '플래시카드', description: '카드를 넘기며 아는 단어와 모르는 단어를 나눠요.' },
       [QuizMode.MultipleChoice]: { name: '객관식', description: '보기 네 개 가운데 맞는 단어를 골라요.' },

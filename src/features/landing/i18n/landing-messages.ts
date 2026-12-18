@@ -57,6 +57,8 @@ export interface LandingMessages {
   quiz: {
     title: string;
     body: string;
+    /** 폰 아래 안내. 폰 안 화면이 그림이 아니라 직접 눌러 볼 수 있다는 것 */
+    tryHint: string;
     modes: Record<QuizMode, { name: string; description: string }>;
     /** 폰에 그린 앱 화면. 앱에도 있는 문구는 앱(intl_<언어>.arb)과 같게 씁니다. */
     app: {

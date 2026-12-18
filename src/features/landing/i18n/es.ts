@@ -45,6 +45,7 @@ export const es: LandingMessages = {
   quiz: {
     title: 'Haz pruebas distintas y las palabras se te quedan.',
     body: 'Pasa tarjetas, elige entre opciones, escríbela tú o simplemente escucha. Luego repite solo las que fallaste.',
+    tryHint: 'Haz clic para probarlo tú mismo.',
     modes: {
       [QuizMode.Flashcard]: { name: 'Tarjetas', description: 'Pasa las tarjetas y separa las palabras que sabes de las que no.' },
       [QuizMode.MultipleChoice]: { name: 'Opción múltiple', description: 'Elige la palabra correcta entre cuatro opciones.' },

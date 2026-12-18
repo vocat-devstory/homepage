@@ -45,6 +45,7 @@ export const vi: LandingMessages = {
   quiz: {
     title: 'Làm đủ kiểu bài ôn, từ sẽ tự vào đầu.',
     body: 'Lật thẻ, chọn đáp án, tự viết ra hay chỉ cần nghe. Sau đó làm lại riêng những từ bị sai.',
+    tryHint: 'Nhấn để tự dùng thử.',
     modes: {
       [QuizMode.Flashcard]: { name: 'Thẻ ghi nhớ', description: 'Lật từng thẻ và tách từ đã biết khỏi từ chưa biết.' },
       [QuizMode.MultipleChoice]: { name: 'Trắc nghiệm', description: 'Chọn từ đúng trong bốn đáp án.' },

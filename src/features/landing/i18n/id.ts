@@ -45,6 +45,7 @@ export const id: LandingMessages = {
   quiz: {
     title: 'Kerjakan berbagai kuis, kata-katanya pun nempel.',
     body: 'Balik kartu, pilih jawaban, tulis sendiri, atau cukup dengarkan. Lalu ulangi hanya kata yang salah.',
+    tryHint: 'Klik untuk mencobanya sendiri.',
     modes: {
       [QuizMode.Flashcard]: { name: 'Kartu flash', description: 'Balik kartu satu per satu dan pisahkan kata yang sudah dan belum kamu tahu.' },
       [QuizMode.MultipleChoice]: { name: 'Pilihan ganda', description: 'Pilih kata yang benar dari empat pilihan.' },
