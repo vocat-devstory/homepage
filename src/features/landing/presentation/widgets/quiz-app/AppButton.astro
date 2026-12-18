@@ -1,0 +1,100 @@
+---
+/**
+ * 앱 버튼(앱 Button). 아이콘을 가운데 두고, 누르는 동안 테두리와 아이콘이 누름 색으로 바뀝니다.
+ * 이름(label)을 주면 누를 수 있는 버튼이 되고(앱 툴팁 문구), 주지 않으면 모양만 같은 그림이 됩니다.
+ * 너비를 주지 않으면 앱처럼 아이콘 칸(42) 양옆에 테두리 두께를 더한 너비입니다.
+ * 아이콘 대신 다른 내용을 넣으려면 slot을 씁니다.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { AppColor, appColorVar, AppDimen, appDimens, BUTTON_BORDER_WIDTH, pt, type AppIcon } from './app-ui';
+import Icon from './Icon.astro';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'color'> {
+  icon?: AppIcon;
+  label?: string;
+  /** pt */
+  height?: number;
+  width?: number;
+  radius?: number;
+  iconSize?: number;
+  /** 주지 않으면 바깥에서 정한 `--button-base`, 그것도 없으면 앱 글자색 */
+  color?: AppColor;
+  pressedColor?: AppColor;
+  bordered?: boolean;
+  disabled?: boolean;
+}
+
+const {
+  icon,
+  label,
+  height = appDimens[AppDimen.ButtonHeight],
+  width,
+  radius = appDimens[AppDimen.ButtonRadius],
+  iconSize = appDimens[AppDimen.IconNormal],
+  color,
+  pressedColor = AppColor.Accent,
+  bordered = true,
+  disabled = false,
+  class: className,
+  type = 'button',
+  ...rest
+} = Astro.props;
+
+const borderWidth = bordered ? BUTTON_BORDER_WIDTH : 0;
+const style = {
+  '--button-width': pt(width ?? appDimens[AppDimen.ButtonHeight] + borderWidth * 2),
+  '--button-height': pt(height),
+  '--button-radius': pt(radius),
+  '--button-border': pt(borderWidth),
+  '--button-pressed': appColorVar(pressedColor),
+  '--icon-size': pt(iconSize),
+  ...(color && { '--button-base': appColorVar(color) }),
+};
+const classes = ['button', className];
+---
+
+{
+  label ? (
+    <button type={type} class:list={classes} style={style} aria-label={label} title={label} disabled={disabled} {...rest}>
+      <slot>{icon && <Icon icon={icon} />}</slot>
+    </button>
+  ) : (
+    <span class:list={classes} style={style} aria-hidden="true" data-disabled={disabled ? '' : undefined} {...rest}>
+      <slot>{icon && <Icon icon={icon} />}</slot>
+    </span>
+  )
+}
+
+<style>
+  .button {
+    --button-color: var(--button-base, var(--app-color-on-primary));
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--button-width);
+    height: var(--button-height);
+    padding: 0;
+    border: var(--button-border) solid var(--button-color);
+    border-radius: var(--button-radius);
+    background: var(--app-color-primary);
+    color: var(--button-color);
+    transition-property: color, border-color;
+    transition-duration: var(--app-click-duration);
+    transition-timing-function: ease-in-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button.button {
+    cursor: pointer;
+  }
+
+  button.button:active:not(:disabled) {
+    --button-color: var(--button-pressed);
+  }
+
+  .button:is(:disabled, [data-disabled]) {
+    --button-color: var(--app-color-disabled);
+    cursor: default;
+  }
+</style>

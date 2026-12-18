@@ -20,13 +20,13 @@ export const en: LandingMessages = {
     [Store.GooglePlay]: { action: 'Get it on', name: 'Google Play' },
   },
   hero: {
-    titleLines: ['Just write new words down.', 'We’ll show them again before you forget.'],
-    lead: 'Found a word you don’t know in class, in a book or on a show? Save it in VoCat. It keeps showing up in widgets and notifications, and VoCat asks you again right before you forget it.',
-    screenAlt: 'VoCat intro screen: desayuno fades line by line, then comes back highlighted, above the words “The word list that shows words again before you forget”',
+    titleLines: ['Keep seeing it, it sticks.', 'Your own word list'],
+    lead: 'Study efficiently, with no limit on words.',
+    screenAlt: 'VoCat intro screen: desayuno fades line by line, then comes back highlighted, above the words “We’ll show it again right before you forget”',
     banner: {
       word: 'desayuno',
       meaning: 'breakfast',
-      taglineLines: ['The word list that', 'shows words again', 'before you forget'],
+      taglineLines: ['We’ll show it again', 'right before you forget'],
     },
   },
   capture: {
@@ -46,7 +46,7 @@ export const en: LandingMessages = {
     screenAlt: 'The FSRS study history of desayuno, with recall for the word at 99%, meaning 93%, part of speech 91% and example 89%, each with its own next review, and the meaning row open to show a forgetting curve and the next review on Dec 20',
   },
   quiz: {
-    title: 'Take a quiz, and you’ll know if it stuck.',
+    title: 'Keep taking different quizzes, and the words stick.',
     body: 'Flip cards, pick from choices, spell it out, or just listen. Then retry only the words you missed.',
     modes: {
       [QuizMode.Flashcard]: { name: 'Flashcards', description: 'Flip through cards and sort what you know from what you don’t.' },
@@ -54,30 +54,31 @@ export const en: LandingMessages = {
       [QuizMode.Dictation]: { name: 'Dictation', description: 'See the meaning, type the spelling.' },
       [QuizMode.Blinker]: { name: 'Blinker', description: 'Words and meanings play on a loop, out loud. On the bus, at the gym.' },
     },
-    words: [
-      { word: 'mariposa', meaning: 'butterfly' },
-      { word: 'abrazo', meaning: 'hug' },
-      { word: 'ventana', meaning: 'window' },
-      { word: 'cumpleaños', meaning: 'birthday' },
-    ],
-    flashcard: {
-      flip: 'Tap to see the meaning',
-      know: 'I know it',
-      dontKnow: 'Not yet',
-    },
-    multipleChoice: {
-      prompt: 'Pick the word that matches.',
-    },
-    dictation: {
-      prompt: 'Type the word for this meaning.',
-      placeholder: 'Spanish word',
-      check: 'Check',
-      wrong: 'Answer: {answer}',
-      correct: 'Correct!',
-      next: 'Next word',
-    },
-    blinker: {
-      caption: 'Word and meaning take turns. In the app, they’re read aloud too.',
+    app: {
+      vocabulary: 'Everyday Spanish',
+      words: [
+        { word: 'mariposa', pos: 'noun', meanings: ['butterfly'] },
+        { word: 'abrazo', pos: 'noun', meanings: ['hug', 'embrace'] },
+        { word: 'ventana', pos: 'noun', meanings: ['window'] },
+        { word: 'cumpleaños', pos: 'noun', meanings: ['birthday'] },
+      ],
+      target: 'Word',
+      dictationHint: 'Please enter the Word.',
+      right: 'Right',
+      wrong: 'Wrong',
+      buttons: {
+        dontKnow: 'Unknown word',
+        know: 'Word you know',
+        rewind: 'Revert previous card',
+        previous: 'Move to back',
+        next: 'Move to next',
+        submit: 'Submit',
+        retry: 'Retry',
+        restart: 'Initialize Progress',
+        showAnswer: 'Show answer',
+        play: 'Play',
+        pause: 'Pause',
+      },
     },
   },
   glance: {
@@ -136,7 +137,6 @@ export const en: LandingMessages = {
   },
   reviews: {
     title: 'Don’t take our word for it.',
-    summary: '{count} reviews on the App Store and Google Play, averaging {average} stars',
   },
   closing: {
     title: 'Found a new word today? Write it down now.',

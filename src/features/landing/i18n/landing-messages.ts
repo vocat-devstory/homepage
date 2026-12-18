@@ -61,26 +61,32 @@ export interface LandingMessages {
     title: string;
     body: string;
     modes: Record<QuizMode, { name: string; description: string }>;
-    words: QuizWord[];
-    flashcard: {
-      flip: string;
-      know: string;
-      dontKnow: string;
-    };
-    multipleChoice: {
-      prompt: string;
-    };
-    dictation: {
-      prompt: string;
-      placeholder: string;
-      check: string;
-      /** {answer}: 정답 */
+    /** 폰에 그린 앱 화면. 앱에도 있는 문구는 앱(intl_<언어>.arb)과 같게 씁니다. */
+    app: {
+      /** 앱 바 제목에 나오는 단어장 이름 */
+      vocabulary: string;
+      words: QuizWord[];
+      /** 플래시카드가 묻는 항목 이름(앱 word) */
+      target: string;
+      /** 받아쓰기 입력 칸 안내(앱 quizViewDictationAnswerTextFormHint) */
+      dictationHint: string;
+      /** 맞음·틀림 표시(앱 rightAnswer, wrongAnswer) */
+      right: string;
       wrong: string;
-      correct: string;
-      next: string;
-    };
-    blinker: {
-      caption: string;
+      /** 화면 읽기 프로그램이 읽는 버튼 이름. 재생과 일시 정지 말고는 앱 툴팁 문구입니다. */
+      buttons: {
+        dontKnow: string;
+        know: string;
+        rewind: string;
+        previous: string;
+        next: string;
+        submit: string;
+        retry: string;
+        restart: string;
+        showAnswer: string;
+        play: string;
+        pause: string;
+      };
     };
   };
   /** 위젯, 잠금화면, 단어 알림처럼 앱 밖에서 단어를 보여주는 기능 */
@@ -101,8 +107,6 @@ export interface LandingMessages {
   };
   reviews: {
     title: string;
-    /** {count}: 리뷰 수, {average}: 평균 별점 */
-    summary: string;
   };
   closing: {
     title: string;

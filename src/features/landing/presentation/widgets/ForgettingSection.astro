@@ -144,6 +144,7 @@ const intervals = reviewIntervals(REVIEW_COUNT);
 
   /* 화면에 들어오면 구간이 왼쪽부터 그어지고 점이 찍힙니다. */
   :global(:root[data-reveal-ready]) .timeline:not(:global(.is-revealed)) .segment {
+    opacity: 0;
     transform: scaleX(0);
   }
 

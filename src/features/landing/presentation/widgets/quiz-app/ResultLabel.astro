@@ -1,0 +1,46 @@
+---
+/**
+ * 맞음·틀림 딱지(앱 MultipleChoiceLabel, DictationLabel). 살짝 기울어진 작은 칸에 글자를 칸에 맞춰 줄여 넣습니다(FIT_ATTRIBUTE).
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { AnswerResult, FIT_ATTRIBUTE } from './app-behavior';
+
+interface Props extends HTMLAttributes<'span'> {
+  result: AnswerResult;
+  text: string;
+}
+
+const { result, text, ...rest } = Astro.props;
+---
+
+<span class="label" data-result={result} {...rest}>
+  <span class="text" {...{ [FIT_ATTRIBUTE]: '' }}>{text}</span>
+</span>
+
+<style>
+  .label {
+    --label-color: var(--app-color-success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(50 * var(--pt));
+    height: calc(25 * var(--pt));
+    padding: calc(2 * var(--pt)) calc(4 * var(--pt));
+    border: calc(1.5 * var(--pt)) solid var(--label-color);
+    border-radius: calc(4 * var(--pt));
+    background: var(--app-color-primary);
+    color: var(--label-color);
+    rotate: -10deg;
+  }
+
+  .label[data-result='wrong'] {
+    --label-color: var(--app-color-accent);
+  }
+
+  .text {
+    flex: none;
+    font-size: var(--app-text-h7);
+    white-space: nowrap;
+    scale: var(--fit, 1);
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+/**
+ * 문제 칸(앱 QuizContent). 단어, 품사, 뜻 칩을 가운데에 쌓습니다. 묻는 항목이 단어라서 처음에는 뜻만 보이고,
+ * 맨 바깥 요소에 ANSWER_SHOWN_ATTRIBUTE가 붙으면 단어와 품사도 보입니다.
+ * 단어에 `data-result`가 붙으면 맞음·틀림 색, 단어나 뜻에 SPEAKING_ATTRIBUTE가 붙으면 읽는 중 색이 됩니다.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { QuizWord } from '../../../domain/quiz-mode';
+
+interface Props extends HTMLAttributes<'div'> {
+  word: QuizWord;
+}
+
+const { word, ...rest } = Astro.props;
+---
+
+<div class="content" data-quiz-content {...rest}>
+  <p class="word" data-word>{word.word}</p>
+  <div class="chips">
+    <span class="pos">{word.pos}</span>
+    {word.meanings.map((meaning) => <span class="meaning" data-meaning>{meaning}</span>)}
+  </div>
+</div>
+
+<style>
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .content:not([data-answer-shown]) :is(.word, .pos) {
+    display: none;
+  }
+
+  .word {
+    font-size: var(--app-text-h2);
+    font-weight: var(--app-weight-bold);
+    line-height: var(--app-typo-height);
+    text-align: center;
+  }
+
+  :is(.word, .meaning)[data-speaking],
+  .word[data-result='right'] {
+    color: var(--app-color-success);
+  }
+
+  .word[data-result='wrong'] {
+    color: var(--app-color-accent);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--app-wrap-run-spacing) var(--app-wrap-spacing);
+    padding-top: calc(16 * var(--pt));
+  }
+
+  .pos,
+  .meaning {
+    border: var(--pt) solid;
+    border-radius: var(--app-select-chip-radius);
+    background: var(--app-color-primary);
+    font-size: var(--app-text-h5);
+  }
+
+  .pos {
+    padding: calc(8 * var(--pt));
+    border-color: color-mix(in srgb, var(--app-color-info) 25%, transparent);
+    color: var(--app-color-info);
+    font-weight: var(--app-weight-bold);
+  }
+
+  /* 앱 칩은 오른쪽 여백 대신 기본 글자(body2)로 빈칸 두 개를 붙입니다. */
+  .meaning {
+    padding: calc(8 * var(--pt)) 0 calc(8 * var(--pt)) calc(8 * var(--pt));
+    border-color: var(--app-color-divider);
+  }
+
+  .meaning::after {
+    content: '  ';
+    font-size: var(--app-text-body2);
+    line-height: 0;
+    white-space: pre;
+  }
+</style>

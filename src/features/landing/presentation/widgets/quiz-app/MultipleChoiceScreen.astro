@@ -1,0 +1,322 @@
+---
+/**
+ * 객관식 화면(앱 MultipleChoiceStarted, 광고 없는 배치). 뜻을 보고 보기 네 단어 가운데 하나를 고릅니다.
+ * 틀린 보기는 분홍 테두리에 오답 딱지가 붙고 다른 보기를 더 고를 수 있습니다. 맞히면 답이 다 보이고 잠시 뒤 다음 문제로 넘어갑니다.
+ * 답이 나온 뒤 보기를 한 번 더 누르면 바로 넘어갑니다. 마지막 문제 다음은 처음부터 다시 풉니다.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { LandingMessages } from '../../../i18n';
+import AppButton from './AppButton.astro';
+import AppScaffold from './AppScaffold.astro';
+import { AnswerResult, ChoiceState } from './app-behavior';
+import { AppColor, appColorVar, AppDimen, appDimens, AppIcon } from './app-ui';
+import PawButton from './PawButton.astro';
+import QuizContent from './QuizContent.astro';
+import ResultLabel from './ResultLabel.astro';
+
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
+  messages: LandingMessages['quiz']['app'];
+}
+
+const { messages, ...rest } = Astro.props;
+const { words, buttons } = messages;
+const radius = appDimens[AppDimen.QuizButtonRadius];
+
+/** 문제마다 보기 순서가 달라지도록, 나머지 단어를 문제 번호만큼 돌린 뒤 정답을 끼워 넣습니다. */
+const choicesOf = (answer: number): number[] => {
+  const others = words.map((_, index) => index).filter((index) => index !== answer);
+  const rotated = [...others.slice(answer % others.length), ...others.slice(0, answer % others.length)];
+  rotated.splice((answer * 3 + 1) % words.length, 0, answer);
+  return rotated;
+};
+---
+
+<AppScaffold title={messages.vocabulary} data-multiple-choice {...rest}>
+  <div class="layout">
+    <div class="quiz-area">
+      {
+        words.map((word, index) => (
+          <div class="question" data-choice-question data-current={index === 0 ? '' : undefined}>
+            <span class="index">
+              {index + 1}/{words.length}
+            </span>
+            <div class="content">
+              <QuizContent word={word} />
+            </div>
+          </div>
+        ))
+      }
+      <span class="mark">
+        <PawButton size={appDimens[AppDimen.IconSuper]} />
+      </span>
+    </div>
+
+    <div class="options">
+      {
+        words.map((_, answer) => (
+          <div class="group" data-choice-group data-current={answer === 0 ? '' : undefined}>
+            {choicesOf(answer).map((choice) => {
+              const word = words[choice]!;
+              const isAnswer = choice === answer;
+              return (
+                <button
+                  type="button"
+                  class="tile"
+                  data-state={ChoiceState.Selectable}
+                  data-choice
+                  data-choice-answer={isAnswer ? '' : undefined}
+                >
+                  <span class="tile-box">
+                    <span class="choice">{word.word}</span>
+                    <span class="choice-meanings"><span class="slash">{'  /  '}</span>{word.meanings.map((meaning, at) => <>{at > 0 && <span class="splitter">.</span>}{meaning}</>)}</span>
+                  </span>
+                  <span class="tile-label">
+                    <ResultLabel
+                      result={isAnswer ? AnswerResult.Right : AnswerResult.Wrong}
+                      text={isAnswer ? messages.right : messages.wrong}
+                    />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="buttons">
+      <PawButton size={appDimens[AppDimen.ButtonHeight]} borderColor={appColorVar(AppColor.Unmark)} />
+      <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} disabled data-choice-previous />
+      <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} data-choice-next />
+      <AppButton icon={AppIcon.Speak} radius={radius} />
+    </div>
+  </div>
+</AppScaffold>
+
+<script>
+  import { ANSWER_SHOWN_ATTRIBUTE, appTimings, ChoiceState, CURRENT_ATTRIBUTE } from './app-behavior';
+
+  const SELECTED_ATTRIBUTE = 'data-selected';
+
+  document.querySelectorAll<HTMLElement>('[data-multiple-choice]').forEach((screen) => {
+    const questions = [...screen.querySelectorAll<HTMLElement>('[data-choice-question]')];
+    const groups = [...screen.querySelectorAll<HTMLElement>('[data-choice-group]')];
+    const previous = screen.querySelector<HTMLButtonElement>('[data-choice-previous]')!;
+    const next = screen.querySelector<HTMLButtonElement>('[data-choice-next]')!;
+    const tilesOf = (group: HTMLElement) => [...group.querySelectorAll<HTMLElement>('[data-choice]')];
+    const isDone = (group: HTMLElement) => group.querySelector(`[data-choice-answer][${SELECTED_ATTRIBUTE}]`) !== null;
+    let index = 0;
+    let autoNextTimer = 0;
+
+    /** 고른 보기와 정답 여부로 보기마다 상태를 정합니다(앱 MultipleChoiceTile.tileCondition). */
+    const render = () => {
+      questions.forEach((question, at) => question.toggleAttribute(CURRENT_ATTRIBUTE, at === index));
+      groups.forEach((group, at) => group.toggleAttribute(CURRENT_ATTRIBUTE, at === index));
+      previous.disabled = index === 0;
+      const group = groups[index]!;
+      const isQuizDone = isDone(group);
+      questions[index]!.querySelector('[data-quiz-content]')?.toggleAttribute(ANSWER_SHOWN_ATTRIBUTE, isQuizDone);
+      tilesOf(group).forEach((tile) => {
+        const isSelected = tile.hasAttribute(SELECTED_ATTRIBUTE);
+        tile.dataset.state =
+          !isSelected && !isQuizDone
+            ? ChoiceState.Selectable
+            : tile.hasAttribute('data-choice-answer')
+              ? ChoiceState.Right
+              : isSelected
+                ? ChoiceState.Wrong
+                : ChoiceState.NotSelected;
+        tile.toggleAttribute(ANSWER_SHOWN_ATTRIBUTE, isSelected || isQuizDone);
+      });
+    };
+
+    const go = (target: number) => {
+      window.clearTimeout(autoNextTimer);
+      const hadFocus = groups[index]!.contains(document.activeElement);
+      // 마지막 문제 다음은 처음부터 다시 풉니다.
+      if (target >= groups.length) {
+        groups.forEach((group) => tilesOf(group).forEach((tile) => tile.removeAttribute(SELECTED_ATTRIBUTE)));
+        index = 0;
+      } else {
+        index = Math.max(0, target);
+      }
+      render();
+      if (hadFocus) tilesOf(groups[index]!)[0]?.focus({ preventScroll: true });
+    };
+
+    groups.forEach((group) =>
+      tilesOf(group).forEach((tile) =>
+        tile.addEventListener('click', () => {
+          if (isDone(group)) {
+            go(index + 1);
+            return;
+          }
+          if (tile.hasAttribute(SELECTED_ATTRIBUTE)) return;
+          tile.setAttribute(SELECTED_ATTRIBUTE, '');
+          render();
+          if (isDone(group)) autoNextTimer = window.setTimeout(() => go(index + 1), appTimings.autoNext);
+        }),
+      ),
+    );
+    previous.addEventListener('click', () => go(index - 1));
+    next.addEventListener('click', () => go(index + 1));
+  });
+</script>
+
+<style>
+  .layout {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .quiz-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .question {
+    position: absolute;
+    inset: 0;
+  }
+
+  .question:not([data-current]),
+  .group:not([data-current]) {
+    visibility: hidden;
+  }
+
+  .index {
+    position: absolute;
+    top: var(--app-quiz-header-top);
+    left: var(--app-quiz-header-side);
+    color: var(--app-color-hint);
+    font-size: var(--app-text-h7);
+  }
+
+  .content {
+    position: absolute;
+    inset: 0 var(--app-quiz-side-padding);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: calc(var(--app-button-height) / 2);
+    overflow: hidden;
+  }
+
+  .mark {
+    position: absolute;
+    top: var(--app-quiz-header-top);
+    right: var(--app-quiz-header-side);
+  }
+
+  .options {
+    display: grid;
+    padding-inline: var(--app-side-padding);
+  }
+
+  .group {
+    display: flex;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    gap: var(--app-wrap-run-spacing);
+  }
+
+  .tile {
+    --tile-color: var(--app-color-on-primary);
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tile[data-state='right'] {
+    --tile-color: var(--app-color-success);
+  }
+
+  .tile[data-state='wrong'] {
+    --tile-color: var(--app-color-accent);
+  }
+
+  .tile[data-state='not-selected'] {
+    --tile-color: var(--app-color-hint);
+  }
+
+  /* 누르는 동안 테두리와 글자가 반투명해집니다. */
+  .tile[data-state='selectable']:active {
+    --tile-paint: color-mix(in srgb, var(--tile-color) 50%, transparent);
+  }
+
+  .tile-box {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border: var(--pt) solid var(--tile-paint, var(--tile-color));
+    border-radius: var(--app-button-radius);
+    background: var(--app-color-primary);
+    color: var(--tile-paint, var(--tile-color));
+    white-space: nowrap;
+    transition-property: color, border-color;
+    transition-duration: var(--app-click-duration);
+  }
+
+  .tile-box::after {
+    content: '';
+    flex: none;
+    width: var(--app-side-padding);
+  }
+
+  .choice {
+    flex: none;
+    padding: calc(10 * var(--pt)) 0 calc(10 * var(--pt)) var(--app-side-padding);
+    font-size: var(--app-text-h5);
+  }
+
+  .choice-meanings {
+    flex: none;
+    padding-top: calc(3 * var(--pt));
+    font-size: var(--app-text-h6);
+  }
+
+  .slash {
+    white-space: pre;
+  }
+
+  /*
+   * 앱은 뜻을 ﹒(작은 마침표)로 잇는데, 이 글자는 앱 글꼴에 없어 기기마다 다른 글꼴로 그려집니다.
+   * 그래서 iPhone에서 보이는 모양대로 한 글자 폭 가운데에 마침표를 찍어 그립니다.
+   */
+  .splitter {
+    display: inline-block;
+    width: 1em;
+    text-align: center;
+  }
+
+  .tile:not([data-answer-shown]) .choice-meanings {
+    display: none;
+  }
+
+  .tile-label {
+    position: absolute;
+    top: calc(-12 * var(--pt));
+    left: calc(-12 * var(--pt));
+  }
+
+  .tile:not([data-selected]) .tile-label {
+    visibility: hidden;
+  }
+
+  .buttons {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    padding: var(--app-side-padding) calc(var(--app-side-padding) * 2);
+  }
+</style>

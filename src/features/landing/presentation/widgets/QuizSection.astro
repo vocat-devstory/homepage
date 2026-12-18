@@ -1,22 +1,35 @@
 ---
 /**
- * 퀴즈 네 종류를 직접 해 보는 데모. 왼쪽에서 종류를 고르면 오른쪽 무대가 그 퀴즈로 바뀝니다.
- * 바탕을 한 단계 다른 면으로 깔고, 무대는 페이지 바탕색으로 띄웁니다.
+ * 퀴즈 네 종류를 직접 해 보는 데모. 왼쪽에서 종류를 고르면 오른쪽 폰 화면이 그 퀴즈의 앱 화면으로 바뀝니다.
+ * 폰 안은 실제 앱 화면을 코드로 똑같이 그린 것이라 눌러서 풀어 볼 수 있습니다(quiz-app).
+ * 바탕을 한 단계 다른 면으로 깝니다.
  */
-import { Button, ButtonVariant, Clauses, Container } from '@core/design-system/components';
+import { Clauses, Container } from '@core/design-system/components';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
+import type { Locale } from '@core/i18n/locale';
 import { QuizMode, quizModes } from '../../domain/quiz-mode';
 import type { LandingMessages } from '../../i18n';
+import { PHONE_ASPECT } from '../phone';
+import PhoneFrame from './PhoneFrame.astro';
+import { ACTIVE_SCREEN_ATTRIBUTE } from './quiz-app/app-behavior';
+import QuizApp from './quiz-app/QuizApp.astro';
 
 interface Props {
+  locale: Locale;
   messages: LandingMessages['quiz'];
 }
 
-const { messages } = Astro.props;
-const [first] = messages.words;
+const { locale, messages } = Astro.props;
 const tabId = (mode: QuizMode) => `quiz-tab-${mode}`;
 const panelId = (mode: QuizMode) => `quiz-panel-${mode}`;
-const config = JSON.stringify({ words: messages.words, wrong: messages.dictation.wrong, correct: messages.dictation.correct });
+/** 폰 안 퀴즈 화면을 탭 패널로 잇는 속성. 처음에는 첫 퀴즈 화면이 보입니다. */
+const panelAttributes = (mode: QuizMode) => ({
+  id: panelId(mode),
+  role: 'tabpanel',
+  'aria-labelledby': tabId(mode),
+  'data-quiz-panel': mode,
+  [ACTIVE_SCREEN_ATTRIBUTE]: mode === quizModes[0] ? '' : undefined,
+});
 ---
 
 <section class="quiz">
@@ -26,7 +39,7 @@ const config = JSON.stringify({ words: messages.words, wrong: messages.dictation
       <p class:list={['body', textClass(TextStyle.BodyLarge)]}>{messages.body}</p>
     </div>
 
-    <div class="layout" data-quiz={config}>
+    <div class="layout" style={{ '--phone-aspect': PHONE_ASPECT }} data-quiz>
       <div class="tabs" role="tablist" aria-orientation="vertical">
         {
           quizModes.map((mode, index) => (
@@ -47,212 +60,35 @@ const config = JSON.stringify({ words: messages.words, wrong: messages.dictation
         }
       </div>
 
-      <div class="stage">
-        <div
-          role="tabpanel"
-          id={panelId(QuizMode.Flashcard)}
-          aria-labelledby={tabId(QuizMode.Flashcard)}
-          class="panel"
-          data-quiz-panel={QuizMode.Flashcard}
-        >
-          <button type="button" class="card" data-flashcard-card aria-pressed="false">
-            <span class="face front">
-              <span class={textClass(TextStyle.Display)} data-quiz-word>{first?.word}</span>
-              <span class:list={['flip-hint', textClass(TextStyle.Caption)]}>{messages.flashcard.flip}</span>
-            </span>
-            <span class="face back">
-              <span class={textClass(TextStyle.H1)} data-quiz-meaning>{first?.meaning}</span>
-            </span>
-          </button>
-          <div class="row">
-            <Button variant={ButtonVariant.Secondary} data-flashcard-next>{messages.flashcard.dontKnow}</Button>
-            <Button variant={ButtonVariant.Primary} data-flashcard-next>{messages.flashcard.know}</Button>
-          </div>
-        </div>
-
-        <div
-          role="tabpanel"
-          id={panelId(QuizMode.MultipleChoice)}
-          aria-labelledby={tabId(QuizMode.MultipleChoice)}
-          class="panel"
-          data-quiz-panel={QuizMode.MultipleChoice}
-          hidden
-        >
-          <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.multipleChoice.prompt}</p>
-          <p class:list={['question', textClass(TextStyle.H1)]} data-quiz-meaning>{first?.meaning}</p>
-          <div class="options">
-            {
-              messages.words.map((option) => (
-                <button type="button" class:list={['option', textClass(TextStyle.H4)]} data-choice={option.word}>
-                  {option.word}
-                </button>
-              ))
-            }
-          </div>
-        </div>
-
-        <div
-          role="tabpanel"
-          id={panelId(QuizMode.Dictation)}
-          aria-labelledby={tabId(QuizMode.Dictation)}
-          class="panel"
-          data-quiz-panel={QuizMode.Dictation}
-          hidden
-        >
-          <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.dictation.prompt}</p>
-          <p class:list={['question', textClass(TextStyle.H1)]} data-quiz-meaning>{first?.meaning}</p>
-          <form class="dictation" data-dictation-form>
-            <input
-              class:list={['answer', textClass(TextStyle.H3)]}
-              name="answer"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder={messages.dictation.placeholder}
-              aria-label={messages.dictation.placeholder}
-            />
-            <Button type="submit" variant={ButtonVariant.Primary}>{messages.dictation.check}</Button>
-          </form>
-          <div class="row result">
-            <p class:list={['feedback', textClass(TextStyle.Body)]} data-dictation-feedback aria-live="polite"></p>
-            <button type="button" class:list={['next', textClass(TextStyle.Body)]} data-dictation-next hidden>
-              {messages.dictation.next}
-            </button>
-          </div>
-        </div>
-
-        <div
-          role="tabpanel"
-          id={panelId(QuizMode.Blinker)}
-          aria-labelledby={tabId(QuizMode.Blinker)}
-          class="panel blinker"
-          data-quiz-panel={QuizMode.Blinker}
-          hidden
-        >
-          <p class:list={['blink', textClass(TextStyle.Display)]} data-blinker-text>{first?.word}</p>
-          <p class:list={['prompt', textClass(TextStyle.Caption)]}>{messages.blinker.caption}</p>
-        </div>
+      <div class="device">
+        <PhoneFrame>
+          <QuizApp locale={locale} messages={messages.app} panelAttributes={panelAttributes} />
+        </PhoneFrame>
       </div>
     </div>
   </Container>
 </section>
 
 <script>
-  import { formatMessage } from '@core/i18n/locale';
-  import { QuizMode, type QuizWord } from '../../domain/quiz-mode';
-
-  interface Config {
-    words: QuizWord[];
-    wrong: string;
-    correct: string;
-  }
-
-  /** 객관식에서 답을 보여준 뒤 다음 문제로 넘어갈 때까지(ms) */
-  const CHOICE_PAUSE_MS = 1100;
-  /** 깜빡이에서 단어와 뜻이 바뀌는 간격(ms) */
-  const BLINK_INTERVAL_MS = 1400;
+  import { ACTIVE_SCREEN_ATTRIBUTE, SCREEN_VISIBILITY_EVENT } from './quiz-app/app-behavior';
 
   document.querySelectorAll<HTMLElement>('[data-quiz]').forEach((root) => {
-    const { words, wrong, correct } = JSON.parse(root.dataset.quiz ?? '{}') as Config;
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-quiz-tab]')];
     const panels = [...root.querySelectorAll<HTMLElement>('[data-quiz-panel]')];
-    const panel = (mode: QuizMode) => root.querySelector<HTMLElement>(`[data-quiz-panel="${mode}"]`)!;
-    const wordAt = (index: number) => words[index % words.length]!;
 
-    /** 패널 안의 단어와 뜻 자리를 `index`번째 단어로 바꿉니다. */
-    const showWord = (target: HTMLElement, index: number) => {
-      target.querySelectorAll('[data-quiz-word]').forEach((node) => (node.textContent = wordAt(index).word));
-      target.querySelectorAll('[data-quiz-meaning]').forEach((node) => (node.textContent = wordAt(index).meaning));
-    };
-
-    // 플래시카드
-    const flashcard = panel(QuizMode.Flashcard);
-    const card = flashcard.querySelector<HTMLButtonElement>('[data-flashcard-card]')!;
-    let flashIndex = 0;
-    card.addEventListener('click', () => card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true')));
-    flashcard.querySelectorAll('[data-flashcard-next]').forEach((button) =>
-      button.addEventListener('click', () => {
-        flashIndex += 1;
-        card.setAttribute('aria-pressed', 'false');
-        showWord(flashcard, flashIndex);
-      }),
-    );
-
-    // 객관식
-    const choice = panel(QuizMode.MultipleChoice);
-    const options = [...choice.querySelectorAll<HTMLButtonElement>('[data-choice]')];
-    let choiceIndex = 0;
-    options.forEach((option) =>
-      option.addEventListener('click', () => {
-        const answer = wordAt(choiceIndex).word;
-        options.forEach((other) => {
-          other.disabled = true;
-          if (other.dataset.choice === answer) other.classList.add('is-correct');
-        });
-        if (option.dataset.choice !== answer) option.classList.add('is-wrong');
-        window.setTimeout(() => {
-          choiceIndex += 1;
-          showWord(choice, choiceIndex);
-          options.forEach((other) => {
-            other.disabled = false;
-            other.classList.remove('is-correct', 'is-wrong');
-          });
-        }, CHOICE_PAUSE_MS);
-      }),
-    );
-
-    // 받아쓰기
-    const dictation = panel(QuizMode.Dictation);
-    const form = dictation.querySelector<HTMLFormElement>('[data-dictation-form]')!;
-    const input = form.querySelector<HTMLInputElement>('input')!;
-    const feedback = dictation.querySelector<HTMLElement>('[data-dictation-feedback]')!;
-    const next = dictation.querySelector<HTMLButtonElement>('[data-dictation-next]')!;
-    let dictationIndex = 0;
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const answer = wordAt(dictationIndex).word;
-      const isCorrect = input.value.trim().toLocaleLowerCase() === answer.toLocaleLowerCase();
-      feedback.textContent = isCorrect ? correct : formatMessage(wrong, { answer });
-      feedback.classList.toggle('is-correct', isCorrect);
-      feedback.classList.toggle('is-wrong', !isCorrect);
-      next.hidden = false;
-    });
-    next.addEventListener('click', () => {
-      dictationIndex += 1;
-      showWord(dictation, dictationIndex);
-      input.value = '';
-      feedback.textContent = '';
-      next.hidden = true;
-      input.focus();
-    });
-
-    // 깜빡이: 이 탭이 열려 있을 때만 돌아갑니다.
-    const blinkText = panel(QuizMode.Blinker).querySelector<HTMLElement>('[data-blinker-text]')!;
-    let blinkTimer = 0;
-    let blinkStep = 0;
-    const startBlinker = () => {
-      blinkStep = 0;
-      blinkText.textContent = wordAt(0).word;
-      blinkTimer = window.setInterval(() => {
-        blinkStep += 1;
-        const current = wordAt(Math.floor(blinkStep / 2));
-        blinkText.textContent = blinkStep % 2 === 0 ? current.word : current.meaning;
-        blinkText.classList.toggle('is-meaning', blinkStep % 2 === 1);
-      }, BLINK_INTERVAL_MS);
-    };
-    const stopBlinker = () => window.clearInterval(blinkTimer);
-
-    // 탭
+    /** 고른 퀴즈의 화면만 보이게 하고, 보이게 되거나 가려진 화면에 알립니다. */
     const select = (tab: HTMLButtonElement) => {
-      const mode = tab.dataset.quizTab as QuizMode;
       tabs.forEach((other) => {
         const selected = other === tab;
         other.setAttribute('aria-selected', String(selected));
         other.tabIndex = selected ? 0 : -1;
       });
-      panels.forEach((other) => (other.hidden = other.dataset.quizPanel !== mode));
-      stopBlinker();
-      if (mode === QuizMode.Blinker) startBlinker();
+      panels.forEach((panel) => {
+        const active = panel.dataset.quizPanel === tab.dataset.quizTab;
+        if (panel.hasAttribute(ACTIVE_SCREEN_ATTRIBUTE) === active) return;
+        panel.toggleAttribute(ACTIVE_SCREEN_ATTRIBUTE, active);
+        panel.dispatchEvent(new CustomEvent(SCREEN_VISIBILITY_EVENT, { detail: active }));
+      });
     };
 
     tabs.forEach((tab, index) => {
@@ -286,9 +122,16 @@ const config = JSON.stringify({ words: messages.words, wrong: messages.dictation
   }
 
   .layout {
+    /* 폰이 헤더 아래 화면에 다 들어오는 너비 */
+    --phone-width: clamp(
+      240px,
+      calc((100svh - var(--layout-header-height) - var(--space-12) * 2) / var(--phone-aspect)),
+      320px
+    );
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-10);
+    grid-template-columns: minmax(0, 1fr) var(--phone-width);
+    gap: var(--space-16);
+    align-items: center;
     margin-top: var(--space-20);
   }
 
@@ -337,187 +180,14 @@ const config = JSON.stringify({ words: messages.words, wrong: messages.dictation
     color: inherit;
   }
 
-  .stage {
-    display: grid;
-    min-height: 440px;
-    padding: var(--space-8);
-    border-radius: var(--radius-xl);
-    background: var(--color-primary);
-  }
-
-  .panel {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--space-6);
-  }
-
-  .panel[hidden] {
-    display: none;
-  }
-
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-3);
-  }
-
-  .prompt {
-    color: var(--color-hint);
-    text-align: center;
-  }
-
-  .question {
-    text-align: center;
-  }
-
-  /* 플래시카드 */
-  .card {
-    display: grid;
-    min-height: 220px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    perspective: 1200px;
-    cursor: pointer;
-  }
-
-  .face {
-    display: flex;
-    grid-area: 1 / 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-3);
-    padding: var(--space-6);
-    border: var(--border-width) solid var(--color-divider);
-    border-radius: var(--radius-lg);
-    background: var(--color-primary);
-    box-shadow: 0 24px 48px -32px rgb(17 19 22 / 0.35);
-    backface-visibility: hidden;
-    transition-duration: var(--motion-duration-slow);
-  }
-
-  /* 뒤집으면 뜻에 형광펜이 칠해져 있습니다. */
-  .back {
-    background: var(--color-highlight);
-    color: var(--color-on-highlight);
-    transform: rotateY(180deg);
-  }
-
-  .card[aria-pressed='true'] .front {
-    transform: rotateY(-180deg);
-  }
-
-  .card[aria-pressed='true'] .back {
-    transform: none;
-  }
-
-  .flip-hint {
-    color: var(--color-hint);
-  }
-
-  /* 객관식 */
-  .options {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-
-  .option {
-    min-height: 64px;
-    padding: var(--space-3);
-    border: var(--border-width) solid var(--color-divider);
-    border-radius: var(--radius-md);
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    cursor: pointer;
-  }
-
-  .option:hover:not(:disabled) {
-    border-color: var(--color-on-primary);
-  }
-
-  .option:disabled {
-    cursor: default;
-  }
-
-  .option:global(.is-correct) {
-    border-color: var(--color-highlight);
-    background: var(--color-highlight);
-    color: var(--color-on-highlight);
-  }
-
-  .option:global(.is-wrong) {
-    color: var(--color-hint);
-    text-decoration: line-through;
-  }
-
-  /* 받아쓰기 */
-  .dictation {
-    display: flex;
-    gap: var(--space-3);
-  }
-
-  .answer {
-    flex: 1;
-    min-width: 0;
-    padding: var(--space-2) 0;
-    border: 0;
-    border-bottom: 2px solid var(--color-on-primary);
-    background: none;
-    color: inherit;
-    font-family: inherit;
-  }
-
-  .answer:focus-visible {
-    outline: none;
-    border-bottom-width: 3px;
-  }
-
-  .result {
-    justify-content: space-between;
-    min-height: 32px;
-  }
-
-  .feedback:global(.is-correct) {
-    padding-inline: var(--space-1);
-    background: var(--color-highlight);
-    color: var(--color-on-highlight);
-  }
-
-  .feedback:global(.is-wrong) {
-    color: var(--color-unmark);
-  }
-
-  .next {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-on-primary);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-
-  /* 깜빡이 */
-  .blink {
-    text-align: center;
-  }
-
-  .blink:global(.is-meaning) {
-    align-self: center;
-    padding-inline: var(--space-2);
-    background: var(--color-highlight);
-    color: var(--color-on-highlight);
+  .device {
+    width: 100%;
   }
 
   @media (max-width: 880px) {
     .layout {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
     }
 
     .tabs {
@@ -532,9 +202,9 @@ const config = JSON.stringify({ words: messages.words, wrong: messages.dictation
       display: none;
     }
 
-    .stage {
-      min-height: 360px;
-      padding: var(--space-5);
+    .device {
+      justify-self: center;
+      width: min(300px, 76vw);
     }
   }
 </style>

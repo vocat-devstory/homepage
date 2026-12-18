@@ -20,13 +20,13 @@ export const ko: LandingMessages = {
     [Store.GooglePlay]: { action: '다운로드', name: 'Google Play' },
   },
   hero: {
-    titleLines: ['모르는 단어,', '적어만 두세요.', '까먹기 전에', '다시 보여 줄게요.'],
-    lead: '수업에서, 책에서, 드라마에서 본 모르는 단어를 VoCat에 적어 두세요. 위젯과 알림으로 자꾸 보여 주고, 까먹을 때쯤 다시 물어봐요.',
-    screenAlt: 'VoCat 소개 화면. itinerary가 점점 흐려지다가 형광펜과 함께 다시 나타나고, 아래에 까먹을 때쯤 다시 보여 주는 단어장이라고 쓰여 있어요',
+    titleLines: ['보다 보면 외워지는,', '나만의 단어장'],
+    lead: '단어 수 제한 없이, 효율적으로 공부하세요.',
+    screenAlt: 'VoCat 소개 화면. itinerary가 점점 흐려지다가 형광펜과 함께 다시 나타나고, 아래에 까먹을 때쯤 다시 보여줄게요라고 쓰여 있어요',
     banner: {
       word: 'itinerary',
       meaning: '여행 일정표',
-      taglineLines: ['까먹을 때쯤', '다시 보여 주는 단어장'],
+      taglineLines: ['까먹을 때쯤', '다시 보여줄게요'],
     },
   },
   capture: {
@@ -46,7 +46,7 @@ export const ko: LandingMessages = {
     screenAlt: 'allocate의 FSRS 학습 기록. 단어 기억률 99%, 뜻 93%, 품사 91%, 예문 89%처럼 항목마다 기억률과 다음 복습일이 있고, 펼친 뜻 항목에 망각 곡선과 다음 복습일 12월 20일이 보이는 화면',
   },
   quiz: {
-    title: '외웠는지는 풀어 보면 알아요.',
+    title: '다양한 퀴즈를 풀다 보면 외워져요.',
     body: '카드를 넘기고, 보기에서 고르고, 직접 써 보고, 듣기만 해도 돼요. 틀린 단어만 모아 다시 풀 수 있어요.',
     modes: {
       [QuizMode.Flashcard]: { name: '플래시카드', description: '카드를 넘기며 아는 단어와 모르는 단어를 나눠요.' },
@@ -54,30 +54,31 @@ export const ko: LandingMessages = {
       [QuizMode.Dictation]: { name: '받아쓰기', description: '뜻을 보고 철자를 직접 써요.' },
       [QuizMode.Blinker]: { name: '깜빡이', description: '단어와 뜻을 계속 보여주고 읽어 줘요. 버스에서도, 운동하면서도.' },
     },
-    words: [
-      { word: 'abundant', meaning: '풍부한' },
-      { word: 'reluctant', meaning: '마지못한, 꺼리는' },
-      { word: 'vivid', meaning: '생생한' },
-      { word: 'diligent', meaning: '성실한, 부지런한' },
-    ],
-    flashcard: {
-      flip: '눌러서 뜻 보기',
-      know: '알아요',
-      dontKnow: '몰라요',
-    },
-    multipleChoice: {
-      prompt: '뜻에 맞는 단어를 고르세요.',
-    },
-    dictation: {
-      prompt: '뜻을 보고 단어를 써 보세요.',
-      placeholder: '영어 단어',
-      check: '확인',
-      wrong: '정답: {answer}',
-      correct: '맞았어요!',
-      next: '다음 단어',
-    },
-    blinker: {
-      caption: '단어와 뜻이 번갈아 나와요. 앱에서는 소리로도 읽어 줘요.',
+    app: {
+      vocabulary: '토익 필수 단어',
+      words: [
+        { word: 'abundant', pos: '형용사', meanings: ['풍부한', '많은'] },
+        { word: 'reluctant', pos: '형용사', meanings: ['마지못한', '꺼리는'] },
+        { word: 'vivid', pos: '형용사', meanings: ['생생한', '선명한'] },
+        { word: 'diligent', pos: '형용사', meanings: ['성실한', '부지런한'] },
+      ],
+      target: '단어',
+      dictationHint: '단어를 입력해 주세요.',
+      right: '정답',
+      wrong: '오답',
+      buttons: {
+        dontKnow: '모르는 단어',
+        know: '아는 단어',
+        rewind: '이전 카드 불러오기',
+        previous: '이전으로 이동',
+        next: '다음으로 이동',
+        submit: '제출',
+        retry: '다시하기',
+        restart: '진행사항 초기화',
+        showAnswer: '정답 보기',
+        play: '재생',
+        pause: '일시 정지',
+      },
     },
   },
   glance: {
@@ -136,7 +137,6 @@ export const ko: LandingMessages = {
   },
   reviews: {
     title: '광고보다 리뷰를 믿으세요.',
-    summary: 'App Store와 Google Play에 남은 리뷰 {count}개, 평균 별점 {average}',
   },
   closing: {
     title: '오늘 본 모르는 단어, 지금 적어 두세요.',

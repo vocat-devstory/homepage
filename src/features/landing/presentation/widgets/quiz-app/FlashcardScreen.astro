@@ -1,0 +1,332 @@
+---
+/**
+ * 플래시카드 화면(앱 FlashCardStarted, 광고 없는 배치).
+ * 카드나 눈 버튼을 누르면 답이 보이고, O·X 버튼을 누르면 카드가 TOO EASY·TOO HARD 딱지와 함께 날아가며 다음 카드가 나옵니다.
+ * 되돌리기 버튼은 마지막에 날아간 카드를 다시 불러옵니다. 카드는 끝없이 돌아서, 날아간 카드는 맨 뒤로 갑니다.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { LandingMessages } from '../../../i18n';
+import AppButton from './AppButton.astro';
+import AppScaffold from './AppScaffold.astro';
+import { FIT_ATTRIBUTE, SwipeDirection } from './app-behavior';
+import { AppColor, appColorVar, AppDimen, appDimens, AppIcon } from './app-ui';
+import Icon from './Icon.astro';
+import PawButton from './PawButton.astro';
+import QuizContent from './QuizContent.astro';
+
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
+  messages: LandingMessages['quiz']['app'];
+}
+
+const { messages, ...rest } = Astro.props;
+const { words, buttons } = messages;
+
+/** 앱도 영어로 고정한 딱지 문구 */
+const swipeLabels: Record<SwipeDirection, string> = {
+  [SwipeDirection.Left]: 'TOO HARD',
+  [SwipeDirection.Right]: 'TOO EASY',
+};
+const largeButton = {
+  width: appDimens[AppDimen.ButtonHeightLarge],
+  height: appDimens[AppDimen.ButtonHeightLarge],
+  iconSize: appDimens[AppDimen.IconLarge],
+  radius: appDimens[AppDimen.QuizButtonRadius],
+  pressedColor: AppColor.Hint,
+};
+const radius = appDimens[AppDimen.QuizButtonRadius];
+/** 아래 발바닥 버튼 테두리는 발바닥 색의 투명도를 25%로 바꾼 색입니다. */
+const pawBorder = `color-mix(in srgb, ${appColorVar(AppColor.OnPrimary)} 25%, transparent)`;
+---
+
+<AppScaffold title={messages.vocabulary} data-flashcard {...rest}>
+  <div class="stack" data-flashcard-stack>
+    {
+      words.map((word, index) => (
+        <div class="card" style={{ 'z-index': words.length - index }} inert={index > 0} data-flashcard-card>
+          <div class="card-content">
+            <QuizContent word={word} />
+          </div>
+          <span class="target">{messages.target}</span>
+          <span class="index">
+            {index + 1}/{words.length}
+          </span>
+          <span class="mark">
+            <PawButton size={appDimens[AppDimen.IconSuper]} />
+          </span>
+          <span class="eye">
+            <AppButton label={buttons.showAnswer} bordered={false}>
+              <span class="eye-off">
+                <Icon icon={AppIcon.EyeOff} />
+              </span>
+              <span class="eye-on">
+                <Icon icon={AppIcon.EyeOn} />
+              </span>
+            </AppButton>
+          </span>
+          {Object.values(SwipeDirection).map((direction) => (
+            <span class="swipe-label" data-direction={direction} data-swipe-label={direction}>
+              <span class="swipe-text" {...{ [FIT_ATTRIBUTE]: '' }}>
+                {swipeLabels[direction]}
+              </span>
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="buttons">
+    <PawButton size={appDimens[AppDimen.ButtonHeight]} borderColor={pawBorder} />
+    <AppButton
+      icon={AppIcon.X}
+      label={buttons.dontKnow}
+      color={AppColor.Accent}
+      {...largeButton}
+      data-flashcard-swipe={SwipeDirection.Left}
+    />
+    <AppButton icon={AppIcon.Refresh} label={buttons.rewind} radius={radius} disabled data-flashcard-rewind />
+    <AppButton
+      icon={AppIcon.O}
+      label={buttons.know}
+      color={AppColor.Success}
+      {...largeButton}
+      data-flashcard-swipe={SwipeDirection.Right}
+    />
+    <AppButton icon={AppIcon.Speak} radius={radius} />
+  </div>
+</AppScaffold>
+
+<script>
+  import { ANSWER_SHOWN_ATTRIBUTE, appTimings, prefersReducedMotion, SwipeDirection } from './app-behavior';
+
+  /** 카드가 날아가며 기우는 가장 큰 각도(앱 maxAngle, 도) */
+  const MAX_ANGLE = 20;
+
+  interface Point {
+    x: number;
+    y: number;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-flashcard]').forEach((screen) => {
+    const stack = screen.querySelector<HTMLElement>('[data-flashcard-stack]')!;
+    const rewindButton = screen.querySelector<HTMLButtonElement>('[data-flashcard-rewind]')!;
+    /** 맨 위 카드부터 차례로 */
+    const order = [...stack.querySelectorAll<HTMLElement>('[data-flashcard-card]')];
+    /** 날아간 방향. 마지막에 날아간 카드는 언제나 맨 뒤 카드입니다. */
+    const history: SwipeDirection[] = [];
+    let isAnimating = false;
+
+    const showAnswer = (card: HTMLElement, isShown: boolean) => {
+      card.toggleAttribute(ANSWER_SHOWN_ATTRIBUTE, isShown);
+      card.querySelector('[data-quiz-content]')?.toggleAttribute(ANSWER_SHOWN_ATTRIBUTE, isShown);
+    };
+
+    const arrange = () =>
+      order.forEach((card, index) => {
+        card.style.zIndex = String(order.length - index);
+        card.inert = index > 0;
+      });
+
+    /** 카드 왼쪽 위 모서리가 날아가 닿는 곳(앱 swipeLeft, swipeRight) */
+    const endPoint = (direction: SwipeDirection): Point => ({
+      x: direction === SwipeDirection.Right ? stack.clientWidth : -stack.clientWidth,
+      y: -stack.clientHeight,
+    });
+
+    const endAngle = (direction: SwipeDirection) => (direction === SwipeDirection.Right ? MAX_ANGLE : -MAX_ANGLE);
+
+    /**
+     * 카드 왼쪽 위 모서리를 from에서 to로 옮기고 각도를 바꿉니다(앱 FlashCardStackController).
+     * 카드가 가운데에서 벗어난 만큼 기울고 그 쪽 딱지가 진해집니다.
+     */
+    const animate = (card: HTMLElement, from: Point, to: Point, fromAngle: number, toAngle: number) =>
+      new Promise<void>((resolve) => {
+        const origin = { x: card.offsetLeft, y: card.offsetTop };
+        const labels = [...card.querySelectorAll<HTMLElement>('[data-swipe-label]')];
+        const duration = prefersReducedMotion() ? 0 : appTimings.swipe;
+        const start = performance.now();
+        const frame = (now: number) => {
+          const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+          const x = from.x + (to.x - from.x) * t;
+          const y = from.y + (to.y - from.y) * t;
+          // 0(왼쪽) - 0.5(가운데) - 1(오른쪽)
+          const position = Math.min(1, Math.max(0, (x + card.offsetWidth / 2) / stack.clientWidth));
+          const direction = position < 0.5 ? SwipeDirection.Left : SwipeDirection.Right;
+          const touch = position === 0.5 ? 0 : direction === SwipeDirection.Left ? 1 : -1;
+          const angle = (fromAngle + (toAngle - fromAngle) * t) * touch;
+          card.style.transform = `translate(${x - origin.x}px, ${y - origin.y}px) rotate(${angle}deg)`;
+          labels.forEach((label) => {
+            const isShown = position !== 0.5 && label.dataset.swipeLabel === direction;
+            label.style.opacity = isShown ? String(Math.min(1, Math.abs(0.5 - position) * 4)) : '';
+          });
+          if (t < 1) requestAnimationFrame(frame);
+          else resolve();
+        };
+        frame(start);
+      });
+
+    const settle = (card: HTMLElement) => {
+      card.style.transform = '';
+      card.querySelectorAll<HTMLElement>('[data-swipe-label]').forEach((label) => (label.style.opacity = ''));
+      showAnswer(card, false);
+    };
+
+    const swipe = async (direction: SwipeDirection) => {
+      if (isAnimating) return;
+      isAnimating = true;
+      const card = order[0]!;
+      const origin = { x: card.offsetLeft, y: card.offsetTop };
+      await animate(card, origin, endPoint(direction), 0, endAngle(direction));
+      order.push(order.shift()!);
+      history.push(direction);
+      settle(card);
+      arrange();
+      rewindButton.disabled = false;
+      isAnimating = false;
+    };
+
+    const rewind = async () => {
+      const direction = history.pop();
+      if (isAnimating || !direction) return;
+      isAnimating = true;
+      const card = order.pop()!;
+      order.unshift(card);
+      const origin = { x: card.offsetLeft, y: card.offsetTop };
+      const animation = animate(card, endPoint(direction), origin, endAngle(direction), 0);
+      arrange();
+      await animation;
+      settle(card);
+      rewindButton.disabled = history.length === 0;
+      isAnimating = false;
+    };
+
+    // 맨 위 카드를 누르면(눈 버튼 포함) 답을 보이거나 숨깁니다.
+    stack.addEventListener('click', (event) => {
+      const card = (event.target as Element).closest<HTMLElement>('[data-flashcard-card]');
+      if (isAnimating || card !== order[0]) return;
+      showAnswer(card, !card.hasAttribute(ANSWER_SHOWN_ATTRIBUTE));
+    });
+    screen.querySelectorAll<HTMLButtonElement>('[data-flashcard-swipe]').forEach((button) =>
+      button.addEventListener('click', () => swipe(button.dataset.flashcardSwipe as SwipeDirection)),
+    );
+    rewindButton.addEventListener('click', rewind);
+  });
+</script>
+
+<style>
+  .stack {
+    position: absolute;
+    inset: 0 0 var(--app-button-height-large);
+  }
+
+  .card {
+    position: absolute;
+    inset: calc(32 * var(--pt));
+    overflow: hidden;
+    border: var(--pt) solid var(--app-color-on-primary);
+    border-radius: var(--app-side-padding);
+    background: var(--app-color-primary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--app-button-height) var(--app-side-padding);
+  }
+
+  /* 묻는 항목 이름. 답이 보이면 아래로 내려가며 사라집니다. */
+  .target {
+    position: absolute;
+    bottom: var(--app-side-padding);
+    left: 50%;
+    padding: calc(4 * var(--pt)) calc(8 * var(--pt));
+    color: var(--app-color-info);
+    font-size: var(--app-text-h7);
+    translate: -50% 0;
+    transition-property: opacity, translate;
+    transition-duration: var(--app-target-label-duration);
+    transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .card[data-answer-shown] .target {
+    opacity: 0;
+    translate: -50% calc(24 * var(--pt));
+  }
+
+  .index {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: var(--app-side-padding);
+    color: var(--app-color-hint);
+    font-size: var(--app-text-h7);
+  }
+
+  .mark,
+  .eye {
+    position: absolute;
+    right: 0;
+    padding: calc(8 * var(--pt));
+  }
+
+  .mark {
+    top: 0;
+  }
+
+  .eye {
+    bottom: 0;
+  }
+
+  .card[data-answer-shown] .eye-off,
+  .card:not([data-answer-shown]) .eye-on {
+    display: none;
+  }
+
+  .swipe-label {
+    position: absolute;
+    top: calc(38 * var(--pt));
+    width: calc(140 * var(--pt));
+    padding: calc(4 * var(--pt));
+    border: calc(2 * var(--pt)) solid var(--swipe-color);
+    border-radius: calc(4 * var(--pt));
+    background: var(--app-color-primary);
+    color: var(--swipe-color);
+    text-align: center;
+    opacity: 0;
+  }
+
+  .swipe-label[data-direction='left'] {
+    --swipe-color: var(--app-color-accent);
+    left: var(--app-side-padding);
+    rotate: -25deg;
+  }
+
+  .swipe-label[data-direction='right'] {
+    --swipe-color: var(--app-color-success);
+    right: var(--app-side-padding);
+    rotate: 25deg;
+  }
+
+  /* 앱 AutoSizeText처럼 한 줄에 들어가게 글자 크기를 줄입니다. */
+  .swipe-text {
+    display: inline-block;
+    font-size: calc(var(--app-text-swipe-label) * var(--fit, 1));
+    font-weight: var(--app-weight-bold);
+    white-space: nowrap;
+  }
+
+  .buttons {
+    position: absolute;
+    right: var(--app-side-padding);
+    bottom: calc(12 * var(--pt));
+    left: var(--app-side-padding);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+</style>

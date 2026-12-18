@@ -1,0 +1,354 @@
+---
+/**
+ * 받아쓰기 화면(앱 DictationStarted, 광고 없는 배치). 뜻을 보고 단어를 써서 제출하면 맞음·틀림이 나오고 답이 다 보이며,
+ * 잠시 뒤 다음 문제로 넘어갑니다. 다시하기 버튼을 누르면 쓴 답을 고칠 수 있습니다. 마지막 문제 다음은 처음부터 다시 풉니다.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import type { LandingMessages } from '../../../i18n';
+import AppButton from './AppButton.astro';
+import AppScaffold from './AppScaffold.astro';
+import { AnswerResult } from './app-behavior';
+import { AppColor, appColorVar, AppDimen, appDimens, AppIcon } from './app-ui';
+import PawButton from './PawButton.astro';
+import QuizContent from './QuizContent.astro';
+import ResultLabel from './ResultLabel.astro';
+
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
+  messages: LandingMessages['quiz']['app'];
+}
+
+const { messages, ...rest } = Astro.props;
+const { words, buttons } = messages;
+const radius = appDimens[AppDimen.QuizButtonRadius];
+const resultTexts: Record<AnswerResult, string> = {
+  [AnswerResult.Right]: messages.right,
+  [AnswerResult.Wrong]: messages.wrong,
+};
+---
+
+<AppScaffold title={messages.vocabulary} data-dictation {...rest}>
+  <div class="layout" data-dictation-layout>
+    <div class="quiz-area">
+      {
+        words.map((word, index) => (
+          <div class="question" data-dictation-question={word.word} data-current={index === 0 ? '' : undefined}>
+            <span class="index">
+              {index + 1}/{words.length}
+            </span>
+            <div class="content">
+              <QuizContent word={word} />
+            </div>
+          </div>
+        ))
+      }
+      <span class="mark">
+        <PawButton size={appDimens[AppDimen.IconSuper]} />
+      </span>
+    </div>
+
+    <form class="form" data-dictation-form>
+      <span class="field">
+        <input
+          class="input"
+          name="answer"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder={` ${messages.dictationHint}`}
+          aria-label={messages.dictationHint}
+        />
+        <span class="clear" data-dictation-clear>
+          <AppButton icon={AppIcon.Close} bordered={false} />
+        </span>
+      </span>
+      <AppButton
+        type="submit"
+        icon={AppIcon.Enter}
+        label={buttons.submit}
+        height={appDimens[AppDimen.ButtonHeightLarge]}
+        radius={appDimens[AppDimen.TextFieldRadius]}
+      />
+    </form>
+
+    <div class="result" data-dictation-result aria-live="polite">
+      <div class="retry">
+        <AppButton icon={AppIcon.Refresh} label={buttons.retry} bordered={false} data-dictation-retry />
+      </div>
+      <div class="answer-wrap">
+        <p class="answer" data-dictation-answer></p>
+        {
+          Object.values(AnswerResult).map((result) => (
+            <span class="answer-label" data-result={result}>
+              <ResultLabel result={result} text={resultTexts[result]} />
+            </span>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="buttons">
+      <AppButton icon={AppIcon.ArrowLeft} label={buttons.previous} radius={radius} disabled data-dictation-previous />
+      <AppButton icon={AppIcon.ArrowRight} label={buttons.next} radius={radius} data-dictation-next />
+      <PawButton size={appDimens[AppDimen.ButtonHeight]} borderColor={appColorVar(AppColor.Unmark)} />
+      <AppButton icon={AppIcon.EyeOn} radius={radius} />
+      <AppButton icon={AppIcon.Speak} radius={radius} />
+    </div>
+  </div>
+</AppScaffold>
+
+<script>
+  import { ANSWER_SHOWN_ATTRIBUTE, AnswerResult, appTimings, CURRENT_ATTRIBUTE } from './app-behavior';
+
+  const SUBMITTED_ATTRIBUTE = 'data-submitted';
+
+  /** 앞뒤 빈칸, 대소문자, 유니코드 조합 차이는 채점에서 무시합니다. */
+  const normalize = (text: string) => text.trim().normalize('NFC').toLocaleLowerCase();
+
+  document.querySelectorAll<HTMLElement>('[data-dictation]').forEach((screen) => {
+    const layout = screen.querySelector<HTMLElement>('[data-dictation-layout]')!;
+    const questions = [...screen.querySelectorAll<HTMLElement>('[data-dictation-question]')];
+    const form = screen.querySelector<HTMLFormElement>('[data-dictation-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const clear = screen.querySelector<HTMLElement>('[data-dictation-clear]')!;
+    const result = screen.querySelector<HTMLElement>('[data-dictation-result]')!;
+    const answer = screen.querySelector<HTMLElement>('[data-dictation-answer]')!;
+    const retry = screen.querySelector<HTMLButtonElement>('[data-dictation-retry]')!;
+    const previous = screen.querySelector<HTMLButtonElement>('[data-dictation-previous]')!;
+    const next = screen.querySelector<HTMLButtonElement>('[data-dictation-next]')!;
+    /** 문제마다 쓴 답과 채점 결과. 결과가 없으면 아직 제출하지 않은 문제입니다. */
+    const typed = questions.map(() => '');
+    const results: (AnswerResult | undefined)[] = questions.map(() => undefined);
+    let index = 0;
+    let autoNextTimer = 0;
+
+    const render = () => {
+      const current = results[index];
+      questions.forEach((question, at) => {
+        question.toggleAttribute(CURRENT_ATTRIBUTE, at === index);
+        const content = question.querySelector<HTMLElement>('[data-quiz-content]')!;
+        content.toggleAttribute(ANSWER_SHOWN_ATTRIBUTE, results[at] !== undefined);
+        const word = content.querySelector<HTMLElement>('[data-word]')!;
+        if (results[at]) word.dataset.result = results[at];
+        else delete word.dataset.result;
+      });
+      layout.toggleAttribute(SUBMITTED_ATTRIBUTE, current !== undefined);
+      if (current) result.dataset.result = current;
+      answer.textContent = current ? typed[index]! : '';
+      input.value = typed[index]!;
+      previous.disabled = index === 0;
+    };
+
+    const go = (target: number) => {
+      window.clearTimeout(autoNextTimer);
+      const hadFocus = screen.contains(document.activeElement);
+      // 마지막 문제 다음은 처음부터 다시 풉니다.
+      if (target >= questions.length) {
+        typed.fill('');
+        results.fill(undefined);
+        index = 0;
+      } else {
+        index = Math.max(0, target);
+      }
+      render();
+      if (hadFocus && !results[index]) input.focus({ preventScroll: true });
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      const isRight = normalize(text) === normalize(questions[index]!.dataset.dictationQuestion ?? '');
+      // 입력 칸이 사라지므로 키보드로 풀던 사람은 다시하기 버튼으로 옮겨 갑니다.
+      const hadFocus = form.contains(document.activeElement);
+      typed[index] = text;
+      results[index] = isRight ? AnswerResult.Right : AnswerResult.Wrong;
+      render();
+      if (hadFocus) retry.focus({ preventScroll: true });
+      autoNextTimer = window.setTimeout(() => go(index + 1), appTimings.autoNext);
+    });
+    input.addEventListener('input', () => (typed[index] = input.value));
+    clear.addEventListener('click', () => {
+      typed[index] = '';
+      input.value = '';
+      input.focus();
+    });
+    retry.addEventListener('click', () => {
+      window.clearTimeout(autoNextTimer);
+      results[index] = undefined;
+      render();
+      input.focus();
+    });
+    previous.addEventListener('click', () => go(index - 1));
+    next.addEventListener('click', () => go(index + 1));
+  });
+</script>
+
+<style>
+  .layout {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .quiz-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .question {
+    position: absolute;
+    inset: 0;
+  }
+
+  .question:not([data-current]) {
+    visibility: hidden;
+  }
+
+  .index {
+    position: absolute;
+    top: var(--app-quiz-header-top);
+    left: var(--app-quiz-header-side);
+    color: var(--app-color-hint);
+    font-size: var(--app-text-h7);
+  }
+
+  .content {
+    position: absolute;
+    inset: 0 var(--app-quiz-side-padding);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--app-button-height);
+    overflow: hidden;
+  }
+
+  .mark {
+    position: absolute;
+    top: var(--app-quiz-header-top);
+    right: var(--app-quiz-header-side);
+  }
+
+  .form {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: calc(8 * var(--pt));
+    margin-inline: var(--app-side-padding);
+  }
+
+  .layout[data-submitted] .form {
+    display: none;
+  }
+
+  .field {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: var(--app-side-padding) calc(12 * var(--pt));
+    border: var(--pt) solid var(--app-color-divider);
+    border-radius: var(--app-text-field-radius);
+    outline: none;
+    background: var(--app-color-primary);
+    color: var(--app-color-on-primary);
+    font: inherit;
+    font-size: var(--app-text-h5);
+    line-height: var(--app-typo-height);
+    caret-color: var(--app-color-accent);
+  }
+
+  .input:focus {
+    border-color: var(--app-color-on-primary);
+  }
+
+  .input::placeholder {
+    color: var(--app-color-hint);
+    font-size: var(--app-text-h7);
+    opacity: 1;
+  }
+
+  /* 글자가 있으면 오른쪽 안에 지우기 버튼이 나옵니다(버튼 42 + 오른쪽 여백 1). */
+  .input:not(:placeholder-shown) {
+    padding-right: calc(43 * var(--pt) + 12 * var(--pt));
+  }
+
+  .clear {
+    position: absolute;
+    top: 50%;
+    right: var(--pt);
+    translate: 0 -50%;
+    cursor: pointer;
+  }
+
+  .input:placeholder-shown + .clear {
+    display: none;
+  }
+
+  /* 채점 전에도 자리를 잡아 두어야 딱지 글자 크기를 맞출 수 있어서, 숨길 때 흐름에서만 뺍니다. */
+  .layout:not([data-submitted]) .result {
+    position: absolute;
+    right: 0;
+    left: 0;
+    visibility: hidden;
+  }
+
+  .result {
+    --result-color: var(--app-color-success);
+    flex: none;
+  }
+
+  .result[data-result='wrong'] {
+    --result-color: var(--app-color-accent);
+  }
+
+  .retry {
+    display: flex;
+    justify-content: flex-end;
+    padding-right: calc(8 * var(--pt));
+  }
+
+  .answer-wrap {
+    position: relative;
+  }
+
+  .answer {
+    max-height: calc(157 * var(--pt));
+    margin-inline: var(--app-side-padding);
+    padding: calc(15 * var(--pt));
+    overflow: hidden;
+    border: var(--pt) solid var(--result-color);
+    border-radius: var(--app-text-field-radius);
+    background: var(--app-color-primary);
+    color: var(--result-color);
+    font-size: var(--app-text-h5);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .answer-label {
+    position: absolute;
+    top: calc(-2 * var(--pt));
+    left: calc(8 * var(--pt));
+  }
+
+  .result:not([data-result='right']) .answer-label[data-result='right'],
+  .result:not([data-result='wrong']) .answer-label[data-result='wrong'] {
+    visibility: hidden;
+  }
+
+  .buttons {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-around;
+    padding: var(--app-side-padding) calc(var(--app-side-padding) * 2);
+  }
+</style>

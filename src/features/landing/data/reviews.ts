@@ -1,6 +1,6 @@
 import { Store } from '@core/config/external-links';
 import { FALLBACK_LOCALE, Locale } from '@core/i18n/locale';
-import type { Review, ReviewSummary } from '../domain/review';
+import type { Review } from '../domain/review';
 
 /**
  * 출처: store_manager/data/review/vocat 의 app_store_reviews.json, play_store_reviews.json.
@@ -659,13 +659,6 @@ export const reviews: readonly Review[] = [
     date: '2026-07-12',
   },
   {
-    store: Store.GooglePlay,
-    author: 'Ivanna P.',
-    body: "guys this is the best app, honestly. I'm so grateful that I have the opportunity to customise everything how I want. I never leave comments in play store, but this app is exactly what I was looking for. Thank you soooooooooo muuuuch!!!!",
-    locale: Locale.En,
-    date: '2026-09-27',
-  },
-  {
     store: Store.AppStore,
     author: 'Dyos13',
     title: 'Wonderful app',
@@ -869,13 +862,6 @@ export const reviews: readonly Review[] = [
   },
   {
     store: Store.GooglePlay,
-    author: 'Shek A.',
-    body: "I haven't found any other app like this on the Play Store.In my opinion, this is the best in the Play Store.",
-    locale: Locale.En,
-    date: '2025-02-16',
-  },
-  {
-    store: Store.GooglePlay,
     author: 'Choco Berry',
     body: "My favorite vocabulary app... It's soooo cute 🥰.. I love it",
     locale: Locale.En,
@@ -1029,13 +1015,6 @@ export const reviews: readonly Review[] = [
     date: '2022-08-06',
   },
 ];
-
-/** 같은 출처 파일 두 개의 리뷰 전체(App Store 1,432개 + Google Play 3,118개)를 합친 값 */
-export const reviewSummary: ReviewSummary = {
-  count: 4550,
-  averageRating: 4.68,
-  asOf: '2026-12-11',
-};
 
 /** 그 언어로 쓰인 리뷰. 아직 없는 언어라면 대체 언어의 리뷰를 보여줍니다. */
 export const reviewsFor = (locale: Locale): readonly Review[] => {

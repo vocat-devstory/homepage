@@ -8,8 +8,10 @@ export enum QuizMode {
 
 export const quizModes: readonly QuizMode[] = Object.values(QuizMode);
 
-/** 퀴즈 데모에 쓰는 단어 */
+/** 퀴즈 데모에 쓰는 단어. 앱 단어처럼 품사와 여러 뜻을 가집니다. */
 export interface QuizWord {
   word: string;
-  meaning: string;
+  /** 품사 */
+  pos: string;
+  meanings: string[];
 }

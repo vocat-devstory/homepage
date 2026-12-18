@@ -1,0 +1,73 @@
+---
+/**
+ * 퀴즈 섹션 폰에 그리는 앱 화면. PhoneFrame 안에 넣습니다.
+ * 상태 바 아래에 퀴즈 네 화면을 겹쳐 두고, 탭에서 고른 화면(ACTIVE_SCREEN_ATTRIBUTE)만 보입니다.
+ * 앱 화면은 페이지 테마와 상관없이 앱 Nero 화이트 테마이고, 글꼴도 페이지와 달리 앱 글꼴입니다.
+ * 치수는 화면 너비 기준(--pt)이라 폰 크기에 맞춰 함께 늘고 줄어듭니다.
+ */
+import type { Locale } from '@core/i18n/locale';
+import { QuizMode } from '../../../domain/quiz-mode';
+import type { LandingMessages } from '../../../i18n';
+import StatusBar from '../StatusBar.astro';
+import { appFontFaceCss, appScreenStyle } from './app-ui';
+import BlinkerScreen from './BlinkerScreen.astro';
+import DictationScreen from './DictationScreen.astro';
+import FlashcardScreen from './FlashcardScreen.astro';
+import MultipleChoiceScreen from './MultipleChoiceScreen.astro';
+
+interface Props {
+  locale: Locale;
+  messages: LandingMessages['quiz']['app'];
+  /** 퀴즈 화면마다 맨 바깥 요소에 붙일 속성(탭 패널 id, role 등) */
+  panelAttributes: (mode: QuizMode) => Record<string, string | undefined>;
+}
+
+const { locale, messages, panelAttributes } = Astro.props;
+---
+
+<Fragment set:html={`<style>${appFontFaceCss}</style>`} />
+<div class="app" style={appScreenStyle(locale)} data-quiz-app>
+  <StatusBar />
+  <FlashcardScreen messages={messages} {...panelAttributes(QuizMode.Flashcard)} />
+  <MultipleChoiceScreen messages={messages} {...panelAttributes(QuizMode.MultipleChoice)} />
+  <DictationScreen messages={messages} {...panelAttributes(QuizMode.Dictation)} />
+  <BlinkerScreen messages={messages} {...panelAttributes(QuizMode.Blinker)} />
+</div>
+
+<script>
+  import { FIT_ATTRIBUTE } from './app-behavior';
+
+  // 딱지 글자를 칸 안쪽에 맞춰 줄입니다(앱 FittedBox, AutoSizeText). 모든 치수가 화면 너비 대비라 한 번 맞추면 폰 크기가 바뀌어도 그대로 맞습니다.
+  document.querySelectorAll<HTMLElement>('[data-quiz-app]').forEach(async (app) => {
+    // 크기를 재면서 글꼴을 불러오게 한 뒤, 다 받으면 잽니다.
+    if (app.offsetWidth === 0) return;
+    await document.fonts.ready;
+    app.querySelectorAll<HTMLElement>(`[${FIT_ATTRIBUTE}]`).forEach((text) => {
+      const box = text.parentElement!;
+      const style = getComputedStyle(box);
+      const width = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const height = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const fit = Math.min(1, width / text.offsetWidth, height / text.offsetHeight);
+      text.style.setProperty('--fit', String(fit));
+    });
+  });
+</script>
+
+<style>
+  .app {
+    /* 앱처럼 그 요소가 정한 움직임만 씁니다. */
+    --motion-duration-base: 0ms;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: inline-size;
+    background: var(--app-color-primary);
+    color: var(--app-color-on-primary);
+    line-height: normal;
+    word-break: normal;
+  }
+
+  .app :global(:focus-visible) {
+    outline-color: var(--app-color-on-primary);
+  }
+</style>

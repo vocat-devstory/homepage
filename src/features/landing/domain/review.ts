@@ -14,11 +14,3 @@ export interface Review {
   /** YYYY-MM-DD */
   date: string;
 }
-
-/** 두 스토어 리뷰 전체를 합친 숫자 */
-export interface ReviewSummary {
-  count: number;
-  averageRating: number;
-  /** 집계한 날 (YYYY-MM-DD) */
-  asOf: string;
-}
