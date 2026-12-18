@@ -1,7 +1,5 @@
 import { THEME_ATTRIBUTE, THEME_HANDOFF_KEY } from '@core/design-system/theme/theme-preference';
-
-/** 언어 링크에 붙는 속성 */
-export const LOCALE_LINK_ATTRIBUTE = 'data-locale-link';
+import { LOCALE_LINK_ATTRIBUTE } from './locale-link-attribute';
 
 /**
  * 언어 링크를 누르면 지금 테마를 다음 페이지로 넘겨, 언어를 바꿔도 테마가 기기 테마로 돌아가지 않게 합니다.
