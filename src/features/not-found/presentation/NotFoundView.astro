@@ -1,12 +1,12 @@
 ---
 /**
  * 없는 주소로 왔을 때의 페이지. 어느 언어 사용자가 올지 몰라 문장 없이,
- * 404의 가운데 0 자리에 Nero가 엎드려 자는 그림과, 그 언어 자신의 이름으로 쓴 랜딩 링크만 보여줍니다.
- * Nero는 4와 같은 기준선에 누워 숨 쉬듯 등이 오르내리고, 머리 위로 작은 z가 올라갑니다.
+ * 404의 가운데 0 자리에 앱 로딩의 동그란 Nero 그림과, 그 언어 자신의 이름으로 쓴 랜딩 링크만 보여줍니다.
+ * 동그란 Nero는 4와 같은 기준선에 앉아 앱 로딩처럼 천천히 돌고, 오른쪽 위로 작은 z가 올라갑니다.
  */
+import { Image } from 'astro:assets';
 import { APP_NAME } from '@core/brand/brand';
-import { neroCharacterColors } from '@core/brand/nero-head';
-import { NERO_LYING_VIEW_BOX, neroLyingSvg } from '@core/brand/nero-lying';
+import { CharacterPose, characterImages } from '@core/brand/character';
 import Container from '@core/design-system/components/Container.astro';
 import BaseLayout from '@core/design-system/layouts/BaseLayout.astro';
 import { textClass, TextStyle } from '@core/design-system/tokens/typography';
@@ -15,18 +15,17 @@ import { FALLBACK_LOCALE, localeNames, localePath, locales, localeTags } from '@
 const NOT_FOUND_STATUS = 404;
 /** 가운데 숫자(0)를 Nero로 바꿔 그립니다. */
 const [leadDigit, , trailDigit] = String(NOT_FOUND_STATUS);
-/** 머리 위로 올라가는 z 개수 */
+const neroImage = characterImages[CharacterPose.Loader];
+/** 오른쪽 위로 올라가는 z 개수 */
 const SNORE_COUNT = 3;
-// 다크 테마에서도 캐릭터처럼 흰 고양이로 보이게, 테마와 상관없이 캐릭터 색으로 그립니다.
-const nero = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${NERO_LYING_VIEW_BOX}">${neroLyingSvg(neroCharacterColors)}</svg>`;
 ---
 
 <BaseLayout title={`${NOT_FOUND_STATUS} · ${APP_NAME}`} lang={localeTags[FALLBACK_LOCALE]} noindex>
   <Container as="main" class="not-found">
     <h1 class="code enter" aria-label={String(NOT_FOUND_STATUS)} style={{ '--enter-order': 0 }}>
       <span class="digit" aria-hidden="true">{leadDigit}</span>
-      <span class="sleeper" aria-hidden="true">
-        <span class="nero" set:html={nero} />
+      <span class="sleeper" aria-hidden="true" style={{ '--snore-count': SNORE_COUNT }}>
+        <Image class="nero" src={neroImage} alt="" loading="eager" />
         {Array.from({ length: SNORE_COUNT }, (_, index) => <span class="snore" style={{ '--snore-order': index }}>z</span>)}
       </span>
       <span class="digit" aria-hidden="true">{trailDigit}</span>
@@ -50,8 +49,10 @@ const nero = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${NERO_LYING_VIEW
 <style>
   .not-found {
     --enter-stagger: 140ms;
-    /* 숨 한 번(들이쉬고 내쉬기)의 길이 */
-    --breath: 4s;
+    /* 한 바퀴 도는 시간. 앱 로딩(progress.dart)과 같습니다. */
+    --spin: 10s;
+    /* z 하나가 떠올라 사라지는 시간. z끼리는 이 시간을 개수로 나눈 만큼 엇갈려 뜹니다. */
+    --snore: 6s;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -62,14 +63,13 @@ const nero = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${NERO_LYING_VIEW
     padding-block: var(--space-12) var(--space-24);
   }
 
-  /* 4와 Nero를 한 기준선에 세웁니다. Nero와 z의 크기는 숫자 크기(em)를 따릅니다. */
+  /* 4와 Nero를 한 기준선에 세웁니다. Nero의 크기는 숫자 크기(em)를 따릅니다. */
   .code {
     display: flex;
     align-items: flex-end;
     gap: 0.07em;
     font-size: clamp(104px, 20vw, 208px);
     font-weight: 800;
-    letter-spacing: -0.04em;
     line-height: 0.72;
   }
 
@@ -79,66 +79,38 @@ const nero = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${NERO_LYING_VIEW
     text-box: trim-both cap alphabetic;
   }
 
+  /* z가 그림과 같이 돌지 않게, 도는 그림과 z를 감싸는 자리 */
   .sleeper {
     position: relative;
     display: block;
-    /* 귀 끝이 숫자 윗선에 닿는 너비 */
-    width: 1.04em;
+    width: 0.52em;
   }
 
   .nero {
     display: block;
-  }
-
-  .nero :global(svg) {
-    display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
-    /* 그림 아래쪽 빈 줄(선 굵기 반)만큼 내려 몸 바닥을 기준선에 붙입니다. */
-    margin-bottom: -0.02em;
+    animation: spin var(--spin) linear infinite;
   }
 
-  /* 등이 바닥을 축으로 살짝 부풀었다 가라앉고, 머리가 그에 맞춰 조금 오르내립니다. */
-  .nero :global([data-nero-part]) {
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    animation: var(--breath) ease-in-out infinite;
-  }
-
-  .nero :global([data-nero-part='body']) {
-    animation-name: breathe-body;
-  }
-
-  .nero :global([data-nero-part='head']) {
-    animation-name: breathe-head;
-  }
-
-  @keyframes breathe-body {
-    50% {
-      transform: scaleY(1.04);
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
     }
   }
 
-  @keyframes breathe-head {
-    50% {
-      transform: translateY(-1%);
-    }
-  }
-
-  /* 오른쪽 귀 위에서 작은 z가 하나씩 떠올라 옅어집니다. */
+  /* 동그라미 오른쪽 위에서 작은 z가 하나씩 떠올라 옅어집니다. */
   .snore {
     position: absolute;
-    left: 56%;
+    left: 80%;
     top: 0;
-    font-size: 0.12em;
+    font-size: 0.07em;
     font-weight: 700;
-    letter-spacing: 0;
     line-height: 1;
     color: var(--color-hint);
     opacity: 0;
-    animation: snore calc(var(--breath) * 1.5) ease-out infinite;
-    animation-delay: calc(var(--snore-order) * var(--breath) * 0.5);
+    animation: snore var(--snore) ease-out infinite;
+    animation-delay: calc(var(--snore-order) * var(--snore) / var(--snore-count));
   }
 
   @keyframes snore {
@@ -194,7 +166,7 @@ const nero = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${NERO_LYING_VIEW
 
   @media (prefers-reduced-motion: reduce) {
     .enter,
-    .nero :global([data-nero-part]) {
+    .nero {
       animation: none;
     }
 
