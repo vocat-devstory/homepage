@@ -10,7 +10,7 @@ import SeoHead from '@core/seo/SeoHead.astro';
 import type { ComponentProps } from 'astro/types';
 import { buildDesignTokensCss } from '../tokens/css-variables';
 import { ThemeMode } from '../tokens/theme';
-import { THEME_ATTRIBUTE } from '../theme/theme-preference';
+import { THEME_ATTRIBUTE, THEME_HANDOFF_KEY } from '../theme/theme-preference';
 
 type Props = ComponentProps<typeof SeoHead> & {
   lang?: string;
@@ -29,11 +29,17 @@ const tokensCss = `<style>${buildDesignTokensCss()}</style>`;
     <SeoHead {...seo} />
     <slot name="head" />
     <Fragment set:html={tokensCss} />
-    <!-- 첫 페인트 전에 기기 테마로 정해 깜빡임을 막고, 기기 테마가 바뀌면 따라 바꿉니다. -->
-    <script is:inline define:vars={{ attribute: THEME_ATTRIBUTE, light: ThemeMode.Light, dark: ThemeMode.Dark }}>
+    <!--
+      첫 페인트 전에 테마를 정해 깜빡임을 막습니다. 언어를 바꾸며 넘어왔으면 넘겨받은 테마를 한 번 쓰고 지우고,
+      아니면 기기 테마를 씁니다. 기기 테마가 바뀌면 따라 바꿉니다.
+    -->
+    <script is:inline define:vars={{ attribute: THEME_ATTRIBUTE, handoffKey: THEME_HANDOFF_KEY, light: ThemeMode.Light, dark: ThemeMode.Dark }}>
       const prefersDark = matchMedia('(prefers-color-scheme: dark)');
       const applyDeviceTheme = () => document.documentElement.setAttribute(attribute, prefersDark.matches ? dark : light);
-      applyDeviceTheme();
+      const handedOff = sessionStorage.getItem(handoffKey);
+      sessionStorage.removeItem(handoffKey);
+      if (handedOff === light || handedOff === dark) document.documentElement.setAttribute(attribute, handedOff);
+      else applyDeviceTheme();
       prefersDark.addEventListener('change', applyDeviceTheme);
     </script>
   </head>
