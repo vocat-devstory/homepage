@@ -36,34 +36,36 @@ const panelAttributes = (mode: QuizMode) => ({
 
 <section class="quiz" {...trackSectionAttrs(TrackSection.Quiz)}>
   <Container>
-    <div class="copy">
-      <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
-      <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.body}</p>
-    </div>
-
     <div class="layout" style={{ '--phone-aspect': PHONE_ASPECT }} data-quiz>
-      <div class="tabs" role="tablist" aria-orientation="vertical" {...revealAttrs()}>
-        {
-          quizModes.map((mode, index) => (
-            <button
-              type="button"
-              role="tab"
-              id={tabId(mode)}
-              class="tab"
-              aria-selected={index === 0 ? 'true' : 'false'}
-              aria-controls={panelId(mode)}
-              tabindex={index === 0 ? 0 : -1}
-              data-quiz-tab={mode}
-              {...trackAttrs(TrackTarget.QuizTab, mode)}
-            >
-              <span class:list={['tab-name', textClass(TextStyle.H3)]}>{messages.modes[mode].name}</span>
-              <span class:list={['tab-description', textClass(TextStyle.Body)]}>{messages.modes[mode].description}</span>
-              <svg class="tab-chevron" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m9 6 6 6-6 6"></path>
-              </svg>
-            </button>
-          ))
-        }
+      <div class="main">
+        <div class="copy">
+          <h2 class={textClass(TextStyle.H1)} {...revealAttrs()}><Clauses text={messages.title} /></h2>
+          <p class:list={['body', textClass(TextStyle.BodyLarge)]} {...revealAttrs()}>{messages.body}</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-orientation="vertical" {...revealAttrs()}>
+          {
+            quizModes.map((mode, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={tabId(mode)}
+                class="tab"
+                aria-selected={index === 0 ? 'true' : 'false'}
+                aria-controls={panelId(mode)}
+                tabindex={index === 0 ? 0 : -1}
+                data-quiz-tab={mode}
+                {...trackAttrs(TrackTarget.QuizTab, mode)}
+              >
+                <span class:list={['tab-name', textClass(TextStyle.H3)]}>{messages.modes[mode].name}</span>
+                <span class:list={['tab-description', textClass(TextStyle.Body)]}>{messages.modes[mode].description}</span>
+                <svg class="tab-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m9 6 6 6-6 6"></path>
+                </svg>
+              </button>
+            ))
+          }
+        </div>
       </div>
 
       <div class="device" {...revealAttrs()}>
@@ -143,7 +145,12 @@ const panelAttributes = (mode: QuizMode) => ({
     grid-template-columns: minmax(0, 1fr) var(--phone-width);
     gap: var(--space-16);
     align-items: center;
-    margin-top: var(--space-20);
+  }
+
+  /* 제목과 퀴즈 종류를 한 덩어리로 묶어 폰 옆 가운데에 둡니다. */
+  .main {
+    display: grid;
+    gap: var(--space-12);
   }
 
   .tabs {
@@ -213,7 +220,7 @@ const panelAttributes = (mode: QuizMode) => ({
   }
 
   .try-hint {
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--space-2);
     color: var(--color-hint);
     text-align: center;
   }
